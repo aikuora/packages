@@ -7,7 +7,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { mount } from "../testing/mount.tsx";
 import { DocsLayout } from "./index.ts";
@@ -24,7 +24,14 @@ const SECTIONS = [
 
 let unmount: (() => void) | undefined;
 
-beforeEach(() => localStorage.clear());
+/** A phone's width, where the pages' list hides behind the menu button, and a laptop's. */
+const NARROW = [390, 844] as const;
+const WIDE = [1280, 800] as const;
+
+beforeEach(async () => {
+  localStorage.clear();
+  await page.viewport(...WIDE);
+});
 afterEach(() => unmount?.());
 
 async function drawAt(path: string): Promise<HTMLElement> {
@@ -88,5 +95,43 @@ describe("DocsLayout", () => {
     await expect
       .poll(() => host.querySelector("[data-ui-theme]")?.getAttribute("data-ui-mode"))
       .toBe("light");
+  });
+
+  it("draws the pages' list as a sidebar on a wide screen, with no menu button", async () => {
+    const host = await drawAt("/theming/");
+    const sidebar = host.querySelector("nav[aria-label='Documentation']") as HTMLElement;
+    expect(getComputedStyle(sidebar).display).not.toBe("none");
+    const button = host.querySelector("header button[aria-label='Menu']") as HTMLElement;
+    expect(getComputedStyle(button).display).toBe("none");
+  });
+
+  it("hides the pages' list on a narrow screen behind the header's menu button, which opens and closes it", async () => {
+    await page.viewport(...NARROW);
+    const host = await drawAt("/theming/");
+    const sidebar = host.querySelector("nav[aria-label='Documentation']") as HTMLElement;
+    const button = host.querySelector("header button[aria-label='Menu']") as HTMLElement;
+    expect(getComputedStyle(sidebar).display).toBe("none");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.getAttribute("aria-controls")).toBe(sidebar.id);
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(getComputedStyle(sidebar).display).not.toBe("none");
+    await expect.poll(() => document.activeElement?.textContent).toBe("Theming");
+    await userEvent.keyboard("{Escape}");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("closes the menu when the visitor follows a link in it", async () => {
+    await page.viewport(...NARROW);
+    const host = await drawAt("/");
+    const button = host.querySelector("header button[aria-label='Menu']") as HTMLElement;
+    await userEvent.click(button);
+    await userEvent.click(
+      host.querySelector("nav[aria-label='Documentation'] a[href='/theming/']") as HTMLElement,
+    );
+    expect(host.querySelector("main h1")?.textContent).toBe("Theming page");
+    await expect.poll(() => button.getAttribute("aria-expanded")).toBe("false");
   });
 });
