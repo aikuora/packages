@@ -31,3 +31,9 @@ $RECYCLE.BIN/
 
 # Goal worktrees
 .worktrees/
+
+# moon and Node build outputs and caches
+.moon/cache/
+node_modules/
+dist/
+coverage/

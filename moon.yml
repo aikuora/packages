@@ -1,0 +1,141 @@
+# The repository's tasks. Each lists its exact inputs, so `moon ci` runs only what a change affects,
+# and `check` runs every check whatever changed. The repository's own checks run from tools/checks.
+layer: 'tool'
+
+project:
+  title: 'repo'
+  description: 'The checks, tests and setup of the whole repository.'
+
+fileGroups:
+  code:
+    - '**/*.{ts,tsx,js,jsx,mjs,cjs}'
+  # The checks' own code: a change to it reruns every check it implements.
+  checks:
+    - 'tools/checks/**/*'
+
+taskOptions:
+  shell: false
+
+tasks:
+  # proto ignores the plugins of a folder it does not trust, so a clean clone gets only proto's
+  # built-in tools until the repository is trusted; running setup is the decision to trust it.
+  # Then the Node devtools and the git hooks.
+  setup:
+    script: 'proto trust . && proto install && pnpm install --frozen-lockfile && lefthook install'
+    options:
+      cache: false
+      runInCI: false
+
+  format:
+    script: "pnpm exec vp fmt '**/*.{ts,tsx}'"
+    inputs: ['**/*.{ts,tsx}']
+    options:
+      cache: false
+      runInCI: false
+
+  # TypeScript code Oxfmt would change, and any Oxlint warning.
+  format-check:
+    command: "pnpm exec vp fmt --check '**/*.{ts,tsx}'"
+    inputs: ['**/*.{ts,tsx}', 'vite.config.ts', 'package.json']
+
+  lint:
+    command: 'pnpm exec vp lint --deny-warnings'
+    inputs: ['@group(code)', 'vite.config.ts', 'package.json']
+
+  # The types of the repository's own tools; each package checks its own.
+  typecheck:
+    command: 'pnpm exec tsc --noEmit -p tsconfig.json'
+    inputs: ['tools/**/*.ts', 'vite.config.ts', 'tsconfig.json', 'package.json']
+
+  # The tests of the repository's own checks.
+  test:
+    command: 'pnpm exec vp test run'
+    inputs: ['@group(checks)', 'vite.config.ts', 'pnpm-lock.yaml']
+
+  # Each package's module boundaries, with the rules of .dependency-cruiser.mjs.
+  boundaries:
+    command: 'pnpm exec depcruise --config .dependency-cruiser.mjs packages/*/src'
+    inputs: ['packages/*/src/**/*', '.dependency-cruiser.mjs', 'tsconfig.json', 'pnpm-lock.yaml']
+
+  reasons:
+    command: 'node tools/checks/main.ts reasons .'
+    inputs: ['**/*', '@group(checks)']
+
+  # What a published package ships carries a license of the standards' list; pnpm reads it from
+  # the installed packages, so it needs no network.
+  licenses:
+    command: 'node tools/checks/main.ts licenses .'
+    inputs: ['packages/*/package.json', 'pnpm-lock.yaml', '@group(checks)']
+
+  # Cyclomatic complexity through lizard, which uv fetches at its pinned version the first time.
+  complexity:
+    command: 'node tools/checks/main.ts complexity .'
+    inputs: ['@group(code)', '@group(checks)']
+
+  duplication:
+    command: 'node tools/checks/main.ts duplication .'
+    inputs: ['@group(code)', '.jscpd.json', '@group(checks)']
+
+  # Vulnerabilities in the lockfile; it asks OSV's database, so it needs the network.
+  osv:
+    command: 'osv-scanner scan source --recursive .'
+    inputs: ['pnpm-lock.yaml', 'osv-scanner.toml']
+
+  # The whole history, with any secret redacted from the output.
+  secrets:
+    command: 'betterleaks git --redact --no-banner .'
+    inputs: ['**/*']
+
+  # Links between the repository's own files; `links-external` adds every web address, nightly.
+  links:
+    command: 'lychee --offline --no-progress --include-fragments --exclude-path node_modules .'
+    # Any file, since deleting or moving a linked file breaks a link as much as editing the link.
+    inputs: ['**/*']
+
+  links-external:
+    command: 'lychee --no-progress --include-fragments --exclude-path node_modules .'
+    inputs: ['**/*.md']
+    options:
+      runInCI: false
+
+  # The Mermaid diagrams of the Markdown files a change touches.
+  diagrams:
+    command: 'sh tools/diagrams.sh'
+    inputs: ['**/*.md', 'tools/diagrams.sh', 'pnpm-lock.yaml']
+    options:
+      affectedFiles: 'args'
+
+  workflows:
+    command: 'actionlint'
+    inputs: ['.github/workflows/**/*']
+
+  # Line coverage of every test, measured nightly.
+  coverage:
+    command: 'pnpm exec vp test run --coverage'
+    inputs: ['@group(code)', 'vite.config.ts', 'pnpm-lock.yaml']
+    options:
+      runInCI: false
+
+  # Every check, changed or not.
+  check:
+    command: 'echo every check passed'
+    deps:
+      - '~:format-check'
+      - '~:lint'
+      - '~:typecheck'
+      - '~:test'
+      - '~:boundaries'
+      - '~:reasons'
+      - '~:licenses'
+      - '~:complexity'
+      - '~:duplication'
+      - '~:osv'
+      - '~:secrets'
+      - '~:links'
+      - '~:diagrams'
+      - '~:workflows'
+      - 'ui:typecheck'
+      - 'ui:build'
+    options:
+      cache: false
+      runInCI: false

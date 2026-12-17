@@ -1,0 +1,15 @@
+# The repository's devtools at the root, each published package in packages/, and each package's
+# documentation site in its docs/ folder.
+packages:
+  - "packages/*"
+  - "packages/*/docs"
+# Packages whose install scripts may run: puppeteer downloads the browser mermaid-cli renders with.
+allowBuilds:
+  puppeteer: true
+packageExtensions:
+  # dependency-cruiser reads TypeScript's imports through the TypeScript compiler's API, which 7.0
+  # lacks and 7.1 brings back; until then it parses with its own TypeScript 6, while the type check
+  # stays on the 7.0 the standards pin.
+  dependency-cruiser:
+    dependencies:
+      typescript: 6.0.3

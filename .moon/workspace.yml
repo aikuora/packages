@@ -1,0 +1,10 @@
+# `repo`, at the root, holds the checks and tests of the whole repository; each package is a project
+# of its own, with its build, its types and its tests.
+projects:
+  repo: '.'
+  ui: 'packages/ui'
+
+vcs:
+  client: 'git'
+  defaultBranch: 'main'
+  provider: 'github'
