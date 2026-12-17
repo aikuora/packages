@@ -3,6 +3,8 @@
 projects:
   repo: '.'
   ui: 'packages/ui'
+  sites: 'packages/sites'
+  ui-docs: 'packages/ui/docs'
 
 vcs:
   client: 'git'

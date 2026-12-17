@@ -52,9 +52,11 @@ tasks:
     command: 'pnpm exec vp test run'
     inputs: ['@group(checks)', 'vite.config.ts', 'pnpm-lock.yaml']
 
-  # Each package's module boundaries, with the rules of .dependency-cruiser.mjs.
+  # Each package's module boundaries, with the rules of .dependency-cruiser.mjs. The shell expands
+  # the folders: dependency-cruiser's own search follows the links between workspace packages in
+  # `node_modules` round in circles.
   boundaries:
-    command: 'pnpm exec depcruise --config .dependency-cruiser.mjs packages/*/src'
+    script: 'pnpm exec depcruise --config .dependency-cruiser.mjs packages/*/src'
     inputs: ['packages/*/src/**/*', '.dependency-cruiser.mjs', 'tsconfig.json', 'pnpm-lock.yaml']
 
   reasons:
@@ -149,6 +151,13 @@ tasks:
       - 'ui:typecheck'
       - 'ui:build'
       - 'ui:test'
+      - 'sites:typecheck'
+      - 'sites:build'
+      - 'sites:pack'
+      - 'sites:test'
+      - 'ui-docs:typecheck'
+      - 'ui-docs:build'
+      - 'ui-docs:test'
     options:
       cache: false
       runInCI: false

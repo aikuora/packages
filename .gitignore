@@ -38,3 +38,6 @@ node_modules/
 dist/
 coverage/
 .vitest/
+
+# TanStack Start writes the documentation's route tree whenever it builds or serves it
+packages/ui/docs/src/routeTree.gen.ts

@@ -1,0 +1,11 @@
+/* The compiled styles of `@aikuora/sites`: the utilities its components use, drawn from the theme
+   `@aikuora/ui` sets around them. Tailwind's classes carry the `sk` prefix so they never meet a
+   builder's own or `@aikuora/ui`'s, and sit in the `components` layer so a builder's utilities
+   override them. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(sk);
+@import "tailwindcss/utilities.css" layer(components) source(none);
+@import "@aikuora/ui/theme.css";
+
+@source "./**/*.{ts,tsx}";
+@source not "./**/*.test.{ts,tsx}";

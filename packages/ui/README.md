@@ -54,3 +54,8 @@ imports a Xor package.
 `moon run ui:build` writes `dist/`, the only folder npm receives besides this file, `package.json`
 and `LICENSE`: tsc writes the code, and Vite with Tailwind writes `styles.css`. `moon run ui:test`
 draws the components in Chromium and reads what the browser computes.
+
+The package's documentation is `@aikuora/ui-docs`, in [docs](docs): a static site built with
+`@aikuora/sites`, which `moon run ui-docs:dev` serves and `moon run ui-docs:build` writes, ready to be
+served under `/ui/`. Each page's examples are in its `examples.tsx`, and its tables of props are
+read from this package's types when the site is built.
