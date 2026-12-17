@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 
 import { SECTIONS } from "../pages.ts";
 import styles from "../styles.css?url";
+import { Wordmark } from "../wordmark.tsx";
 
-const BRAND = { name: "Aikuora UI", href: "/" };
+/** Aikuora's wordmark, with the name of the package beside it. */
+const BRAND = { name: "UI", href: "/", logo: <Wordmark /> };
 
 const sections = SECTIONS.map(({ title, pages }) => ({
   title,

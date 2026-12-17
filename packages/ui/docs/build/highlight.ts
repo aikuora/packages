@@ -1,21 +1,26 @@
-import { codeToHast, codeToHtml } from "shiki";
+import { codeToHast, codeToHtml, createCssVariablesTheme } from "shiki";
 
 /**
- * Shiki's themes with the highest contrast, one per mode: the page's mode chooses between the two
- * through the `--shiki-light` and `--shiki-dark` properties each token carries.
+ * Code as System v2 draws it: ink for keywords, grey for the rest, no colors. Each token carries a
+ * `--code-` property, which the site's stylesheet sets from the theme's tokens, so the code follows
+ * the site's mode with nothing else to choose.
  */
-const THEMES = { light: "github-light-high-contrast", dark: "github-dark-high-contrast" };
+const theme = createCssVariablesTheme({
+  name: "aikuora",
+  variablePrefix: "--code-",
+  fontStyle: true,
+});
 
 /** Source code as highlighted HTML, drawn at build time so the page ships no highlighter. */
 export function highlight(code: string, lang: string): Promise<string> {
-  return codeToHtml(code, { lang, themes: THEMES, defaultColor: false });
+  return codeToHtml(code, { lang, theme });
 }
 
 interface HastNode {
   type: string;
   tagName?: string;
   value?: string;
-  properties?: { className?: string[] };
+  properties?: { className?: string[]; dataLanguage?: string };
   children?: HastNode[];
 }
 
@@ -34,12 +39,10 @@ async function visit(node: HastNode): Promise<void> {
     if (code === null) {
       await visit(child);
     } else {
-      const hast = await codeToHast(code.text, {
-        lang: code.lang,
-        themes: THEMES,
-        defaultColor: false,
-      });
-      Object.assign(child, hast.children[0]);
+      const hast = await codeToHast(code.text, { lang: code.lang, theme });
+      const pre = hast.children[0] as HastNode;
+      pre.properties = { ...pre.properties, dataLanguage: code.lang };
+      Object.assign(child, pre);
     }
   }
 }
