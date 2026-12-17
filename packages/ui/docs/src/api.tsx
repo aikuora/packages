@@ -5,7 +5,17 @@ type ApiRow = NonNullable<(typeof api)[string]>[number];
 
 const HEAD =
   "border-b border-rule px-ui-3 pt-ui-3 pb-ui-2 text-left align-bottom text-meta font-normal text-muted";
-const CELL = "border-b border-rule px-ui-3 py-ui-3 text-left align-top";
+const CELL =
+  "border-b border-rule px-ui-3 py-ui-3 text-left align-top max-sm:block max-sm:border-0 max-sm:p-0";
+
+/**
+ * On a phone a row is a block: the prop's name, then its type and default after their names, then
+ * what it does; a cell the types leave empty is not drawn there.
+ */
+const ROW =
+  "max-sm:grid max-sm:gap-ui-2 max-sm:border-b max-sm:border-rule max-sm:px-ui-3 max-sm:py-ui-4";
+const NAMED =
+  "max-sm:flex max-sm:items-baseline max-sm:gap-ui-3 max-sm:before:w-14 max-sm:before:shrink-0 max-sm:before:font-ui max-sm:before:text-meta max-sm:before:text-muted";
 const CODE = "font-code text-meta [font-variant-ligatures:none]";
 
 /** What a cell shows when the types say nothing there. */
@@ -37,7 +47,7 @@ function members(type: string): string[] {
 function TypeOf({ type }: { type: string }): ReactElement {
   const parts = type.length > 36 ? members(type) : [type];
   return (
-    <code className={`${CODE} block text-ink [overflow-wrap:anywhere]`}>
+    <code className={`${CODE} block min-w-0 text-ink [overflow-wrap:anywhere]`}>
       {parts.map((part, index) => (
         <span key={part} className="block">
           {index > 0 ? <span className="text-muted">| </span> : null}
@@ -66,18 +76,20 @@ function Prose({ text }: { text: string }): ReactNode {
 
 function Row({ row, withDefault }: { row: ApiRow; withDefault: boolean }): ReactElement {
   return (
-    <tr>
+    <tr className={ROW}>
       <th scope="row" className={`${CELL} ${CODE} font-normal text-ink [overflow-wrap:anywhere]`}>
         {row.name}
         {row.optional ? null : (
           <span className="mt-ui-1 block font-ui text-meta text-muted">Required</span>
         )}
       </th>
-      <td className={CELL}>
+      <td className={`${CELL} ${NAMED} max-sm:before:content-['Type']`}>
         <TypeOf type={row.type} />
       </td>
       {withDefault ? (
-        <td className={CELL}>
+        <td
+          className={`${CELL} ${NAMED} max-sm:before:content-['Default'] ${row.defaultValue === null ? "max-sm:hidden" : ""}`}
+        >
           {row.defaultValue === null ? (
             NONE
           ) : (
@@ -85,7 +97,9 @@ function Row({ row, withDefault }: { row: ApiRow; withDefault: boolean }): React
           )}
         </td>
       ) : null}
-      <td className={`${CELL} text-nav leading-[1.6] text-muted`}>
+      <td
+        className={`${CELL} text-nav leading-[1.6] text-muted ${row.description === "" ? "max-sm:hidden" : ""}`}
+      >
         <Prose text={row.description} />
       </td>
     </tr>
@@ -105,7 +119,7 @@ function Columns({ withDefault }: { withDefault: boolean }): ReactElement {
         {withDefault ? <col className="w-[6.5rem]" /> : null}
         <col />
       </colgroup>
-      <thead>
+      <thead className="max-sm:hidden">
         <tr>
           {names.map((name) => (
             <th key={name} scope="col" className={HEAD}>
@@ -144,19 +158,19 @@ export function Api({ of }: { of: string }): ReactElement {
       tabIndex={0}
       className="scrolls relative my-ui-5 rounded-ui-lg px-ui-2 pb-ui-1 shadow-ui-1"
     >
-      <table className="w-full min-w-[40rem] table-fixed border-collapse text-nav [&_tbody:last-child_tr:last-child>*]:border-b-0">
+      <table className="w-full min-w-[40rem] table-fixed border-collapse text-nav max-sm:block max-sm:min-w-0 [&_tbody:last-child_tr:last-child]:border-b-0 [&_tbody:last-child_tr:last-child>*]:border-b-0">
         <caption className="sr-only">{`Props of ${of}`}</caption>
         <Columns withDefault={withDefault} />
         {byPart(rows).map(([part, partRows]) => (
-          <tbody key={part ?? of}>
+          <tbody key={part ?? of} className="max-sm:block">
             {part === null ? null : (
-              <tr>
+              <tr className="max-sm:block max-sm:px-ui-3 max-sm:pt-ui-5 max-sm:pb-ui-1">
                 <th
                   scope="colgroup"
                   colSpan={withDefault ? 4 : 3}
-                  className={`${CELL} ${CODE} pt-ui-5 pb-ui-2 font-normal text-muted`}
+                  className={`${CELL} pt-ui-5 pb-ui-2 font-normal`}
                 >
-                  <span className="text-ink">{`${of}.${part}`}</span>
+                  <code className="inline -ml-1">{`${of}.${part}`}</code>
                 </th>
               </tr>
             )}

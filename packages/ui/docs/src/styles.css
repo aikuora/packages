@@ -77,11 +77,11 @@ body {
   min-width: 100%;
 }
 
-/* Inline code in the prose: the monospace face on a fill step, never a color. */
+/* Inline code: the monospace face on a press of the ink over whatever surface it sits on. */
 :not(pre) > code.inline {
   padding: 0.15em 0.35em;
   border-radius: 5px;
-  background: var(--ui-surface-2);
+  background: var(--ui-press);
   color: var(--ui-ink);
   font-family: var(--ui-font-code);
   font-size: 0.85em;
