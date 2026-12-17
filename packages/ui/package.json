@@ -24,6 +24,38 @@
       "types": "./dist/theme/index.d.ts",
       "default": "./dist/theme/index.js"
     },
+    "./surface": {
+      "types": "./dist/primitives/surface/index.d.ts",
+      "default": "./dist/primitives/surface/index.js"
+    },
+    "./text": {
+      "types": "./dist/primitives/text/index.d.ts",
+      "default": "./dist/primitives/text/index.js"
+    },
+    "./stack": {
+      "types": "./dist/primitives/stack/index.d.ts",
+      "default": "./dist/primitives/stack/index.js"
+    },
+    "./hidden": {
+      "types": "./dist/primitives/hidden/index.d.ts",
+      "default": "./dist/primitives/hidden/index.js"
+    },
+    "./button": {
+      "types": "./dist/components/button/index.d.ts",
+      "default": "./dist/components/button/index.js"
+    },
+    "./facts": {
+      "types": "./dist/components/facts/index.d.ts",
+      "default": "./dist/components/facts/index.js"
+    },
+    "./pill": {
+      "types": "./dist/components/pill/index.d.ts",
+      "default": "./dist/components/pill/index.js"
+    },
+    "./frame": {
+      "types": "./dist/components/frame/index.d.ts",
+      "default": "./dist/components/frame/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./themes/aikuora.css": "./dist/themes/aikuora.css"

@@ -14,7 +14,7 @@ pre-commit:
     - name: checks
       run: >-
         moon run repo:lint repo:typecheck repo:boundaries repo:reasons repo:licenses
-        repo:colors repo:complexity repo:duplication repo:links repo:diagrams repo:workflows
+        repo:colors repo:brand repo:complexity repo:duplication repo:links repo:diagrams repo:workflows
         ui:typecheck
         --affected --status staged
 

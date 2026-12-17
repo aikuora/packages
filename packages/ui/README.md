@@ -1,16 +1,15 @@
 # ui
 
 `@aikuora/ui`, React components that take their whole look from a theme: the neutral one when none
-is set, Aikuora's when asked, or your own. It holds the theme API and the two themes so far; its
-components come next.
+is set, Aikuora's when asked, or your own.
 
 ```tsx
 import "@aikuora/ui/styles.css";
 import "@aikuora/ui/themes/aikuora.css";
-import { Theme } from "@aikuora/ui";
+import { Button, Theme } from "@aikuora/ui";
 
 <Theme name="aikuora" mode="dark">
-  Everything inside draws with Aikuora's dark theme.
+  <Button.Root variant="primary">Approve</Button.Root>
 </Theme>;
 ```
 
@@ -38,8 +37,20 @@ The classes in `styles.css` carry Tailwind's `ak` prefix and sit in the `compone
 builder's own utilities override them; Tailwind's own variables in it (`--ak-*`, `--tw-*`) are not
 part of the theme API.
 
+## What it holds
+
+- **Primitives:** `Surface`, `Text`, `Stack` and `Hidden`.
+- **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
+  `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
+
+Each part takes `render` to draw another element, and a `className` that wins over its own classes.
+Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA
+contrast in both themes and both modes; a `Pill` shows its status with a mark of its own shape, never
+by color alone. A component imports another only through that component's `index.ts`, and no module
+imports a Xor package.
+
 ## Tasks
 
 `moon run ui:build` writes `dist/`, the only folder npm receives besides this file, `package.json`
 and `LICENSE`: tsc writes the code, and Vite with Tailwind writes `styles.css`. `moon run ui:test`
-draws in Chromium and reads what the browser computes.
+draws the components in Chromium and reads what the browser computes.

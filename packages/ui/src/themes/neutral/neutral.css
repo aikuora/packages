@@ -2,7 +2,7 @@
    and the system's own fonts. Light is its default; `data-ui-mode="dark"` sets the dark one. Its
    selectors weigh nothing, so any theme set on the same element wins. */
 @layer theme {
-  :where(:root, [data-ui-theme="neutral"]) {
+  :where(:root, [data-ui-theme="neutral"], [data-ui-mode]:not([data-ui-theme])) {
     color-scheme: light;
     --ui-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --ui-font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -112,7 +112,9 @@
     --ui-status-wait-ink: oklch(0.5 0.12 80);
   }
 
-  :where(:root, [data-ui-theme="neutral"]):where([data-ui-mode="dark"]) {
+  :where(:root, [data-ui-theme="neutral"], [data-ui-mode]:not([data-ui-theme])):where(
+    [data-ui-mode="dark"]
+  ) {
     color-scheme: dark;
     --ui-bg: oklch(0.17 0 0);
     --ui-bg-raised: oklch(0.2 0 0);
@@ -154,7 +156,7 @@
   }
 
   @media (min-width: 640px) {
-    :where(:root, [data-ui-theme="neutral"]) {
+    :where(:root, [data-ui-theme="neutral"], [data-ui-mode]:not([data-ui-theme])) {
       --ui-gutter: 32px;
     }
   }

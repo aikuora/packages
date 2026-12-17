@@ -35,7 +35,7 @@ jobs:
       - run: pnpm --filter @aikuora/ui exec playwright install --with-deps chromium
       - run: >-
           moon ci repo:format-check repo:lint repo:typecheck repo:test repo:boundaries
-          repo:reasons repo:licenses repo:colors repo:complexity repo:duplication
+          repo:reasons repo:licenses repo:colors repo:brand repo:complexity repo:duplication
           repo:osv repo:secrets repo:links repo:diagrams ui:typecheck ui:build ui:test
 
   workflows:

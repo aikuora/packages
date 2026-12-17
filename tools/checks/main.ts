@@ -3,6 +3,7 @@
 // cannot run.
 import { resolve } from "node:path";
 
+import * as brand from "./brand.ts";
 import * as colors from "./colors.ts";
 import * as complexity from "./complexity.ts";
 import * as duplication from "./duplication.ts";
@@ -11,6 +12,7 @@ import * as reasons from "./reasons.ts";
 import { CheckError, formatViolation, type Violation } from "./violation.ts";
 
 const CHECKS: Record<string, (root: string) => Violation[]> = {
+  [brand.RULE]: brand.run,
   [colors.RULE]: colors.run,
   [complexity.RULE]: complexity.run,
   [duplication.RULE]: duplication.run,

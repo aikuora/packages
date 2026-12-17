@@ -73,6 +73,14 @@ describe("every theme in every mode", () => {
     }
   });
 
+  it("draws the neutral theme in the mode a bare Theme sets, with no theme around it", () => {
+    const dark = colorTokenAt(themed(undefined, "dark").theme, "--ui-bg");
+    const light = colorTokenAt(themed(undefined, "light").theme, "--ui-bg");
+    expect(dark).toEqual(colorTokenAt(themed("neutral", "dark").theme, "--ui-bg"));
+    expect(light).toEqual(colorTokenAt(themed("neutral", "light").theme, "--ui-bg"));
+    expect(dark).not.toEqual(light);
+  });
+
   it("keeps the theme when only the mode changes, and the mode when only the theme does", () => {
     const host = mount(
       <Theme name="aikuora" mode="dark" data-testid="outer">

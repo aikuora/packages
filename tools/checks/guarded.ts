@@ -26,3 +26,8 @@ export function guardedFiles(root: string): { path: string; text: string }[] {
     .filter((path) => TEXT_EXTENSIONS.some((extension) => path.endsWith(extension)))
     .map((path) => ({ path, text: readRepoFile(root, path) }));
 }
+
+/** Every file under `src/`, text or not, for what its path says. */
+export function guardedPaths(root: string): string[] {
+  return repoFiles(root).filter((path) => GUARDED_SOURCE.test(path));
+}
