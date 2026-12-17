@@ -92,6 +92,28 @@ describe("the header's mode control", () => {
   });
 });
 
+describe("an example's own controls", () => {
+  it("draw it in the theme chosen and with the accent chosen, live, apart from the site's mode", async () => {
+    const { page } = await open("button/");
+    const example = page.locator("figure").first();
+    const live = example.locator("> [data-ui-theme]");
+    await example.locator("select").first().selectOption({ label: "Neutral" });
+    await expect.poll(() => live.getAttribute("data-ui-theme")).toBe("neutral");
+    await example.locator("select").nth(1).selectOption({ label: "Cobalt blue" });
+    await expect
+      .poll(() => live.evaluate((node) => node.style.getPropertyValue("--ui-accent")))
+      .toBe("oklch(0.56 0.20 262)");
+    expect(
+      await page
+        .locator("figure")
+        .nth(1)
+        .locator("> [data-ui-theme]")
+        .getAttribute("data-ui-theme"),
+    ).toBe("aikuora");
+    await page.close();
+  });
+});
+
 describe("the accessibility scan, over every example", () => {
   it.each(PAGES)("finds no violation on /ui/%s in both themes and both modes", async (slug) => {
     const { page } = await open(slug === "" ? "" : `${slug}/`);
