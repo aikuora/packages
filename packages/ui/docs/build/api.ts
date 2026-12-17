@@ -8,6 +8,8 @@ export interface ApiRow {
   name: string;
   type: string;
   optional: boolean;
+  /** What the prop is when it is not set, as its `@default` tag says; null when no tag says. */
+  defaultValue: string | null;
   description: string;
 }
 
@@ -27,6 +29,20 @@ function isOwn(property: TsSymbol, optional: boolean): boolean {
   return !optional || !framework;
 }
 
+/**
+ * A prop's type as a builder writes it: the name of the alias it was declared with when the compiler
+ * keeps one (`ReactNode`, not the union it stands for), with no `undefined` or `null`.
+ */
+function typeOf(checker: Checker, declared: Type, shown: Type): string {
+  const named = checker
+    .typeToString(declared)
+    .split(" | ")
+    .filter((member) => member !== "undefined" && member !== "null")
+    .join(" | ");
+  const expanded = checker.typeToString(shown);
+  return named.length < expanded.length && !named.includes("(") ? named : expanded;
+}
+
 function rowsOfProps(checker: Checker, props: Type, part: string | null): ApiRow[] {
   return checker
     .getPropertiesOfType(props)
@@ -38,13 +54,18 @@ function rowsOfProps(checker: Checker, props: Type, part: string | null): ApiRow
         return [];
       }
       const shown = checker.getNonNullableType(type) ?? type;
+      const fallback = checker.getJsDocTagsOfSymbol(property).find((tag) => tag.name === "default");
       return [
         {
           part,
           name: property.name,
-          type: checker.typeToString(shown),
+          type: typeOf(checker, type, shown),
           optional,
-          description: checker.getDocumentationCommentOfSymbol(property).trim(),
+          defaultValue: fallback?.text?.trim() || null,
+          description: checker
+            .getDocumentationCommentOfSymbol(property)
+            .replace(/\s+/g, " ")
+            .trim(),
         },
       ];
     });

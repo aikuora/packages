@@ -1,39 +1,170 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import api from "virtual:ui-api";
 
-const CELL = "border-b border-rule px-ui-3 py-ui-2 text-left align-top";
+type ApiRow = NonNullable<(typeof api)[string]>[number];
 
-/** The table of what a component takes, read from its types when the documentation was built. */
+const HEAD =
+  "border-b border-rule px-ui-3 pt-ui-3 pb-ui-2 text-left align-bottom text-meta font-normal text-muted";
+const CELL = "border-b border-rule px-ui-3 py-ui-3 text-left align-top";
+const CODE = "font-code text-meta [font-variant-ligatures:none]";
+
+/** What a cell shows when the types say nothing there. */
+const NONE = (
+  <span className="text-muted">
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">None</span>
+  </span>
+);
+
+/** Splits a type at the `|` between its members, outside any brackets. */
+function members(type: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < type.length; index += 1) {
+    const char = type[index];
+    const arrow = char === ">" && type[index - 1] === "=";
+    depth += "<({[".includes(char ?? "") ? 1 : ">)}]".includes(char ?? "") && !arrow ? -1 : 0;
+    if (depth === 0 && type.startsWith(" | ", index)) {
+      out.push(type.slice(start, index));
+      start = index + 3;
+    }
+  }
+  return [...out, type.slice(start)];
+}
+
+/** A type as a builder reads it: a long union one member to a line, and any line free to wrap. */
+function TypeOf({ type }: { type: string }): ReactElement {
+  const parts = type.length > 36 ? members(type) : [type];
+  return (
+    <code className={`${CODE} block text-ink [overflow-wrap:anywhere]`}>
+      {parts.map((part, index) => (
+        <span key={part} className="block">
+          {index > 0 ? <span className="text-muted">| </span> : null}
+          {part}
+        </span>
+      ))}
+    </code>
+  );
+}
+
+/** A description, with what its comment writes between backticks drawn as code. */
+function Prose({ text }: { text: string }): ReactNode {
+  if (text === "") {
+    return NONE;
+  }
+  return text.split("`").map((piece, index) =>
+    index % 2 === 1 ? (
+      <code key={index} className="inline">
+        {piece}
+      </code>
+    ) : (
+      piece
+    ),
+  );
+}
+
+function Row({ row, withDefault }: { row: ApiRow; withDefault: boolean }): ReactElement {
+  return (
+    <tr>
+      <th scope="row" className={`${CELL} ${CODE} font-normal text-ink [overflow-wrap:anywhere]`}>
+        {row.name}
+        {row.optional ? null : (
+          <span className="mt-ui-1 block font-ui text-meta text-muted">Required</span>
+        )}
+      </th>
+      <td className={CELL}>
+        <TypeOf type={row.type} />
+      </td>
+      {withDefault ? (
+        <td className={CELL}>
+          {row.defaultValue === null ? (
+            NONE
+          ) : (
+            <code className={`${CODE} text-ink`}>{row.defaultValue}</code>
+          )}
+        </td>
+      ) : null}
+      <td className={`${CELL} text-nav leading-[1.6] text-muted`}>
+        <Prose text={row.description} />
+      </td>
+    </tr>
+  );
+}
+
+/** The table's columns and their heads: the default's only when a prop of the component has one. */
+function Columns({ withDefault }: { withDefault: boolean }): ReactElement {
+  const names = withDefault
+    ? ["Prop", "Type", "Default", "Description"]
+    : ["Prop", "Type", "Description"];
+  return (
+    <>
+      <colgroup>
+        <col className="w-[13rem]" />
+        <col className="w-[30%]" />
+        {withDefault ? <col className="w-[6.5rem]" /> : null}
+        <col />
+      </colgroup>
+      <thead>
+        <tr>
+          {names.map((name) => (
+            <th key={name} scope="col" className={HEAD}>
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+    </>
+  );
+}
+
+/** The rows of each part, in the order the types list them. */
+function byPart(rows: readonly ApiRow[]): [string | null, ApiRow[]][] {
+  const parts = new Map<string | null, ApiRow[]>();
+  for (const row of rows) {
+    parts.set(row.part, [...(parts.get(row.part) ?? []), row]);
+  }
+  return [...parts];
+}
+
+/**
+ * The table of what a component takes, read from its types when the documentation was built: for
+ * each part, each prop with its type, its default when a tag says it, and what its comment says.
+ */
 export function Api({ of }: { of: string }): ReactElement {
   const rows = api[of];
   if (rows === undefined) {
     throw new Error(`@aikuora/ui exports no component named ${of}`);
   }
-  const withParts = rows.some((row) => row.part !== null);
+  const withDefault = rows.some((row) => row.defaultValue !== null);
   return (
-    <div className="my-ui-5 overflow-x-auto">
-      <table className="w-full border-collapse text-nav">
+    <div
+      role="region"
+      aria-label={`Props of ${of}`}
+      tabIndex={0}
+      className="scrolls relative my-ui-5 rounded-ui-lg px-ui-2 pb-ui-1 shadow-ui-1"
+    >
+      <table className="w-full min-w-[40rem] table-fixed border-collapse text-nav [&_tbody:last-child_tr:last-child>*]:border-b-0">
         <caption className="sr-only">{`Props of ${of}`}</caption>
-        <thead>
-          <tr>
-            {withParts ? <th className={CELL}>Part</th> : null}
-            <th className={CELL}>Prop</th>
-            <th className={CELL}>Type</th>
-            <th className={CELL}>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.part}.${row.name}`}>
-              {withParts ? <td className={CELL}>{row.part}</td> : null}
-              <th scope="row" className={`${CELL} font-code font-normal`}>
-                {row.name}
-              </th>
-              <td className={`${CELL} font-code text-muted`}>{row.type}</td>
-              <td className={CELL}>{row.description}</td>
-            </tr>
-          ))}
-        </tbody>
+        <Columns withDefault={withDefault} />
+        {byPart(rows).map(([part, partRows]) => (
+          <tbody key={part ?? of}>
+            {part === null ? null : (
+              <tr>
+                <th
+                  scope="colgroup"
+                  colSpan={withDefault ? 4 : 3}
+                  className={`${CELL} ${CODE} pt-ui-5 pb-ui-2 font-normal text-muted`}
+                >
+                  <span className="text-ink">{`${of}.${part}`}</span>
+                </th>
+              </tr>
+            )}
+            {partRows.map((row) => (
+              <Row key={row.name} row={row} withDefault={withDefault} />
+            ))}
+          </tbody>
+        ))}
       </table>
     </div>
   );
