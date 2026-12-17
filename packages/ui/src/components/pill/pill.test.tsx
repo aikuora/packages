@@ -65,13 +65,13 @@ describe("Pill", () => {
     expect(find(host, "a[href='/review']").textContent).toBe("In review");
   });
 
-  it("is larger at the md size", () => {
-    const small = find(mount(<Pill.Root>Reviewed</Pill.Root>), "span").getBoundingClientRect();
-    const large = find(
-      mount(<Pill.Root size="md">Reviewed</Pill.Root>),
-      "span",
-    ).getBoundingClientRect();
-    expect(large.height).toBeGreaterThan(small.height);
+  it("sets larger text and more room at the md size", () => {
+    const small = getComputedStyle(find(mount(<Pill.Root>Reviewed</Pill.Root>), "span"));
+    const large = getComputedStyle(find(mount(<Pill.Root size="md">Reviewed</Pill.Root>), "span"));
+    expect(parseFloat(large.fontSize)).toBeGreaterThan(parseFloat(small.fontSize));
+    expect(parseFloat(large.paddingInlineStart)).toBeGreaterThan(
+      parseFloat(small.paddingInlineStart),
+    );
   });
 
   it.each(THEME_MODES.flatMap((theme) => STATUSES.map((status) => ({ ...theme, status }))))(
