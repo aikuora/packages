@@ -60,3 +60,32 @@ cd "$(mktemp -d)" && npm init -y >/dev/null && npm install @aikuora/ui && npm au
 
 The second command shows the version's provenance attestation, and the third verifies the
 signatures and attestations of everything installed.
+
+## Publishing a new package for the first time
+
+A package that reaches npm for the first time needs one extra step, because npm adds a trusted
+publisher only to a package that already exists. What follows is what was done for `@aikuora/ui`.
+Replace `@aikuora/<name>` with the new package's name.
+
+1. **Create the package on npm, from the maintainer's machine.** In an empty temporary directory,
+   write a throwaway `package.json` for `@aikuora/<name>` at version `0.0.1-placeholder.0` and stage
+   it:
+
+   ```sh
+   npm stage publish --access public --tag placeholder
+   ```
+
+   This needs npm 12 or later, since npm 11 has no `npm stage`, and a valid `npm login` session (an
+   expired one fails with E401). Do not approve the staged version. From then on npm lists a public
+   `0.0.0-stage` for the package.
+2. **Add the trusted publisher.** On npmjs.com, in the package's Settings, add a Trusted Publisher:
+   GitHub Actions, `aikuora` / `packages`, workflow `release.yml` (exactly `.yml`; the fields cannot
+   be changed later), environment `release`, `npm publish` allowed and `npm dist-tag` not allowed.
+   Its status stays "Pending validation" until its first publish, which must happen before the date
+   npm shows, about two days later.
+3. **Release it.** Add the package to `release-please-config.json` and to the `release`
+   environment's tag policy, merge the release pull request, and start `release.yml` from the new
+   tag, as "From a merged change to a published version" describes.
+4. **Check the published version** with the commands in "Checking a published version".
+5. **Reject the throwaway staged version:** `npm stage list @aikuora/<name>`, then
+   `npm stage reject <id>`.
