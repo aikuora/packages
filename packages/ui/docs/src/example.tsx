@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 import { ACCENTS } from "./accents.ts";
 
 /** An example: a component of the examples module, which the build gave its `source`. */
-export type ExampleOf = (() => ReactElement) & { source?: string };
+export type ExampleOf = (() => ReactElement) & { source: string };
 
 export interface ExampleProps {
   of: ExampleOf;
@@ -109,9 +109,7 @@ export function Example({ of: Live, title }: ExampleProps): ReactElement {
       >
         <Live />
       </Theme>
-      {Live.source === undefined ? null : (
-        <div className="min-w-0" dangerouslySetInnerHTML={{ __html: Live.source }} />
-      )}
+      <div className="min-w-0" dangerouslySetInnerHTML={{ __html: Live.source }} />
     </figure>
   );
 }

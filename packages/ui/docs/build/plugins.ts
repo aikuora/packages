@@ -46,6 +46,12 @@ export function examplesPlugin(): Plugin {
           return `${name}.source = ${JSON.stringify(html)};`;
         }),
       );
+      const exported = [...code.matchAll(/^export (?:function|const) (\w+)/gm)].length;
+      if (exported !== assigned.length) {
+        throw new Error(
+          `${id}: each example is an exported function declaration, so it can show its source`,
+        );
+      }
       return `${code}\n${assigned.join("\n")}\n`;
     },
   };
