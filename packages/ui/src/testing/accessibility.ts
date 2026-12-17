@@ -1,7 +1,8 @@
 import { expect } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
-import { textContrasts } from "./colors.ts";
+import { contrastRatio, groundOf, over, textContrasts, toRgba } from "./colors.ts";
+import type { Rgba } from "./colors.ts";
 
 /** Every text under `root` reaches WCAG AA (4.5:1, or 3:1 for large text) against its ground. */
 export function expectAaContrast(root: Element, context: string): void {
@@ -27,4 +28,23 @@ export async function tabTo(element: Element, limit = 10): Promise<void> {
     }
   }
   throw new Error("the keyboard never reached the element");
+}
+
+/** The first color a CSS gradient names: the strongest of the light it lays over a surface. */
+export function gradientHead(image: string): Rgba | null {
+  const color = /(?:rgba?|color|oklch|oklab)\([^)]*\)/.exec(image);
+  return color === null ? null : toRgba(color[0]);
+}
+
+/** The text of `element` against what lies behind it, the head of its light gradient included. */
+export function contrastWithLight(element: Element): { ratio: number; required: number } {
+  const style = getComputedStyle(element);
+  const base = groundOf(element);
+  const head = gradientHead(style.backgroundImage);
+  const ground = head === null ? base : over(head, base);
+  const large = Number.parseFloat(style.fontSize) >= 24;
+  return {
+    ratio: contrastRatio(over(toRgba(style.color), ground), ground),
+    required: large ? 3 : 4.5,
+  };
 }

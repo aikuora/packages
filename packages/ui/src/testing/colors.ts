@@ -1,4 +1,4 @@
-type Rgba = readonly [number, number, number, number];
+export type Rgba = readonly [number, number, number, number];
 
 const BLANK = document.createElement("canvas");
 BLANK.width = 1;
