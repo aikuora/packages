@@ -1,0 +1,19 @@
+# `@aikuora/ui`'s own tasks: its build, which is what npm receives, and its types.
+layer: 'library'
+
+project:
+  title: 'ui'
+  description: 'React components that take their whole look from a theme.'
+
+taskOptions:
+  shell: false
+
+tasks:
+  build:
+    script: 'rm -rf dist && pnpm exec tsc -p tsconfig.build.json'
+    inputs: ['src/**/*', 'package.json', 'tsconfig*.json', '/tsconfig.json']
+    outputs: ['dist']
+
+  typecheck:
+    command: 'pnpm exec tsc --noEmit -p tsconfig.json'
+    inputs: ['src/**/*', 'tsconfig*.json', '/tsconfig.json', 'package.json']

@@ -1,0 +1,47 @@
+# A pull request merges only when it is up to date with main, so its checks already ran on the
+# result. A push to main saves the toolchain cache every pull request restores, and keeps
+# release-please's pull request current.
+name: main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cache:
+    name: toolchain cache
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: true
+          cache-base: main
+
+  # Opens or updates the one release pull request, and tags and drafts each Release once that pull
+  # request merges. It acts as a GitHub App, because a pull request opened with the workflow's own
+  # token starts no workflow, and the release pull request could then never pass its CI.
+  release-please:
+    name: release pull request and tags
+    runs-on: ubuntu-slim
+    timeout-minutes: 20
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      # Bundles release-please 17.12.0; release-please-config.json says what it releases.
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          token: ${{ steps.app.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
