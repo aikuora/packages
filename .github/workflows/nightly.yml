@@ -46,6 +46,9 @@ jobs:
           cache-base: main
       - if: steps.compare.outputs.changed == 'true'
         run: pnpm install --frozen-lockfile
+      # The tests of `ui` draw in Chromium, which needs the runner's libraries as well as the browser.
+      - if: steps.compare.outputs.changed == 'true'
+        run: pnpm --filter @aikuora/ui exec playwright install --with-deps chromium
       # moon skips a task marked runInCI: false whenever CI is set, as GitHub Actions sets it, and
       # check, coverage and links-external are; unsetting CI makes this run every one it names.
       - if: steps.compare.outputs.changed == 'true'

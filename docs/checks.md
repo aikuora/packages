@@ -11,7 +11,9 @@ what its row says.
 | `test` | a failing test of the repository's own checks |
 | `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, or shipped code importing a dev dependency |
 | `reasons` | a suppression of a check without its reason: a lint, type-check, coverage, jscpd, lizard or betterleaks comment without ` -- <reason>`, or an ignored vulnerability in `osv-scanner.toml` without `reason` |
-| `licenses` | a production dependency of a published package whose license is outside the standards' list |
+| `licenses` | a production dependency of a published package whose license is outside the standards' list; the two font packages of Aikuora's theme alone may carry the SIL Open Font License, since fonts are files the package ships, not code it links |
+| `colors` | a literal color (a hexadecimal, `oklch(` or another color function, a named color, or a palette class such as `bg-white`) in a file of `@aikuora/ui`'s `src/` outside `src/themes/` and its tests: every color comes from a theme's token |
+| `brand` | the word "xor", in any case, in the path or the text of a file of `@aikuora/ui`'s `src/` outside `src/themes/aikuora/` and its tests |
 | `complexity` | a function with a cyclomatic complexity over 10 (lizard) |
 | `duplication` | a duplicated block over 50 tokens (jscpd) |
 | `osv` | a known vulnerability in the lockfile |
@@ -19,9 +21,10 @@ what its row says.
 | `links`, `diagrams` | a broken link between files, or a Mermaid diagram that does not compile |
 | `workflows` | a workflow file actionlint rejects |
 | `ui:build` | `@aikuora/ui` that does not build |
+| `ui:test` | a failing test of `@aikuora/ui`, which draws its components in Chromium and reads what the browser computes |
 
 `node tools/checks/main.ts <check> <root>` runs the repository's own checks (`reasons`, `licenses`,
-`complexity`, `duplication`) on any repository root: it prints one `path:line: rule: message` line
+`colors`, `brand`, `complexity`, `duplication`) on any repository root: it prints one `path:line: rule: message` line
 per violation and exits 0 when there is none, 1 when there are violations and 2 when the check
 cannot run. Lint, complexity and duplication judge code without its tests: `*.test.*` files and
 `tests/` folders.

@@ -67,6 +67,16 @@ tasks:
     command: 'node tools/checks/main.ts licenses .'
     inputs: ['packages/*/package.json', 'pnpm-lock.yaml', '@group(checks)']
 
+  # No literal color outside the themes: every color a component draws comes from a token.
+  colors:
+    command: 'node tools/checks/main.ts colors .'
+    inputs: ['packages/*/src/**/*', '@group(checks)']
+
+  # Only Aikuora's theme carries Xor's brand.
+  brand:
+    command: 'node tools/checks/main.ts brand .'
+    inputs: ['packages/*/src/**/*', '@group(checks)']
+
   # Cyclomatic complexity through lizard, which uv fetches at its pinned version the first time.
   complexity:
     command: 'node tools/checks/main.ts complexity .'
@@ -127,6 +137,8 @@ tasks:
       - '~:boundaries'
       - '~:reasons'
       - '~:licenses'
+      - '~:colors'
+      - '~:brand'
       - '~:complexity'
       - '~:duplication'
       - '~:osv'
@@ -136,6 +148,7 @@ tasks:
       - '~:workflows'
       - 'ui:typecheck'
       - 'ui:build'
+      - 'ui:test'
     options:
       cache: false
       runInCI: false

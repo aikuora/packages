@@ -40,6 +40,18 @@ describe("judgeLicenses", () => {
     ]);
   });
 
+  it("lets the two font packages carry the font license and no other package", () => {
+    const violations = judgeLicenses("packages/ui/package.json", {
+      "OFL-1.1": [
+        { name: "@fontsource/fragment-mono", versions: ["5.3.1"] },
+        { name: "other-font", versions: ["1.0.0"] },
+      ],
+    });
+    expect(violations.map((violation) => violation.message)).toEqual([
+      "other-font@1.0.0 carries OFL-1.1, outside the allowed licenses",
+    ]);
+  });
+
   it("passes a package with no production dependency", () => {
     expect(judgeLicenses("packages/ui/package.json", {})).toEqual([]);
   });
