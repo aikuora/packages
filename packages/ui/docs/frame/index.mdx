@@ -10,8 +10,9 @@ A page: a header with a slot for a logo, above the content, on the theme's groun
 product's logo, and `Frame.Content` the page's main content. Whatever you place in the logo slot
 draws in the theme's ink.
 
-On this page the example sets `className="min-h-0"` so the frame does not fill the screen, and
-draws `Frame.Content` as a `div` through `render`, since the documentation already has a `main`.
+On this page the example sets `min-h-0` so the frame does not fill the screen, a radius and a shadow
+so it reads as a page inside this one, and draws `Frame.Content` as a `div` through `render`, since
+the documentation already has a `main`.
 
 <Example of={examples.Page} title="A page frame" />
 
