@@ -25,6 +25,9 @@ export type ThemeProps = PartProps<"div"> & {
   children?: ReactNode;
 };
 
+/** The theme a `Theme` names when none was named around it, so its own tokens are declared there. */
+const DEFAULT_THEME = "neutral";
+
 const THEME_CLASSES = "ak:bg-bg ak:text-ink ak:font-ui";
 
 /**
@@ -33,7 +36,10 @@ const THEME_CLASSES = "ak:bg-bg ak:text-ink ak:font-ui";
  */
 export function Theme({ name, mode, tokens, style, ...rest }: ThemeProps): ReactElement {
   const outer = use(ThemeContext);
-  const current: ThemeState = { name: name ?? outer.name, mode: mode ?? outer.mode };
+  const current: ThemeState = {
+    name: name ?? outer.name ?? DEFAULT_THEME,
+    mode: mode ?? outer.mode,
+  };
   const element = usePart(
     "div",
     THEME_CLASSES,

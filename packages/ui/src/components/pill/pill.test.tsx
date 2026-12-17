@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { expectAaContrast } from "../../testing/accessibility.ts";
+import { contrastRatio, groundOf, over, toRgba } from "../../testing/colors.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
 import { find } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
@@ -82,6 +83,19 @@ describe("Pill", () => {
         </Theme>,
       );
       expectAaContrast(host, `${status} in ${label}`);
+    },
+  );
+  it.each(THEME_MODES.flatMap((theme) => STATUSES.map((status) => ({ ...theme, status }))))(
+    "draws its mark at 3:1 against the pill: $status in $label",
+    ({ name, mode, status, label }) => {
+      const host = mount(
+        <Theme name={name} mode={mode}>
+          <Pill.Root status={status}>Reviewed</Pill.Root>
+        </Theme>,
+      );
+      const ground = groundOf(find(host, "span"));
+      const mark = over(toRgba(getComputedStyle(find(host, "svg")).color), ground);
+      expect(contrastRatio(mark, ground), `${status} in ${label}`).toBeGreaterThanOrEqual(3);
     },
   );
 });

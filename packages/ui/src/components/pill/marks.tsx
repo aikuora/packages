@@ -4,7 +4,7 @@ export type Status = "neutral" | "success" | "failure" | "waiting";
 
 /** What assistive technology reads for each status, unless the builder words it. */
 export const STATUS_LABELS: Record<Status, string> = {
-  neutral: "Status",
+  neutral: "No status",
   success: "Succeeded",
   failure: "Failed",
   waiting: "Waiting",

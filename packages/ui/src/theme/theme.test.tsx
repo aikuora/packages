@@ -81,6 +81,19 @@ describe("every theme in every mode", () => {
     expect(dark).not.toEqual(light);
   });
 
+  it("keeps a derived token in step with an overridden one, with no theme around", async () => {
+    const host = mount(
+      <Theme tokens={{ "--ui-accent": "rgb(11, 22, 33)" }} data-testid="theme">
+        <Swatch />
+      </Theme>,
+    );
+    const theme = find(host, "[data-testid=theme]");
+    expect(tokenAt(theme, "--ui-focus")).toBe("rgb(11, 22, 33)");
+    expect(tokenAt(theme, "--ui-accent-hover")).not.toBe(
+      tokenAt(document.documentElement, "--ui-accent-hover"),
+    );
+  });
+
   it("keeps the theme when only the mode changes, and the mode when only the theme does", () => {
     const host = mount(
       <Theme name="aikuora" mode="dark" data-testid="outer">
