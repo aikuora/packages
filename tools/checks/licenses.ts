@@ -23,6 +23,13 @@ const ALLOWED = new Set([
   "MPL-2.0",
 ]);
 
+/**
+ * Font files a package ships as data, never linked into code, under the SIL Open Font License, which
+ * the list above does not name; only these packages, under only that license, may carry it.
+ */
+const FONT_LICENSE = "OFL-1.1";
+const FONT_PACKAGES = new Set(["@fontsource-variable/hanken-grotesk", "@fontsource/fragment-mono"]);
+
 /** A dependency as `pnpm licenses list --json` reports it, grouped under its license. */
 interface Reported {
   name: string;
@@ -46,15 +53,20 @@ export function isAllowed(expression: string): boolean {
 /** Every production dependency of a published package whose license is outside the list. */
 export function judgeLicenses(manifest: string, report: LicenseReport): Violation[] {
   return Object.entries(report)
-    .filter(([license]) => !isAllowed(license))
     .flatMap(([license, dependencies]) =>
-      dependencies.map((dependency) => ({
-        path: manifest,
-        line: 0,
-        rule: RULE,
-        message: `${dependency.name}@${dependency.versions.join(", ")} carries ${license}, outside the allowed licenses`,
-      })),
-    );
+      isAllowed(license) ? [] : dependencies.map((dependency) => [license, dependency] as const),
+    )
+    .filter(([license, dependency]) => !isFont(license, dependency.name))
+    .map(([license, dependency]) => ({
+      path: manifest,
+      line: 0,
+      rule: RULE,
+      message: `${dependency.name}@${dependency.versions.join(", ")} carries ${license}, outside the allowed licenses`,
+    }));
+}
+
+function isFont(license: string, name: string): boolean {
+  return license === FONT_LICENSE && FONT_PACKAGES.has(name);
 }
 
 /** The manifests of the packages the repository publishes: those not marked private. */

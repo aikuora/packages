@@ -31,10 +31,12 @@ jobs:
           auto-install: true
           cache-base: main
       - run: pnpm install --frozen-lockfile
+      # The tests of `ui` draw in Chromium, which needs the runner's libraries as well as the browser.
+      - run: pnpm --filter @aikuora/ui exec playwright install --with-deps chromium
       - run: >-
           moon ci repo:format-check repo:lint repo:typecheck repo:test repo:boundaries
-          repo:reasons repo:licenses repo:complexity repo:duplication repo:osv repo:secrets
-          repo:links repo:diagrams ui:typecheck ui:build
+          repo:reasons repo:licenses repo:colors repo:complexity repo:duplication
+          repo:osv repo:secrets repo:links repo:diagrams ui:typecheck ui:build ui:test
 
   workflows:
     name: workflow files

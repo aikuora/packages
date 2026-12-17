@@ -33,8 +33,12 @@ export default {
       name: "ships-no-devtool",
       comment: "Code a package ships imports only its dependencies and peer dependencies.",
       severity: "error",
-      from: { path: "^packages/[^/]+/src/", pathNot: "\\.test\\.tsx?$" },
-      to: { dependencyTypes: ["npm-dev"] },
+      from: {
+        path: "^packages/[^/]+/src/",
+        pathNot: ["\\.test\\.tsx?$", "^packages/[^/]+/src/testing/"],
+      },
+      // A peer dependency is also a dev dependency, so the package can be tested against it.
+      to: { dependencyTypes: ["npm-dev"], dependencyTypesNot: ["npm-peer", "npm"] },
     },
   ],
   options: {
