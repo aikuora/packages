@@ -26,8 +26,11 @@ afterAll(async () => {
   await served.close();
 });
 
-async function open(path: string): Promise<{ page: Page; problems: string[] }> {
-  const page = await (await browser.newContext()).newPage();
+async function open(
+  path: string,
+  viewport = { width: 1280, height: 800 },
+): Promise<{ page: Page; problems: string[] }> {
+  const page = await (await browser.newContext({ viewport })).newPage();
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`error: ${error.message}`));
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
@@ -72,6 +75,26 @@ describe("the built documentation, served under /ui/", () => {
     expect(hrefs).toEqual(PAGES.map((slug) => `${BASE}${slug === "" ? "" : `${slug}/`}`));
     await page.close();
   });
+});
+
+describe("the pages on a phone", () => {
+  it.each(PAGES)(
+    "draws /ui/%s within the screen's width, its wide blocks scrolling inside",
+    async (slug) => {
+      const { page } = await open(slug === "" ? "" : `${slug}/`, { width: 390, height: 844 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      const blocks = await page
+        .locator("pre, [role='region']")
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => node.scrollWidth > node.clientWidth)
+            .map((node) => [getComputedStyle(node).overflowX, node.getAttribute("tabindex")]),
+        );
+      expect(blocks.length).toBeGreaterThan(0);
+      expect(new Set(blocks.map((block) => block.join(" ")))).toEqual(new Set(["auto 0"]));
+      await page.close();
+    },
+  );
 });
 
 describe("the header's mode control", () => {
