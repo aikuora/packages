@@ -9,7 +9,7 @@ what its row says.
 | `lint` | any Oxlint warning: a file over 400 lines without its tests, a function over 60 lines, nesting over 4, more than 5 parameters, a complexity over 10, or `any` |
 | `typecheck`, `ui:typecheck`, `sites:typecheck`, `ui-docs:typecheck` | a TypeScript type error, in the repository's own tools or in a package |
 | `test` | a failing test of the repository's own checks |
-| `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, or shipped code importing a dev dependency |
+| `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, `@aikuora/sites`' shell importing anything but React, `@aikuora/ui` and its own files (TanStack, another framework or the `docs` entry), or shipped code importing a dev dependency |
 | `reasons` | a suppression of a check without its reason: a lint, type-check, coverage, jscpd, lizard or betterleaks comment without ` -- <reason>`, or an ignored vulnerability in `osv-scanner.toml` without `reason` |
 | `licenses` | a production dependency of a published package whose license is outside the standards' list; the two font packages of Aikuora's theme alone may carry the SIL Open Font License, since fonts are files the package ships, not code it links |
 | `colors` | a literal color (a hexadecimal, `oklch(` or another color function, a named color, or a palette class such as `bg-white`) in a file of `@aikuora/ui`'s `src/` outside `src/themes/` and its tests: every color comes from a theme's token |
