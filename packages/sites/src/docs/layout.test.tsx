@@ -69,7 +69,10 @@ describe("DocsLayout", () => {
 
   it("changes the mode of the whole page through the header's one control, and keeps the choice", async () => {
     const host = await drawAt("/");
-    await userEvent.click(host.querySelector("header [role='switch']") as HTMLElement);
+    expect(host.querySelectorAll("header [role='radiogroup']")).toHaveLength(1);
+    await userEvent.click(
+      host.querySelector("header [role='radio'][aria-label='Light']") as HTMLElement,
+    );
     expect(host.querySelector("[data-ui-theme]")?.getAttribute("data-ui-mode")).toBe("light");
     expect(localStorage.getItem("aikuora-docs-mode")).toBe("light");
     await userEvent.click(

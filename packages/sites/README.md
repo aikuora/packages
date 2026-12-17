@@ -7,14 +7,17 @@ yet: it has no npm package, trusted publisher or release-please entry until a si
 ## What it holds
 
 - **`@aikuora/sites/shell`**, plain React that knows no router and no framework: `Shell`, the frame
-  with the site's name, its navigation and its controls above the page, drawn with `@aikuora/ui`'s
-  `Frame`; `Metadata`, which tells the document the page's title, description and address; and
-  `ModeControl`, the one switch of the site's mode. The links and the page's metadata come in as
-  props, and a site with a router passes the component that draws its links.
+  with the site's name and logo, its navigation and its controls above the page, drawn with
+  `@aikuora/ui`'s `Frame`; `Metadata`, which tells the document the page's title, description and
+  address; and `ModeControl`, the one control of the site's mode, a moon and a sun. The links and
+  the page's metadata come in as props, and a site with a router passes the component that draws
+  its links. A rule of `.dependency-cruiser.mjs` keeps it so: the shell imports only React,
+  `@aikuora/ui` and its own files.
 - **`@aikuora/sites/docs`**, the documentation layout, built on TanStack Start, whose packages are
   optional peer dependencies the shell never needs: `DocsDocument`, the HTML document of the site,
   and `DocsLayout`, which draws Aikuora's theme in the mode the header's control sets for the whole
-  site (kept between visits), the shell, a sidebar of the pages and the page.
+  site (kept between visits), the shell, a sidebar of the pages, which a menu button in the header
+  opens on a narrow screen, and the page.
 - **`@aikuora/sites/styles.css`**, the compiled styles of both, with Tailwind's `sk` prefix, in the
   `components` layer.
 

@@ -44,10 +44,10 @@ async function open(path: string): Promise<{ page: Page; problems: string[] }> {
 }
 
 async function setMode(page: Page, mode: (typeof MODES)[number]): Promise<void> {
-  const control = page.getByRole("switch", { name: "Dark mode" });
-  if ((await control.getAttribute("aria-checked")) !== String(mode === "dark")) {
-    await control.click();
-  }
+  await page
+    .getByRole("radiogroup", { name: "Mode" })
+    .getByRole("radio", { name: mode === "dark" ? "Dark" : "Light", exact: true })
+    .click();
   await expect
     .poll(() => page.locator("[data-ui-mode]").first().getAttribute("data-ui-mode"))
     .toBe(mode);

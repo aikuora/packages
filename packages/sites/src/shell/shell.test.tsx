@@ -40,6 +40,15 @@ describe("Shell", () => {
     expect([...current].map((link) => link.textContent)).toEqual(["Start"]);
   });
 
+  it("draws a logo beside the site's name, both inside the link to the site", () => {
+    const host = draw(
+      <Shell brand={{ ...BRAND, name: "UI", logo: <svg role="img" aria-label="Aikuora" /> }} />,
+    );
+    const brand = host.querySelector("header a[href='/']");
+    expect(brand?.querySelector("svg")?.getAttribute("aria-label")).toBe("Aikuora");
+    expect(brand?.textContent).toBe("UI");
+  });
+
   it("draws no navigation when the site gives no links", () => {
     const host = draw(<Shell brand={BRAND} />);
     expect(host.querySelector("nav")).toBeNull();
@@ -91,30 +100,27 @@ describe("Metadata", () => {
 });
 
 describe("ModeControl", () => {
-  it("is one switch that is on in dark mode and asks for the other mode when pressed", async () => {
+  it("is one group of two radio buttons, the current mode checked, that asks for the one pressed", async () => {
     const asked: string[] = [];
     const host = draw(<ModeControl mode="dark" onModeChange={(mode) => asked.push(mode)} />);
-    const control = host.querySelector("[role='switch']") as HTMLElement;
-    expect(control.getAttribute("aria-checked")).toBe("true");
-    expect(control.textContent).toBe("Dark mode");
-    await userEvent.click(control);
+    const group = host.querySelector("[role='radiogroup']") as HTMLElement;
+    expect(group.getAttribute("aria-label")).toBe("Mode");
+    const radios = [...group.querySelectorAll("[role='radio']")];
+    expect(radios.map((radio) => [radio.getAttribute("aria-label"), radio.ariaChecked])).toEqual([
+      ["Dark", "true"],
+      ["Light", "false"],
+    ]);
+    await userEvent.click(radios[1] as HTMLElement);
     expect(asked).toEqual(["light"]);
   });
 
-  it("is off in light mode, and asks for dark", async () => {
+  it("is reached with one Tab, on the mode it is in, and moved with the arrow keys", async () => {
     const asked: string[] = [];
-    const host = draw(<ModeControl mode="light" onModeChange={(mode) => asked.push(mode)} />);
-    const control = host.querySelector("[role='switch']") as HTMLElement;
-    expect(control.getAttribute("aria-checked")).toBe("false");
-    await userEvent.click(control);
-    expect(asked).toEqual(["dark"]);
-  });
-
-  it("is reached and pressed by the keyboard", async () => {
-    const asked: string[] = [];
-    draw(<ModeControl mode="dark" onModeChange={(mode) => asked.push(mode)} />);
+    draw(<ModeControl mode="light" onModeChange={(mode) => asked.push(mode)} />);
     await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-    expect(asked).toEqual(["light"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Light");
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(asked).toEqual(["dark"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Dark");
   });
 });
