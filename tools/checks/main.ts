@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import * as brand from "./brand.ts";
 import * as colors from "./colors.ts";
 import * as complexity from "./complexity.ts";
+import * as drawing from "./drawing.ts";
 import * as duplication from "./duplication.ts";
 import * as licenses from "./licenses.ts";
 import * as pack from "./pack.ts";
@@ -17,6 +18,7 @@ const CHECKS: Record<string, (root: string) => Violation[]> = {
   [brand.RULE]: brand.run,
   [colors.RULE]: colors.run,
   [complexity.RULE]: complexity.run,
+  [drawing.RULE]: drawing.run,
   [duplication.RULE]: duplication.run,
   [licenses.RULE]: licenses.run,
   [pack.RULE]: pack.run,
