@@ -64,24 +64,23 @@ describe("Command.SearchTrigger", () => {
     await expect.poll(dialog).not.toBeNull();
   });
 
-  it("is drawn on the same field surface as the palette's own field", async () => {
+  it("is drawn as a field, while the palette's own field sits bare on its surface", async () => {
     const host = mount(<Palette />);
     const trigger = find(host, "button");
+    expect(getComputedStyle(trigger).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(trigger).boxShadow).not.toBe("none");
     await userEvent.click(trigger);
     await expect.poll(dialog).not.toBeNull();
-    const field = document.querySelector("[role=dialog] input")!.parentElement!;
-    const look = (element: Element) => {
-      const style = getComputedStyle(element);
-      return [
-        style.borderTopWidth,
-        style.borderTopColor,
-        style.backgroundColor,
-        style.borderTopLeftRadius,
-        style.boxShadow,
-      ];
-    };
-    expect(look(trigger)).toEqual(look(field));
-    expect(getComputedStyle(trigger).borderTopWidth).toBe("1px");
+    const input = document.querySelector<HTMLElement>("[role=dialog] input")!;
+    const field = getComputedStyle(input.parentElement!);
+    expect([field.borderTopWidth, field.boxShadow, field.backgroundColor]).toEqual([
+      "0px",
+      "none",
+      "rgba(0, 0, 0, 0)",
+    ]);
+    expect(field.borderBottomWidth).toBe("1px");
+    expect(document.activeElement).toBe(input);
+    expect(field.outlineStyle).toBe("none");
   });
 
   it("is the magnifier alone on a narrow screen, still named by its placeholder", async () => {

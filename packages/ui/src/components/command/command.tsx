@@ -13,7 +13,6 @@ import type { DialogPopupProps, DialogRootProps, DialogTriggerProps } from "../d
 import {
   empty,
   field,
-  fieldBox,
   footer,
   group,
   groupLabel,
@@ -114,11 +113,9 @@ export type InputProps = Omit<Autocomplete.Input.Props, "className"> & {
 /** The search field, which has focus when the palette opens. */
 export function Input({ className, ...rest }: InputProps): ReactElement {
   return (
-    <div className={field()}>
-      <div className={cn(fieldSurface({ size: "lg", within: true }), fieldBox())}>
-        <SearchGlyph />
-        <Autocomplete.Input {...rest} className={cn(input(), className)} />
-      </div>
+    <div className={cn(fieldSurface({ size: "lg", bare: true }), field())}>
+      <SearchGlyph />
+      <Autocomplete.Input {...rest} className={cn(input(), className)} />
     </div>
   );
 }

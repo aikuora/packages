@@ -4,15 +4,15 @@ import { tv } from "../../utils/cn.ts";
 
 export const popup = tv({ base: "ak:max-h-[min(34rem,calc(100dvh-8rem))] ak:gap-0 ak:p-0" });
 
-/** The palette's top row, the line under it, holding its search field. */
-export const field = tv({ base: "ak:border-b ak:border-rule ak:p-ui-3" });
-
 /**
- * The search field, on the field surface every field shares: the magnifier before the input, the
- * whole ringed while the input has focus.
+ * The search field: the palette's own top row, on the popup's surface with no edge or ring of its
+ * own, the magnifier before the input and the line under it.
  */
-export const fieldBox = tv({
-  base: "ak:flex ak:items-center ak:gap-ui-2 ak:px-ui-3 ak:text-muted ak:focus-within:text-ink",
+export const field = tv({
+  base: [
+    "ak:flex ak:h-12 ak:items-center ak:gap-ui-3 ak:border-b ak:border-rule ak:px-ui-4",
+    "ak:text-muted ak:focus-within:text-ink",
+  ],
 });
 export const input = tv({
   base: [

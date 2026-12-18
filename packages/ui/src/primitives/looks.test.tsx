@@ -48,6 +48,14 @@ describe("the field surface", () => {
     expect(style(field).height).toBe(tokenAt(field, "--ui-control-sm"));
     expect(style(field).boxShadow).not.toBe("none");
   });
+
+  it("bare, keeps the field's type and height on the surface it sits on, with no edge or ring", () => {
+    const field = draw(<div className={fieldSurface({ size: "lg", bare: true })} />);
+    expect(style(field).height).toBe(tokenAt(field, "--ui-control-lg"));
+    expect(style(field).borderTopStyle).toBe("none");
+    expect(style(field).boxShadow).toBe("none");
+    expect(style(field).outlineStyle).toBe("none");
+  });
 });
 
 describe("the overlay surface and the scrim", () => {
