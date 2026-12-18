@@ -74,11 +74,12 @@ tasks:
     command: 'node tools/checks/main.ts colors .'
     inputs: ['packages/*/src/**/*', '@group(checks)']
 
-  # A site draws no control of its own: its buttons, fields, menus, keys and glyphs come from
-  # @aikuora/ui, and its classes only lay out.
+  # A site draws no control of its own: its buttons, fields, menus, keys, glyphs, tables and frames
+  # come from @aikuora/ui, and its classes only lay out. The kit for sites and the kit's own
+  # documentation are both sites.
   drawing:
     command: 'node tools/checks/main.ts drawing .'
-    inputs: ['packages/sites/src/**/*', '@group(checks)']
+    inputs: ['packages/sites/src/**/*', 'packages/ui/docs/src/**/*', '@group(checks)']
 
   # Only Aikuora's theme carries Xor's brand.
   brand:
