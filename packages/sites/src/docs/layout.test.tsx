@@ -230,13 +230,18 @@ describe("the search", () => {
     expect(document.activeElement).toBe(link);
   });
 
-  it("opens from the header's button, which shows the shortcut", async () => {
+  it("opens from the header's field, by a click or by Enter, and the field shows the shortcut", async () => {
     const host = await drawAt("/");
     const button = host.querySelector("header button[aria-keyshortcuts]") as HTMLElement;
-    expect(button.textContent).toMatch(/^Search/);
+    expect(button.textContent).toMatch(/^Search documentation…/);
     expect(button.getAttribute("aria-keyshortcuts")).toBe("Meta+K Control+K");
     expect(button.querySelector("kbd")?.textContent).toMatch(/⌘K|Ctrl K/);
     await userEvent.click(button);
+    await expect.poll(dialog).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(dialog).toBeNull();
+    expect(document.activeElement).toBe(button);
+    await userEvent.keyboard("{Enter}");
     await expect.poll(dialog).not.toBeNull();
   });
 });
@@ -264,6 +269,25 @@ describe("the page's index", () => {
     const index = host.querySelector("nav[aria-label='On this page']") as HTMLElement;
     expect(index.getClientRects()).toHaveLength(0);
   });
+});
+
+describe("the page's column", () => {
+  it.each([1280, 1440, 1920, 2560])(
+    "keeps one reading width at %ipx, centred between the pages' list and the index",
+    async (width) => {
+      await page.viewport(width, 900);
+      const host = await drawAt("/theming/");
+      const pages = host.querySelector("nav[aria-label='Documentation']")!.getBoundingClientRect();
+      const column = host
+        .querySelector("nav[aria-label='Documentation']")!
+        .nextElementSibling!.getBoundingClientRect();
+      const index = host.querySelector("aside")!.getBoundingClientRect();
+      expect(column.width).toBe(736);
+      const before = column.left - pages.right;
+      const after = index.left - column.right;
+      expect(Math.abs(before - after)).toBeLessThanOrEqual(1);
+    },
+  );
 });
 
 describe("the examples' theme and accent", () => {
