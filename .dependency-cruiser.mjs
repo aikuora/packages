@@ -42,6 +42,9 @@ export default {
           "^packages/ui/",
           // pnpm's store holds each package at `node_modules/.pnpm/<name>@<version>/node_modules/<name>/`.
           "(^|/)node_modules/(react|react-dom|@types/react|@types/react-dom|@aikuora/ui)/",
+          // @aikuora/ui resolves to its built files: before they exist, in a clean clone or while a
+          // build rewrites them, the import keeps its bare name.
+          "^@aikuora/ui(/|$)",
         ],
       },
     },
