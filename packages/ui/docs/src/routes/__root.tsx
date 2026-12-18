@@ -2,6 +2,9 @@ import { DocsDocument, DocsLayout } from "@aikuora/sites/docs";
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import headings from "virtual:docs-headings";
+
+import { PREVIEW } from "../accents.ts";
 import { SECTIONS } from "../pages.ts";
 import styles from "../styles.css?url";
 import { Wordmark } from "../wordmark.tsx";
@@ -11,7 +14,11 @@ const BRAND = { name: "UI", href: "/", logo: <Wordmark /> };
 
 const sections = SECTIONS.map(({ title, pages }) => ({
   title,
-  links: pages.map((page) => ({ label: page.title, href: `/${page.slug}${page.slug ? "/" : ""}` })),
+  links: pages.map((page) => ({
+    label: page.title,
+    href: `/${page.slug}${page.slug ? "/" : ""}`,
+    headings: headings[page.slug || "start"] ?? [],
+  })),
 }));
 
 export const Route = createRootRoute({
@@ -20,7 +27,7 @@ export const Route = createRootRoute({
     <DocsDocument>{children}</DocsDocument>
   ),
   component: () => (
-    <DocsLayout brand={BRAND} sections={sections}>
+    <DocsLayout brand={BRAND} sections={sections} preview={PREVIEW}>
       <Outlet />
     </DocsLayout>
   ),

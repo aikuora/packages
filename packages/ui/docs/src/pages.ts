@@ -1,13 +1,18 @@
 import type { MDXContent } from "mdx/types";
 
 import Button from "../button/index.mdx";
+import Command from "../command/index.mdx";
+import Dialog from "../dialog/index.mdx";
 import Facts from "../facts/index.mdx";
 import Frame from "../frame/index.mdx";
+import Menu from "../menu/index.mdx";
 import Pill from "../pill/index.mdx";
 import Showcase from "../showcase/index.mdx";
 import Start from "../start/index.mdx";
 import Surface from "../surface/index.mdx";
+import Tabs from "../tabs/index.mdx";
 import Theming from "../theming/index.mdx";
+import Toc from "../toc/index.mdx";
 
 export interface Page {
   /** The page's path under the site, with no slashes around it; empty for the start page. */
@@ -72,6 +77,36 @@ export const SECTIONS: readonly Section[] = [
         title: "Frame",
         description: "A page: its header with a slot for a logo, above its content.",
         Content: Frame,
+      },
+      {
+        slug: "tabs",
+        title: "Tabs",
+        description: "Panels shown one at a time, each named by a tab.",
+        Content: Tabs,
+      },
+      {
+        slug: "dialog",
+        title: "Dialog",
+        description: "A box over the page that asks for one thing before it goes on.",
+        Content: Dialog,
+      },
+      {
+        slug: "menu",
+        title: "Menu",
+        description: "A list of actions or choices a button opens.",
+        Content: Menu,
+      },
+      {
+        slug: "command",
+        title: "Command",
+        description: "A command palette: a search over a list of results, in a dialog.",
+        Content: Command,
+      },
+      {
+        slug: "toc",
+        title: "Toc",
+        description: "The index of a page, the section in view marked as it scrolls.",
+        Content: Toc,
       },
     ],
   },

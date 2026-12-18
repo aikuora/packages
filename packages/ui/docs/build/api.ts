@@ -62,13 +62,20 @@ function rowsOfProps(checker: Checker, props: Type, part: string | null): ApiRow
           type: typeOf(checker, type, shown),
           optional,
           defaultValue: fallback?.text?.trim() || null,
-          description: checker
-            .getDocumentationCommentOfSymbol(property)
-            .replace(/\s+/g, " ")
-            .trim(),
+          description: describe(checker.getDocumentationCommentOfSymbol(property)),
         },
       ];
     });
+}
+
+/**
+ * A comment as one line of prose, and each item of a list it holds on a line of its own after it,
+ * marked `- `, so the table can draw the list as a list.
+ */
+function describe(comment: string): string {
+  const [lead = "", ...items] = comment.split(/\n\s*-\s+/);
+  const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+  return [flat(lead), ...items.map((item) => `- ${flat(item)}`)].filter(Boolean).join("\n");
 }
 
 /** The rows of what a function component takes as props: its first parameter. */

@@ -1,3 +1,6 @@
+import type { PreviewOptions } from "@aikuora/sites/docs";
+import type { TokenOverrides } from "@aikuora/ui";
+
 /**
  * The sixteen accents of the website prototype's accent switch, which the documentation offers to
  * try on a component. They are the documentation's own: `@aikuora/ui` ships none of them as a preset.
@@ -28,3 +31,25 @@ export const ACCENTS: readonly Accent[] = [
   { id: "teal", name: "Muted teal", value: "oklch(0.76 0.056 195)", ink: "near-black" },
   { id: "lime", name: "Acid lime", value: "oklch(0.88 0.128 115)", ink: "near-black" },
 ];
+
+/** The tokens an accent sets: its color, and the ink drawn on it. */
+function tokensOf(accent: Accent): TokenOverrides {
+  const ink = accent.ink === "white" ? "oklch(1 0 0)" : "var(--ui-near-black)";
+  return { "--ui-accent": accent.value, "--ui-on-accent": ink };
+}
+
+/** What the header's selector offers every example: the two themes, and each accent or the theme's own. */
+export const PREVIEW: PreviewOptions = {
+  themes: [
+    { value: "neutral", label: "Neutral" },
+    { value: "aikuora", label: "Aikuora" },
+  ],
+  accents: [
+    { value: "", label: "Theme's own", tokens: {} },
+    ...ACCENTS.map((accent) => ({
+      value: accent.id,
+      label: accent.name,
+      tokens: tokensOf(accent),
+    })),
+  ],
+};

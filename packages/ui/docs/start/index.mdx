@@ -5,7 +5,8 @@ import * as examples from "./examples.tsx";
 `@aikuora/ui` is a set of React components that take their whole look from a theme: the neutral
 one when you set none, Aikuora's when you ask for it, or your own. It holds what the page where a
 person approves an effect needs: a button, a surface, the facts of an effect, a status pill and a
-page frame.
+page frame; and what a documentation site needs: tabs, a dialog, a menu, a command palette and a
+page index.
 
 ## Install
 
@@ -32,10 +33,11 @@ of it, in a `Theme` to choose the theme and the mode.
 
 - <Doc to="/theming/">Theming</Doc> explains how a theme and a mode set every value a component draws.
 - One page for each component: <Doc to="/button/">Button</Doc>, <Doc to="/surface/">Surface</Doc>, <Doc to="/facts/">Facts</Doc>,
-  <Doc to="/pill/">Pill</Doc> and <Doc to="/frame/">Frame</Doc>, each with live examples, the props read from its types and
-  its accessibility.
+  <Doc to="/pill/">Pill</Doc>, <Doc to="/frame/">Frame</Doc>, <Doc to="/tabs/">Tabs</Doc>, <Doc to="/dialog/">Dialog</Doc>,
+  <Doc to="/menu/">Menu</Doc>, <Doc to="/command/">Command</Doc> and <Doc to="/toc/">Toc</Doc>, each with live examples,
+  the props read from its types and its accessibility.
 - The <Doc to="/showcase/">approval page</Doc> shows them all together.
 
-Every page draws in the mode you set with the moon and the sun in the header, and each example has
-its own controls for the theme and the accent. The sixteen accents are for trying a component only:
-the package ships none of them as a preset.
+Every page draws in the mode you set with the moon and the sun in the header, and every example in
+the theme and the accent you choose beside them; ⌘K, or Ctrl K, searches the pages. The sixteen
+accents are for trying a component only: the package ships none of them as a preset.

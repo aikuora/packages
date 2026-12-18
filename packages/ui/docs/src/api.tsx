@@ -4,9 +4,9 @@ import api from "virtual:ui-api";
 type ApiRow = NonNullable<(typeof api)[string]>[number];
 
 const HEAD =
-  "border-b border-rule px-ui-3 pt-ui-3 pb-ui-2 text-left align-bottom text-meta font-normal text-muted";
+  "border-b border-rule px-ui-3 pt-ui-3 pb-ui-2 text-left align-bottom text-meta font-normal text-muted first:pl-ui-4 last:pr-ui-4";
 const CELL =
-  "border-b border-rule px-ui-3 py-ui-3 text-left align-top max-sm:block max-sm:border-0 max-sm:p-0";
+  "border-b border-rule px-ui-3 py-ui-3 text-left align-top first:pl-ui-4 last:pr-ui-4 max-sm:block max-sm:border-0 max-sm:p-0";
 
 /**
  * On a phone a row is a block: the prop's name, then its type and default after their names, then
@@ -58,11 +58,8 @@ function TypeOf({ type }: { type: string }): ReactElement {
   );
 }
 
-/** A description, with what its comment writes between backticks drawn as code. */
-function Prose({ text }: { text: string }): ReactNode {
-  if (text === "") {
-    return NONE;
-  }
+/** A line of a description, with what its comment writes between backticks drawn as code. */
+function Inline({ text }: { text: string }): ReactNode {
   return text.split("`").map((piece, index) =>
     index % 2 === 1 ? (
       <code key={index} className="inline">
@@ -71,6 +68,30 @@ function Prose({ text }: { text: string }): ReactNode {
     ) : (
       piece
     ),
+  );
+}
+
+/** A description: its prose, and the list it holds, if any, as a list. */
+function Prose({ text }: { text: string }): ReactNode {
+  if (text === "") {
+    return NONE;
+  }
+  const lines = text.split("\n");
+  const items = lines.filter((line) => line.startsWith("- "));
+  const lead = lines.filter((line) => !line.startsWith("- ")).join(" ");
+  return (
+    <>
+      <Inline text={lead} />
+      {items.length === 0 ? null : (
+        <ul className="m-0 mt-ui-1 grid list-disc gap-ui-1 pl-ui-4 marker:text-subtle">
+          {items.map((item) => (
+            <li key={item}>
+              <Inline text={item.slice(2)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -114,9 +135,9 @@ function Columns({ withDefault }: { withDefault: boolean }): ReactElement {
   return (
     <>
       <colgroup>
-        <col className="w-[13rem]" />
+        <col className="w-[13.5rem]" />
         <col className="w-[30%]" />
-        {withDefault ? <col className="w-[6.5rem]" /> : null}
+        {withDefault ? <col className="w-[6rem]" /> : null}
         <col />
       </colgroup>
       <thead className="max-sm:hidden">
@@ -156,7 +177,7 @@ export function Api({ of }: { of: string }): ReactElement {
       role="region"
       aria-label={`Props of ${of}`}
       tabIndex={0}
-      className="scrolls relative my-ui-5 rounded-ui-lg px-ui-2 pb-ui-1 shadow-ui-1"
+      className="scrolls relative my-ui-5 rounded-ui-lg pb-ui-1 shadow-ui-1"
     >
       <table className="w-full min-w-[40rem] table-fixed border-collapse text-nav max-sm:block max-sm:min-w-0 [&_tbody:last-child_tr:last-child]:border-b-0 [&_tbody:last-child_tr:last-child>*]:border-b-0">
         <caption className="sr-only">{`Props of ${of}`}</caption>

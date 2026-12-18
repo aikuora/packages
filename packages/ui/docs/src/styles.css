@@ -87,9 +87,3 @@ body {
   font-size: 0.85em;
   font-variant-ligatures: none;
 }
-
-/* The options of the examples' lists, on the site's raised surface in either mode. */
-select option {
-  background: var(--ui-surface-2);
-  color: var(--ui-ink);
-}
