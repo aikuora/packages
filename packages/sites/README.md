@@ -22,7 +22,7 @@ yet: it has no npm package, trusted publisher or release-please entry until a si
   opens over the pages and their headings, the theme and the accent every example draws in, kept
   in the browser and read by an example with `usePreview`, and the mode, kept between visits. The
   layout only composes `@aikuora/ui`'s components, `Command`, `Kbd`, `Menu`, `Button`, `Swatch`,
-  `ModeSwitch`, `NavList` and `Toc`: it draws none of its own, and the `drawing` check of
+  `ModeSwitch`, `NavList`, `ScrollArea`, which scrolls both sidebars with no bar, and `Toc`: it draws none of its own, and the `drawing` check of
   `repo:check` fails a site's code that draws a control's element or styles one with a class. The site gives it its sections, each page with its headings, and the themes and accents
   its selector offers.
 - **`@aikuora/sites/styles.css`**, the compiled styles of both, with Tailwind's `sk` prefix, in the

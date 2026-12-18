@@ -1,4 +1,4 @@
-import { ModeSwitch, NavList, Theme } from "@aikuora/ui";
+import { ModeSwitch, NavList, ScrollArea, Theme } from "@aikuora/ui";
 import type { TokenOverrides } from "@aikuora/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
@@ -37,10 +37,11 @@ const GRID =
 
 /**
  * The pages' list: a sidebar that stays in view under the header on a wide screen; on a narrow one,
- * hidden until the header's menu button opens it as a sheet under the header.
+ * hidden until the header's menu button opens it as a sheet under the header. Either scrolls as a
+ * `ScrollArea`, with no bar, fading at an edge with more beyond it.
  */
 const SIDEBAR =
-  "sk:hidden sk:md:sticky sk:md:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:md:block sk:md:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:md:self-start sk:md:overflow-y-auto sk:max-md:data-open:fixed sk:max-md:data-open:inset-x-0 sk:max-md:data-open:top-(--ui-nav-height) sk:max-md:data-open:bottom-0 sk:max-md:data-open:z-20 sk:max-md:data-open:block sk:max-md:data-open:overflow-y-auto sk:max-md:data-open:bg-bg sk:max-md:data-open:px-(--ui-gutter) sk:max-md:data-open:pt-ui-4 sk:max-md:data-open:pb-ui-7";
+  "sk:hidden sk:md:sticky sk:md:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:md:block sk:md:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:md:self-start sk:max-md:data-open:fixed sk:max-md:data-open:inset-x-0 sk:max-md:data-open:top-(--ui-nav-height) sk:max-md:data-open:bottom-0 sk:max-md:data-open:z-20 sk:max-md:data-open:block sk:max-md:data-open:bg-bg sk:max-md:data-open:px-(--ui-gutter) sk:max-md:data-open:pt-ui-4 sk:max-md:data-open:pb-ui-7";
 
 /**
  * The page: one reading column, its prose, examples, code and tables all of one width and one left
@@ -48,9 +49,12 @@ const SIDEBAR =
  */
 const COLUMN = "sk:w-full sk:min-w-0 sk:max-w-[46rem] sk:justify-self-center";
 
-/** The page's index, in view under the header, on a screen wide enough for a third column. */
+/**
+ * The page's index, in view under the header, on a screen wide enough for a third column; a
+ * `ScrollArea` too, for a page with more sections than the screen is tall.
+ */
 const INDEX =
-  "sk:hidden sk:xl:sticky sk:xl:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:xl:block sk:xl:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:xl:self-start sk:xl:overflow-y-auto";
+  "sk:hidden sk:xl:sticky sk:xl:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:xl:block sk:xl:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:xl:self-start";
 
 /** The shell's link, drawn by the router so a visit to another page stays in the page. */
 function RouterLink({ href, ...rest }: LinkProps): ReactElement {
@@ -104,19 +108,23 @@ export function DocsLayout({ brand, sections, preview, children }: DocsLayoutPro
             }
           >
             <div className={GRID}>
-              <NavList.Root
-                id={menu.id}
-                aria-label="Documentation"
-                data-open={menu.open ? "" : undefined}
+              <ScrollArea
+                render={
+                  <NavList.Root
+                    id={menu.id}
+                    aria-label="Documentation"
+                    data-open={menu.open ? "" : undefined}
+                    onKeyDown={menu.onKeyDown}
+                  />
+                }
                 className={SIDEBAR}
-                onKeyDown={menu.onKeyDown}
               >
                 <Sections sections={sections} pathname={pathname} />
-              </NavList.Root>
+              </ScrollArea>
               <div className={COLUMN}>{children}</div>
-              <aside className={INDEX}>
+              <ScrollArea render={<aside />} className={INDEX}>
                 <PageIndex sections={sections} pathname={pathname} />
-              </aside>
+              </ScrollArea>
             </div>
           </Shell>
         </div>
