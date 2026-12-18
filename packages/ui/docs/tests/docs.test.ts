@@ -22,6 +22,10 @@ const PAGES = [
   "menu",
   "command",
   "toc",
+  "kbd",
+  "swatch",
+  "mode-switch",
+  "nav-list",
   "showcase",
 ];
 /** The pages whose example opens a popup, and the role of what it opens. */
@@ -78,7 +82,8 @@ const LIVE = "figure [role=tabpanel] > [data-ui-theme]";
 
 async function setMode(page: Page, mode: (typeof MODES)[number]): Promise<void> {
   await page
-    .getByRole("radiogroup", { name: "Mode" })
+    .locator("header")
+    .getByRole("radiogroup", { name: "Mode", exact: true })
     .getByRole("radio", { name: mode === "dark" ? "Dark" : "Light", exact: true })
     .click();
   await expect
@@ -201,6 +206,98 @@ describe("the search and the page's index", () => {
       .poll(() => index.locator("[aria-current=location]").textContent())
       .toBe("Overriding tokens");
     await page.close();
+  });
+
+  it("lands a section taken with Enter on its heading, drawn with no ring, never on a link", async () => {
+    const { page } = await open("");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search the documentation" }).waitFor();
+    await page.keyboard.type("the section in view");
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.id))
+      .toBe("the-section-in-view");
+    expect(await page.evaluate(landed)).toEqual({ tag: "H3", inNav: false, outline: "none" });
+    await page.close();
+  });
+
+  it("lands a page taken with Enter on its title, never on the first link of the pages' list", async () => {
+    const { page } = await open("");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search the documentation" }).waitFor();
+    await page.keyboard.type("toc");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe("Toc");
+    expect(await page.evaluate(landed)).toEqual({ tag: "H1", inNav: false, outline: "none" });
+    await page.close();
+  });
+});
+
+/** Where the focus is: its element, whether it is in a navigation, and the ring it draws. */
+function landed(): { tag: string; inNav: boolean; outline: string } {
+  const element = document.activeElement!;
+  return {
+    tag: element.tagName,
+    inNav: element.closest("nav") !== null,
+    outline: getComputedStyle(element).outlineStyle,
+  };
+}
+
+describe("the pages' list", () => {
+  it("draws a focused link's ring whole, inside the list's scroller, first link and last", async () => {
+    const { page } = await open("button/", { width: 1280, height: 600 });
+    const links = page.getByRole("navigation", { name: "Documentation" }).getByRole("link");
+    for (const name of ["Start", "Approval page"]) {
+      for (let press = 0; press < 40; press += 1) {
+        await page.keyboard.press("Tab");
+        if ((await page.evaluate(() => document.activeElement?.textContent)) === name) {
+          break;
+        }
+      }
+      const ring = await links.getByText(name, { exact: true }).evaluate((link) => {
+        const style = getComputedStyle(link);
+        const box = link.getBoundingClientRect();
+        const view = link.closest("nav")!.getBoundingClientRect();
+        return {
+          drawn: style.outlineStyle !== "none",
+          inside: Number.parseFloat(style.outlineOffset) <= -Number.parseFloat(style.outlineWidth),
+          within: box.top >= view.top && box.bottom <= view.bottom && box.left >= view.left,
+        };
+      });
+      expect(ring, name).toEqual({ drawn: true, inside: true, within: true });
+    }
+    await page.close();
+  });
+});
+
+/** Scans each search field of a page at rest, under the pointer and focused. */
+async function scanFields(page: Page, where: string): Promise<string[]> {
+  const violations: string[] = [];
+  const fields = page.locator("button[aria-keyshortcuts]");
+  for (let index = 0; index < (await fields.count()); index += 1) {
+    const field = fields.nth(index);
+    await field.scrollIntoViewIfNeeded();
+    for (const state of ["rest", "hover", "focus"] as const) {
+      await (state === "hover" ? field.hover() : state === "focus" ? field.focus() : undefined);
+      const result = await new AxeBuilder({ page }).include("button[aria-keyshortcuts]").analyze();
+      violations.push(...found(result, `${where} #${index} ${state}`));
+    }
+  }
+  return violations;
+}
+
+describe("the search field, in each of its states", () => {
+  it("finds no violation at rest, under the pointer, focused and collapsed, in both modes", async () => {
+    const violations: string[] = [];
+    for (const width of [1280, 390]) {
+      const { page } = await open("command/", { width, height: 800 });
+      for (const mode of MODES) {
+        await setMode(page, mode);
+        violations.push(...(await scanFields(page, `${width}px ${mode}`)));
+      }
+      await page.close();
+    }
+    expect(violations).toEqual([]);
   });
 });
 
