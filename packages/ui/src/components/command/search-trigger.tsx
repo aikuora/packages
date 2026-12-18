@@ -46,7 +46,9 @@ export function SearchTrigger({
       {keys === undefined ? null : (
         <Kbd.Group aria-hidden="true" className={look.hint()}>
           {keys.map((cap) => (
-            <Kbd.Root key={cap}>{cap}</Kbd.Root>
+            <Kbd.Root key={cap} size="sm">
+              {cap}
+            </Kbd.Root>
           ))}
         </Kbd.Group>
       )}

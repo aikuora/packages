@@ -19,6 +19,24 @@ function spoken(element: Element): string {
 }
 
 describe("Kbd", () => {
+  it("draws a symbol at the text's own size, larger than the cap's letters, at either size", () => {
+    for (const size of ["sm", "md"] as const) {
+      const host = mount(
+        <Theme name="aikuora" mode="dark">
+          <Kbd.Root size={size}>⌘</Kbd.Root>
+          <Kbd.Root size={size}>K</Kbd.Root>
+        </Theme>,
+      );
+      const [symbol, letter] = [...host.querySelectorAll("kbd")];
+      const glyph = find(symbol!, "[aria-hidden=true]").getBoundingClientRect();
+      expect(glyph.height).toBeGreaterThanOrEqual(13);
+      expect(
+        Number.parseFloat(getComputedStyle(find(symbol!, "[aria-hidden=true]")).fontSize),
+      ).toBeGreaterThan(Number.parseFloat(getComputedStyle(letter!).fontSize));
+      expect(symbol!.getBoundingClientRect().height).toBe(size === "sm" ? 20 : 24);
+    }
+  });
+
   it("draws a key as a kbd, read as it shows when it shows a letter or a word", () => {
     const host = mount(<Kbd.Root>K</Kbd.Root>);
     const key = find(host, "kbd");
