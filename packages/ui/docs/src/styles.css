@@ -44,8 +44,7 @@ body {
 
 /* A line longer than the block scrolls inside it: the bar is always drawn, and an edge in the
    theme's ink shows on the side where more of the line waits. */
-.shiki,
-.scrolls {
+.shiki {
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--ui-rule-strong) transparent;
@@ -61,12 +60,7 @@ body {
   --edge-ground: var(--ui-surface-sunk);
 }
 
-.scrolls {
-  --edge-ground: var(--ui-surface-1);
-}
-
-.shiki:focus-visible,
-.scrolls:focus-visible {
+.shiki:focus-visible {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: 2px;
 }

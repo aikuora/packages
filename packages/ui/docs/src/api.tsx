@@ -3,17 +3,19 @@ import api from "virtual:ui-api";
 
 type ApiRow = NonNullable<(typeof api)[string]>[number];
 
-const HEAD =
-  "border-b border-rule px-ui-3 pt-ui-3 pb-ui-2 text-left align-bottom text-meta font-normal text-muted first:pl-ui-4 last:pr-ui-4";
-const CELL =
-  "border-b border-rule px-ui-3 py-ui-3 text-left align-top first:pl-ui-4 last:pr-ui-4 max-sm:block max-sm:border-0 max-sm:p-0";
-
 /**
- * On a phone a row is a block: the prop's name, then its type and default after their names, then
- * what it does; a cell the types leave empty is not drawn there.
+ * Each prop is a row of the column's width: its name, its type and its default side by side, and
+ * what it does under them, as wide as the row, so a long description never squeezes the type. On a
+ * phone the row stacks: the name, then its type and default after their names, then what it does.
  */
-const ROW =
-  "max-sm:grid max-sm:gap-ui-2 max-sm:border-b max-sm:border-rule max-sm:px-ui-3 max-sm:py-ui-4";
+const ROW_WITH_DEFAULT =
+  "grid grid-cols-[12.5rem_minmax(0,1fr)_6rem] gap-x-ui-4 gap-y-ui-2 border-b border-rule px-ui-4 py-ui-3 max-sm:grid-cols-1 max-sm:px-ui-3 max-sm:py-ui-4";
+const ROW_WITHOUT_DEFAULT =
+  "grid grid-cols-[12.5rem_minmax(0,1fr)] gap-x-ui-4 gap-y-ui-2 border-b border-rule px-ui-4 py-ui-3 max-sm:grid-cols-1 max-sm:px-ui-3 max-sm:py-ui-4";
+const HEAD = "p-0 text-left text-meta font-normal text-muted";
+const CELL = "min-w-0 p-0 text-left align-top";
+/** A row's description: under its name, type and default, the whole row wide. */
+const DESCRIBES = "col-span-full text-nav leading-[1.6] text-muted";
 const NAMED =
   "max-sm:flex max-sm:items-baseline max-sm:gap-ui-3 max-sm:before:w-14 max-sm:before:shrink-0 max-sm:before:font-ui max-sm:before:text-meta max-sm:before:text-muted";
 const CODE = "font-code text-meta [font-variant-ligatures:none]";
@@ -97,7 +99,7 @@ function Prose({ text }: { text: string }): ReactNode {
 
 function Row({ row, withDefault }: { row: ApiRow; withDefault: boolean }): ReactElement {
   return (
-    <tr className={ROW}>
+    <tr className={withDefault ? ROW_WITH_DEFAULT : ROW_WITHOUT_DEFAULT}>
       <th scope="row" className={`${CELL} ${CODE} font-normal text-ink [overflow-wrap:anywhere]`}>
         {row.name}
         {row.optional ? null : (
@@ -118,38 +120,34 @@ function Row({ row, withDefault }: { row: ApiRow; withDefault: boolean }): React
           )}
         </td>
       ) : null}
-      <td
-        className={`${CELL} text-nav leading-[1.6] text-muted ${row.description === "" ? "max-sm:hidden" : ""}`}
-      >
+      <td className={`${CELL} ${DESCRIBES} ${row.description === "" ? "hidden" : ""}`}>
         <Prose text={row.description} />
       </td>
     </tr>
   );
 }
 
-/** The table's columns and their heads: the default's only when a prop of the component has one. */
-function Columns({ withDefault }: { withDefault: boolean }): ReactElement {
-  const names = withDefault
-    ? ["Prop", "Type", "Default", "Description"]
-    : ["Prop", "Type", "Description"];
+/**
+ * The table's heads over the name, the type and the default; the description's is read, not drawn,
+ * since every description sits under its own row.
+ */
+function Heads({ withDefault }: { withDefault: boolean }): ReactElement {
+  const names = withDefault ? ["Prop", "Type", "Default"] : ["Prop", "Type"];
   return (
-    <>
-      <colgroup>
-        <col className="w-[13.5rem]" />
-        <col className="w-[30%]" />
-        {withDefault ? <col className="w-[6rem]" /> : null}
-        <col />
-      </colgroup>
-      <thead className="max-sm:hidden">
-        <tr>
-          {names.map((name) => (
-            <th key={name} scope="col" className={HEAD}>
-              {name}
-            </th>
-          ))}
-        </tr>
-      </thead>
-    </>
+    <thead className="block max-sm:hidden">
+      <tr
+        className={`${withDefault ? ROW_WITH_DEFAULT : ROW_WITHOUT_DEFAULT} pt-ui-3 pb-ui-2 [&]:gap-y-0`}
+      >
+        {names.map((name) => (
+          <th key={name} scope="col" className={HEAD}>
+            {name}
+          </th>
+        ))}
+        <th scope="col" className="sr-only">
+          Description
+        </th>
+      </tr>
+    </thead>
   );
 }
 
@@ -173,23 +171,18 @@ export function Api({ of }: { of: string }): ReactElement {
   }
   const withDefault = rows.some((row) => row.defaultValue !== null);
   return (
-    <div
-      role="region"
-      aria-label={`Props of ${of}`}
-      tabIndex={0}
-      className="scrolls relative my-ui-5 rounded-ui-lg pb-ui-1 shadow-ui-1"
-    >
-      <table className="w-full min-w-[40rem] table-fixed border-collapse text-nav max-sm:block max-sm:min-w-0 [&_tbody:last-child_tr:last-child]:border-b-0 [&_tbody:last-child_tr:last-child>*]:border-b-0">
+    <div className="my-ui-5 overflow-hidden rounded-ui-lg bg-surface-1 shadow-ui-1">
+      <table className="block w-full border-collapse text-nav [&_tbody:last-child_tr:last-child]:border-b-0">
         <caption className="sr-only">{`Props of ${of}`}</caption>
-        <Columns withDefault={withDefault} />
+        <Heads withDefault={withDefault} />
         {byPart(rows).map(([part, partRows]) => (
-          <tbody key={part ?? of} className="max-sm:block">
+          <tbody key={part ?? of} className="block">
             {part === null ? null : (
-              <tr className="max-sm:block max-sm:px-ui-3 max-sm:pt-ui-5 max-sm:pb-ui-1">
+              <tr className="block border-b border-rule px-ui-4 pt-ui-5 pb-ui-2 max-sm:px-ui-3">
                 <th
                   scope="colgroup"
                   colSpan={withDefault ? 4 : 3}
-                  className={`${CELL} pt-ui-5 pb-ui-2 font-normal`}
+                  className="block p-0 text-left font-normal"
                 >
                   <code className="inline -ml-1">{`${of}.${part}`}</code>
                 </th>
