@@ -5,11 +5,15 @@ import Command from "../command/index.mdx";
 import Dialog from "../dialog/index.mdx";
 import Facts from "../facts/index.mdx";
 import Frame from "../frame/index.mdx";
+import Kbd from "../kbd/index.mdx";
 import Menu from "../menu/index.mdx";
+import ModeSwitch from "../mode-switch/index.mdx";
+import NavList from "../nav-list/index.mdx";
 import Pill from "../pill/index.mdx";
 import Showcase from "../showcase/index.mdx";
 import Start from "../start/index.mdx";
 import Surface from "../surface/index.mdx";
+import Swatch from "../swatch/index.mdx";
 import Tabs from "../tabs/index.mdx";
 import Theming from "../theming/index.mdx";
 import Toc from "../toc/index.mdx";
@@ -107,6 +111,30 @@ export const SECTIONS: readonly Section[] = [
         title: "Toc",
         description: "The index of a page, the section in view marked as it scrolls.",
         Content: Toc,
+      },
+      {
+        slug: "kbd",
+        title: "Kbd",
+        description: "A key to press, or keys pressed together, drawn as caps.",
+        Content: Kbd,
+      },
+      {
+        slug: "swatch",
+        title: "Swatch",
+        description: "A dot of an accent, beside its name.",
+        Content: Swatch,
+      },
+      {
+        slug: "mode-switch",
+        title: "ModeSwitch",
+        description: "The choice of the mode, dark or light, as a moon and a sun.",
+        Content: ModeSwitch,
+      },
+      {
+        slug: "nav-list",
+        title: "NavList",
+        description: "A site's list of pages, in groups, the visitor's page raised.",
+        Content: NavList,
       },
     ],
   },

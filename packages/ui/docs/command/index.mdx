@@ -11,16 +11,29 @@ the screen. It is how this site's search, ⌘K, finds a page.
 `label`, its `items`, a flat list or groups of `{ value, items }`, and `itemToStringValue`, the words
 an item is found by. Inside it go `Command.Input`, `Command.Empty`, said when nothing matches, and
 `Command.List`, which draws what is left after filtering: each `Command.Group` with its
-`Command.GroupLabel` and its `Command.Collection` of `Command.Item`. `Command.Footer` and
-`Command.Shortcut` show the keys it answers to.
+`Command.GroupLabel` and its `Command.Collection` of `Command.Item`, whose words can be a
+`Command.ItemLabel`, cut short when the row is narrow, and a quieter `Command.ItemDetail` at its end.
+`Command.Footer` shows the keys it answers to, each a <Doc to="/kbd/">Kbd</Doc>.
 
 <Example of={examples.Palette} title="Finding a change" />
 
 ### Opening it from the keyboard
 
-Hold whether it is open in your own state with `open` and `onOpenChange`, and open it from a
-shortcut of the page, as this site's header does with ⌘K, or Ctrl K. Taking a result runs its
-`onClick`: close the palette there, then go where the result leads.
+`shortcut` on `Command.Root` names a letter that, held with ⌘ on Apple's systems or Ctrl
+elsewhere, opens the palette from anywhere in the page, or closes it, as this site's header does
+with ⌘K. Hold whether it is open in your own state with `open` and `onOpenChange` when something
+else must know. Taking a result runs its `onClick`: close the palette there, then go where the
+result leads.
+
+### A search field that opens it
+
+`Command.SearchTrigger` is a button drawn as the field it opens: the theme's field, a magnifier, its
+children as the placeholder, and the root's shortcut at its end, as the person's keyboard shows it.
+It takes no typing: a click, Enter or Space opens the palette, whose own field has the focus. Below
+768px it is the magnifier alone, unless `collapse` is false; `size` sets its height as a button's.
+This one answers to ⌘J, or Ctrl J, since this site's search has ⌘K.
+
+<Example of={examples.SearchField} title="Searching the changes" />
 
 ## API
 
@@ -32,4 +45,6 @@ The palette is a `dialog` named by its `label`, with the focus in its field, a `
 its own `aria-label`; the results are a `listbox` of `option`s. The arrow keys move the highlight
 through the results while the focus stays in the field, Enter takes the highlighted one, and Escape
 closes the palette, giving the focus back to what had it before. When nothing matches,
-`Command.Empty` is said as it appears. Its words reach AA contrast in both themes and both modes.
+`Command.Empty` is said as it appears. `Command.SearchTrigger` is a button named by its placeholder,
+which tells a screen reader its shortcut through `aria-keyshortcuts`; its caps are hidden from it, so
+the shortcut is not read twice, and while collapsed its placeholder is still read. Its words reach AA contrast in both themes and both modes.
