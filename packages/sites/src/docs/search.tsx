@@ -40,8 +40,13 @@ const words = (found: unknown): string => {
   return page === null ? label : `${label} ${page}`;
 };
 
+/**
+ * The search's trigger, drawn as the field it opens: the edge and ground of the theme's fields, a
+ * magnifier, a muted placeholder and the shortcut at its end; no fill or lift of a button. On a
+ * phone it is the magnifier alone.
+ */
 const TRIGGER =
-  "sk:box-border sk:inline-flex sk:h-[34px] sk:cursor-pointer sk:items-center sk:gap-ui-2 sk:rounded-ui-sm sk:border-0 sk:bg-surface-2 sk:px-[10px] sk:font-ui sk:text-nav sk:text-muted sk:shadow-ui-control sk:hover:bg-surface-3 sk:hover:text-ink sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:md:w-44";
+  "sk:box-border sk:inline-flex sk:h-[34px] sk:cursor-text sk:items-center sk:gap-ui-2 sk:rounded-ui-sm sk:border sk:border-solid sk:border-field-edge sk:bg-field-bg sk:px-[10px] sk:font-ui sk:text-nav sk:text-muted sk:shadow-ui-well sk:transition-colors sk:duration-(--ui-duration-fast) sk:hover:border-field-edge-hover sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:max-md:w-[34px] sk:max-md:justify-center sk:max-md:px-0 sk:md:w-64";
 
 function SearchGlyph(): ReactElement {
   return (
@@ -105,14 +110,29 @@ function Results({ take }: { take: (found: Found) => void }): ReactElement {
   );
 }
 
+/** The search's trigger, as a field: what it finds as its placeholder, and its shortcut. */
+function Field(): ReactElement {
+  const shortcut = useShortcutLabel();
+  return (
+    <Command.Trigger aria-keyshortcuts="Meta+K Control+K" className={TRIGGER}>
+      <SearchGlyph />
+      <span className="sk:truncate sk:max-md:sr-only">
+        Search documentation<span aria-hidden="true">…</span>
+      </span>
+      <Command.Shortcut aria-hidden="true" className="sk:ml-auto sk:max-md:hidden">
+        {shortcut}
+      </Command.Shortcut>
+    </Command.Trigger>
+  );
+}
+
 /**
- * The site's search: a button in the header, and ⌘K or Ctrl+K anywhere, open a palette over the
+ * The site's search: a field in the header, and ⌘K or Ctrl+K anywhere, open a palette over the
  * pages and their headings, an index written when the site was built. Taking a result visits it.
  */
 export function DocsSearch({ sections }: { sections: readonly DocsSection[] }): ReactElement {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const shortcut = useShortcutLabel();
   useShortcut(() => setOpen((now) => !now));
   const [index] = useState(() => searchIndex(sections));
   // A result taken moves the focus to where it leads: the section's heading, or the page's main.
@@ -135,13 +155,7 @@ export function DocsSearch({ sections }: { sections: readonly DocsSection[] }): 
   };
   return (
     <Command.Root open={open} onOpenChange={setOpen}>
-      <Command.Trigger aria-keyshortcuts="Meta+K Control+K" className={TRIGGER}>
-        <SearchGlyph />
-        <span className="sk:max-md:sr-only">Search</span>
-        <Command.Shortcut aria-hidden="true" className="sk:ml-auto sk:max-md:hidden">
-          {shortcut}
-        </Command.Shortcut>
-      </Command.Trigger>
+      <Field />
       <Command.Popup
         label="Search the documentation"
         items={index}
