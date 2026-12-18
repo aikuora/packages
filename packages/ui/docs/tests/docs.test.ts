@@ -9,7 +9,27 @@ import { BASE, serve } from "./serve.ts";
 import type { Served } from "./serve.ts";
 
 const SITE = join(import.meta.dirname, "..", "dist", "client");
-const PAGES = ["", "theming", "button", "surface", "facts", "pill", "frame", "showcase"];
+const PAGES = [
+  "",
+  "theming",
+  "button",
+  "surface",
+  "facts",
+  "pill",
+  "frame",
+  "tabs",
+  "dialog",
+  "menu",
+  "command",
+  "toc",
+  "showcase",
+];
+/** The pages whose example opens a popup, and the role of what it opens. */
+const POPUPS = [
+  ["dialog", "dialog"],
+  ["menu", "menu"],
+  ["command", "dialog"],
+] as const;
 const MODES = ["light", "dark"] as const;
 const THEMES = ["Neutral", "Aikuora"] as const;
 
@@ -45,6 +65,16 @@ async function open(
   await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
   return { page, problems };
 }
+
+/** Chooses, in the header's selector, the theme or the accent every example draws in. */
+async function choose(page: Page, name: string): Promise<void> {
+  await page.getByRole("button", { name: /^Theme and accent/ }).click();
+  await page.getByRole("menuitemradio", { name, exact: true }).click();
+  await expect.poll(() => page.getByRole("menu").count()).toBe(0);
+}
+
+/** The live region of each example: the theme its preview draws in. */
+const LIVE = "figure [role=tabpanel] > [data-ui-theme]";
 
 async function setMode(page: Page, mode: (typeof MODES)[number]): Promise<void> {
   await page
@@ -83,6 +113,9 @@ describe("the pages on a phone", () => {
     async (slug) => {
       const { page } = await open(slug === "" ? "" : `${slug}/`, { width: 390, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      for (const tab of await page.getByRole("tab", { name: "Code" }).all()) {
+        await tab.click();
+      }
       const blocks = await page
         .locator("pre, [role='region']")
         .evaluateAll((nodes) =>
@@ -115,27 +148,68 @@ describe("the header's mode control", () => {
   });
 });
 
-describe("an example's own controls", () => {
-  it("draw it in the theme chosen and with the accent chosen, live, apart from the site's mode", async () => {
+describe("the header's theme and accent", () => {
+  it("draw every example in the theme and the accent chosen, live, and keep them for the next visit", async () => {
     const { page } = await open("button/");
-    const example = page.locator("figure").first();
-    const live = example.locator("> [data-ui-theme]");
-    await example.locator("select").first().selectOption({ label: "Neutral" });
-    await expect.poll(() => live.getAttribute("data-ui-theme")).toBe("neutral");
-    await example.locator("select").nth(1).selectOption({ label: "Cobalt blue" });
-    await expect
-      .poll(() => live.evaluate((node) => node.style.getPropertyValue("--ui-accent")))
-      .toBe("oklch(0.56 0.20 262)");
-    expect(
-      await page
-        .locator("figure")
-        .nth(1)
-        .locator("> [data-ui-theme]")
-        .getAttribute("data-ui-theme"),
-    ).toBe("aikuora");
+    const themes = () =>
+      page.locator(LIVE).evaluateAll((nodes) => nodes.map((node) => node.dataset["uiTheme"]));
+    expect(new Set(await themes())).toEqual(new Set(["aikuora"]));
+    await choose(page, "Neutral");
+    await choose(page, "Cobalt blue");
+    expect(new Set(await themes())).toEqual(new Set(["neutral"]));
+    const accents = await page
+      .locator(LIVE)
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLElement).style.getPropertyValue("--ui-accent")),
+      );
+    expect(new Set(accents)).toEqual(new Set(["oklch(0.56 0.20 262)"]));
+    await page.reload({ waitUntil: "networkidle" });
+    await expect.poll(async () => new Set(await themes())).toEqual(new Set(["neutral"]));
     await page.close();
   });
 });
+
+describe("an example's tabs", () => {
+  it("show the preview first, and the code with a button that copies it and says so", async () => {
+    const { page } = await open("button/");
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const example = page.locator("figure").first();
+    expect(await example.getByRole("tab", { name: "Preview" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    expect(await example.locator(LIVE.replace("figure ", "")).isVisible()).toBe(true);
+    await example.getByRole("tab", { name: "Code" }).click();
+    expect(await example.locator("pre").isVisible()).toBe(true);
+    await example.getByRole("button", { name: "Copy code" }).click();
+    await expect.poll(() => example.getByRole("status").textContent()).toBe("Copied");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('<Button.Root variant="primary">Approve</Button.Root>');
+    await page.close();
+  });
+});
+
+describe("the search and the page's index", () => {
+  it("finds a section with Ctrl+K and visits it, the index marking it", async () => {
+    const { page } = await open("");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search the documentation" }).waitFor();
+    await page.keyboard.type("overriding");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.locator("h1").textContent()).toBe("Theming");
+    const index = page.getByRole("navigation", { name: "On this page" });
+    await expect
+      .poll(() => index.locator("[aria-current=location]").textContent())
+      .toBe("Overriding tokens");
+    await page.close();
+  });
+});
+
+/** What a scan found, one line per element. */
+function found(result: Awaited<ReturnType<AxeBuilder["analyze"]>>, where: string): string[] {
+  return result.violations.flatMap((rule) =>
+    rule.nodes.map((node) => `${where}: ${rule.id} ${node.target}`),
+  );
+}
 
 describe("the accessibility scan, over every example", () => {
   it.each(PAGES)("finds no violation on /ui/%s in both themes and both modes", async (slug) => {
@@ -145,22 +219,39 @@ describe("the accessibility scan, over every example", () => {
     for (const mode of MODES) {
       await setMode(page, mode);
       for (const theme of THEMES) {
-        for (let index = 0; index < (await examples.count()); index += 1) {
-          await examples.nth(index).locator("select").first().selectOption({ label: theme });
-          const result = await new AxeBuilder({ page })
-            .include(`figure:nth-of-type(${index + 1}) > [data-ui-theme]`)
-            .analyze();
-          violations.push(
-            ...result.violations.flatMap((rule) =>
-              rule.nodes.map(
-                (node) => `${slug} #${index} ${theme}, ${mode}: ${rule.id} ${node.target}`,
-              ),
-            ),
-          );
-        }
+        await choose(page, theme);
+        const scopes = (await examples.count()) === 0 ? "body" : LIVE;
+        const result = await new AxeBuilder({ page }).include(scopes).analyze();
+        violations.push(...found(result, `${slug} ${theme}, ${mode}`));
       }
+      const whole = await new AxeBuilder({ page }).analyze();
+      violations.push(...found(whole, `${slug} the whole page, ${mode}`));
     }
     expect(violations).toEqual([]);
     await page.close();
   });
+});
+
+describe("the accessibility scan, over every popup an example opens", () => {
+  it.each(POPUPS)(
+    "finds no violation in the open popup of /ui/%s/ in both themes and both modes",
+    async (slug, role) => {
+      const { page } = await open(`${slug}/`);
+      const violations: string[] = [];
+      for (const mode of MODES) {
+        await setMode(page, mode);
+        for (const theme of THEMES) {
+          await choose(page, theme);
+          await page.locator(LIVE).first().getByRole("button").first().click();
+          await page.getByRole(role).waitFor();
+          const result = await new AxeBuilder({ page }).include(`[role=${role}]`).analyze();
+          violations.push(...found(result, `${slug} ${theme}, ${mode}`));
+          await page.keyboard.press("Escape");
+          await expect.poll(() => page.getByRole(role).count()).toBe(0);
+        }
+      }
+      expect(violations).toEqual([]);
+      await page.close();
+    },
+  );
 });
