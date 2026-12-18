@@ -26,6 +26,10 @@ const PAGES = [
   "swatch",
   "mode-switch",
   "nav-list",
+  "prose",
+  "code-block",
+  "example",
+  "reference-table",
   "showcase",
 ];
 /** The pages whose example opens a popup, and the role of what it opens. */
@@ -118,7 +122,8 @@ describe("the pages on a phone", () => {
     async (slug) => {
       const { page } = await open(slug === "" ? "" : `${slug}/`, { width: 390, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-      for (const tab of await page.getByRole("tab", { name: "Code" }).all()) {
+      // The last first: an example drawn inside another's preview leaves the page with it.
+      for (const tab of (await page.getByRole("tab", { name: "Code" }).all()).reverse()) {
         await tab.click();
       }
       const blocks = await page
@@ -242,6 +247,19 @@ function landed(): { tag: string; inNav: boolean; outline: string } {
     outline: getComputedStyle(element).outlineStyle,
   };
 }
+
+describe("an API table", () => {
+  it("sets a short default on one line, its column as wide as it needs", async () => {
+    const { page } = await open("toc/");
+    const code = page.locator("table td code", { hasText: "'On this page'" });
+    const [height, size] = await code.evaluate((node) => [
+      node.getBoundingClientRect().height,
+      Number.parseFloat(getComputedStyle(node).fontSize),
+    ]);
+    expect(height).toBeLessThan(size * 2);
+    await page.close();
+  });
+});
 
 describe("the pages' list", () => {
   it("draws a focused link's ring whole, inside the list's scroller, first link and last", async () => {
