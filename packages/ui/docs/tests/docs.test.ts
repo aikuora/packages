@@ -14,6 +14,7 @@ const PAGES = [
   "theming",
   "button",
   "surface",
+  "scroll-area",
   "facts",
   "pill",
   "frame",
@@ -262,6 +263,52 @@ describe("an API table", () => {
 });
 
 describe("the pages' list", () => {
+  it("scrolls with no bar on a short screen, fading only where more of it waits", async () => {
+    const { page } = await open("button/", { width: 1440, height: 700 });
+    const list = page.getByRole("navigation", { name: "Documentation" });
+    const read = () =>
+      list.evaluate((nav: HTMLElement) => ({
+        bar: nav.offsetWidth - nav.clientWidth,
+        width: getComputedStyle(nav).scrollbarWidth,
+        scrolls: nav.scrollHeight > nav.clientHeight,
+        top: nav.hasAttribute("data-overflow-top"),
+        bottom: nav.hasAttribute("data-overflow-bottom"),
+      }));
+    expect(await read()).toEqual({
+      bar: 0,
+      width: "none",
+      scrolls: true,
+      top: false,
+      bottom: true,
+    });
+    await list.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect
+      .poll(async () => [(await read()).top, (await read()).bottom])
+      .toEqual([true, false]);
+    await page.close();
+  });
+
+  it("keeps the visitor's page in view when the list is longer than the screen", async () => {
+    const { page } = await open("showcase/", {
+      width: 1440,
+      height: 700,
+    });
+    const current = page
+      .getByRole("navigation", { name: "Documentation" })
+      .locator("[aria-current=page]");
+    await expect
+      .poll(() =>
+        current.evaluate((link) => {
+          const nav = link.closest("nav")!.getBoundingClientRect();
+          const box = link.getBoundingClientRect();
+          return box.top >= nav.top && box.bottom <= nav.bottom;
+        }),
+      )
+      .toBe(true);
+    await page.close();
+  });
+
   it("draws a focused link's ring whole, inside the list's scroller, first link and last", async () => {
     const { page } = await open("button/", { width: 1280, height: 600 });
     const links = page.getByRole("navigation", { name: "Documentation" }).getByRole("link");

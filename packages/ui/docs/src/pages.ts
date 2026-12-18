@@ -14,6 +14,7 @@ import NavList from "../nav-list/index.mdx";
 import Pill from "../pill/index.mdx";
 import Prose from "../prose/index.mdx";
 import ReferenceTable from "../reference-table/index.mdx";
+import ScrollArea from "../scroll-area/index.mdx";
 import Showcase from "../showcase/index.mdx";
 import Start from "../start/index.mdx";
 import Surface from "../surface/index.mdx";
@@ -67,6 +68,12 @@ export const SECTIONS: readonly Section[] = [
         title: "Surface",
         description: "A region lifted off the ground by one fill step.",
         Content: Surface,
+      },
+      {
+        slug: "scroll-area",
+        title: "ScrollArea",
+        description: "A region that scrolls with no bar, fading at an edge with more beyond it.",
+        Content: ScrollArea,
       },
       {
         slug: "facts",
