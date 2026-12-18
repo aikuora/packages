@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { expectAaContrast } from "../../testing/accessibility.ts";
+import { expectAaContrast, focusRingOf, tabTo } from "../../testing/accessibility.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
 import { find } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
@@ -84,5 +84,51 @@ describe("Frame", () => {
       </Theme>,
     );
     expectAaContrast(host, label);
+  });
+});
+
+describe("Frame's brand and links", () => {
+  function header() {
+    return (
+      <Frame.Header>
+        <Frame.Brand href="/">
+          <span>Logo</span>
+          <Frame.Name beside>UI</Frame.Name>
+        </Frame.Brand>
+        <Frame.Link href="/docs/" current>
+          Docs
+        </Frame.Link>
+        <Frame.Link href="/blog/">Blog</Frame.Link>
+      </Frame.Header>
+    );
+  }
+
+  it("draws the brand as one link home, the name beside the logo quieter than a name alone", () => {
+    const beside = mount(header());
+    const alone = mount(<Frame.Name>Notes</Frame.Name>);
+    const brand = find(beside, "a[href='/']");
+    expect(getComputedStyle(brand).alignItems).toBe("baseline");
+    const name = getComputedStyle(find(brand, "span:last-child"));
+    expect(name.fontSize).not.toBe(getComputedStyle(find(alone, "span")).fontSize);
+  });
+
+  it("marks the current link and rings the brand and the links for the keyboard", async () => {
+    const host = mount(header());
+    expect(find(host, "a[href='/docs/']").getAttribute("aria-current")).toBe("page");
+    expect(find(host, "a[href='/blog/']").hasAttribute("aria-current")).toBe(false);
+    for (const href of ["/", "/docs/"]) {
+      const link = find(host, `a[href='${href}']`);
+      await tabTo(link);
+      expect(focusRingOf(link).drawn).toBe(true);
+    }
+  });
+
+  it.each(THEME_MODES)("reads at AA contrast in $label", ({ name, mode, label }) => {
+    const host = mount(
+      <Theme name={name} mode={mode}>
+        {header()}
+      </Theme>,
+    );
+    expectAaContrast(host, `the header's brand and links in ${label}`);
   });
 });

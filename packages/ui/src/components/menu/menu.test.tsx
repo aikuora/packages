@@ -87,3 +87,27 @@ describe("Menu", () => {
     },
   );
 });
+
+describe("Menu's trigger", () => {
+  it("shows a chevron hidden from a screen reader, and stays pressed while the menu is open", async () => {
+    const host = mount(
+      <Menu.Root>
+        <Menu.Trigger render={<Button.Root variant="secondary" />}>
+          Sort
+          <Menu.TriggerIcon />
+        </Menu.Trigger>
+        <Menu.Popup>
+          <Menu.Item>Refresh</Menu.Item>
+        </Menu.Popup>
+      </Menu.Root>,
+    );
+    const trigger = find(host, "button");
+    expect(find(trigger, "svg").getAttribute("aria-hidden")).toBe("true");
+    expect(trigger.textContent).toBe("Sort");
+    const resting = getComputedStyle(trigger).backgroundColor;
+    await userEvent.click(trigger);
+    await expect.poll(menu).not.toBeNull();
+    await userEvent.unhover(trigger);
+    expect(getComputedStyle(trigger).backgroundColor).not.toBe(resting);
+  });
+});

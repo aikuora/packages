@@ -1,13 +1,9 @@
+import { overlaySurface } from "../../primitives/overlay/index.ts";
+import { scrim } from "../../primitives/scrim/index.ts";
 import { tv } from "../../utils/cn.ts";
 
-/** The page behind an open dialog: the theme's scrim, blurred, so the dialog is all that reads. */
-export const backdrop = tv({
-  base: [
-    "ak:fixed ak:inset-0 ak:z-50 ak:bg-scrim ak:backdrop-blur-(--ui-blur-scrim)",
-    "ak:transition-opacity ak:duration-(--ui-duration) ak:ease-ui ak:motion-reduce:transition-none",
-    "ak:data-starting-style:opacity-0 ak:data-ending-style:opacity-0",
-  ],
-});
+/** The page behind an open dialog: the theme's scrim, so the dialog is all that reads. */
+export const backdrop = tv({ base: scrim });
 
 export const viewport = tv({
   base: "ak:fixed ak:inset-0 ak:z-50 ak:flex ak:justify-center ak:overflow-y-auto ak:px-ui-4",
@@ -20,15 +16,12 @@ export const viewport = tv({
   defaultVariants: { placement: "center" },
 });
 
-/** The dialog: the theme's overlay surface, lifted to the top step. */
+/** The dialog: the overlay surface, its largest radius, shrinking a touch as it goes. */
 export const popup = tv({
   base: [
+    ...overlaySurface,
     "ak:relative ak:box-border ak:flex ak:w-full ak:flex-col ak:gap-ui-3 ak:rounded-ui-xl",
-    "ak:bg-surface-overlay ak:shadow-ui-3 ak:backdrop-blur-(--ui-blur-overlay) ak:text-ink",
-    "ak:font-ui ak:outline-none",
-    "ak:transition-[opacity,scale] ak:duration-(--ui-duration) ak:ease-ui ak:motion-reduce:transition-none",
-    "ak:data-starting-style:scale-[0.98] ak:data-starting-style:opacity-0",
-    "ak:data-ending-style:scale-[0.98] ak:data-ending-style:opacity-0",
+    "ak:duration-(--ui-duration) ak:data-ending-style:scale-[0.98]",
   ],
   variants: {
     size: {

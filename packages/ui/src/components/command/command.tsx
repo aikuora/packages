@@ -1,6 +1,10 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { useCallback, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
+import { SearchGlyph } from "../../primitives/icon/index.ts";
+import { fieldSurface } from "../../primitives/field/index.ts";
 import { cn } from "../../utils/cn.ts";
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
@@ -9,25 +13,45 @@ import type { DialogPopupProps, DialogRootProps, DialogTriggerProps } from "../d
 import {
   empty,
   field,
+  fieldBox,
   footer,
   group,
   groupLabel,
   input,
   item,
+  itemDetail,
+  itemLabel,
   list,
   popup,
-  shortcut,
 } from "./command.variants.ts";
+import { ShortcutContext, useShortcut } from "./shortcut.ts";
 
-export type RootProps = DialogRootProps;
+export { SearchTrigger } from "./search-trigger.tsx";
+export type { SearchTriggerProps } from "./search-trigger.tsx";
+
+export type RootProps = DialogRootProps & {
+  /**
+   * A letter that, held with ⌘ on Apple's systems or Ctrl elsewhere, opens the palette from anywhere
+   * in the page, or closes it; a `SearchTrigger` shows it.
+   */
+  shortcut?: string;
+};
 
 /**
  * A command palette: a dialog with a search field over a list of results, filtered as the person
  * types. The arrow keys move through the results, Enter takes the highlighted one, Escape closes it
  * and focus goes back where it was.
  */
-export function Root(props: RootProps): ReactElement {
-  return <Dialog.Root {...props} />;
+export function Root({ shortcut, handle, ...rest }: RootProps): ReactElement {
+  const [own] = useState(() => BaseDialog.createHandle());
+  const used = handle ?? own;
+  const toggle = useCallback(() => (used.isOpen ? used.close() : used.open(null)), [used]);
+  useShortcut(shortcut, toggle);
+  return (
+    <ShortcutContext value={shortcut}>
+      <Dialog.Root {...rest} handle={used} />
+    </ShortcutContext>
+  );
 }
 
 export type TriggerProps = DialogTriggerProps;
@@ -81,19 +105,6 @@ export function Popup({
   );
 }
 
-function SearchGlyph(): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className="ak:size-4 ak:shrink-0 ak:fill-none ak:stroke-current ak:stroke-[1.5]"
-    >
-      <circle cx="7" cy="7" r="4.75" />
-      <path d="m10.5 10.5 3.25 3.25" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export type InputProps = Omit<Autocomplete.Input.Props, "className"> & {
   className?: string;
   /** The field's name for a screen reader; the placeholder is not one. */
@@ -104,8 +115,10 @@ export type InputProps = Omit<Autocomplete.Input.Props, "className"> & {
 export function Input({ className, ...rest }: InputProps): ReactElement {
   return (
     <div className={field()}>
-      <SearchGlyph />
-      <Autocomplete.Input {...rest} className={cn(input(), className)} />
+      <div className={cn(fieldSurface({ size: "lg", within: true }), fieldBox())}>
+        <SearchGlyph />
+        <Autocomplete.Input {...rest} className={cn(input(), className)} />
+      </div>
     </div>
   );
 }
@@ -147,6 +160,20 @@ export function Item({ className, ...rest }: ItemProps): ReactElement {
   return <Autocomplete.Item {...rest} className={cn(item(), className)} />;
 }
 
+export type ItemLabelProps = PartProps<"span">;
+
+/** A result's words, cut short with an ellipsis when the row is too narrow for them. */
+export function ItemLabel(props: ItemLabelProps): ReactElement {
+  return usePart("span", itemLabel(), props);
+}
+
+export type ItemDetailProps = PartProps<"span">;
+
+/** What a result says at its end, quieter than its words, such as the page a section is on. */
+export function ItemDetail(props: ItemDetailProps): ReactElement {
+  return usePart("span", itemDetail(), props);
+}
+
 export type EmptyProps = Omit<Autocomplete.Empty.Props, "className"> & { className?: string };
 
 /** What the palette says when nothing matches; announced to a screen reader as it appears. */
@@ -154,16 +181,9 @@ export function Empty({ className, ...rest }: EmptyProps): ReactElement {
   return <Autocomplete.Empty {...rest} className={cn(empty(), className)} />;
 }
 
-export type ShortcutProps = PartProps<"kbd">;
-
-/** A key to press, such as the one that opens the palette or the one that takes a result. */
-export function Shortcut(props: ShortcutProps): ReactElement {
-  return usePart("kbd", shortcut(), props);
-}
-
 export type FooterProps = PartProps<"div">;
 
-/** The palette's last row: the keys it answers to. */
+/** The palette's last row: the keys it answers to, each a `Kbd`. */
 export function Footer(props: FooterProps): ReactElement {
   return usePart("div", footer(), props);
 }

@@ -26,12 +26,14 @@ export const button = tv({
         "ak:bg-surface-2 ak:shadow-ui-control",
         "ak:not-data-disabled:hover:bg-surface-3",
         "ak:not-data-disabled:active:bg-surface-press ak:not-data-disabled:active:shadow-ui-press",
+        "ak:data-popup-open:bg-surface-press ak:data-popup-open:shadow-ui-press",
         "ak:data-disabled:bg-fill-disabled",
       ],
       ghost: [
         "ak:text-muted",
         "ak:not-data-disabled:hover:bg-hover ak:not-data-disabled:hover:text-ink",
         "ak:not-data-disabled:active:bg-press ak:not-data-disabled:active:text-ink",
+        "ak:data-popup-open:bg-press ak:data-popup-open:text-ink",
         "ak:data-disabled:bg-transparent",
       ],
     },
@@ -42,6 +44,10 @@ export const button = tv({
     },
     block: {
       true: "ak:w-full",
+    },
+    /** As wide as it is high: a button that shows a glyph alone. */
+    square: {
+      true: "ak:aspect-square ak:px-0",
     },
   },
   defaultVariants: { variant: "secondary", size: "md" },

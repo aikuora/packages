@@ -1,10 +1,9 @@
 import { focusRing } from "../../primitives/focus/index.ts";
+import { caption } from "../../primitives/label/index.ts";
 import { tv } from "../../utils/cn.ts";
 
 export const root = tv({ base: "ak:font-ui" });
-export const title = tv({
-  base: "ak:m-0 ak:mb-ui-2 ak:text-[12px] ak:font-semibold ak:tracking-[0.02em] ak:text-muted",
-});
+export const title = tv({ base: caption });
 export const list = tv({
   base: "ak:m-0 ak:grid ak:list-none ak:gap-px ak:border-l ak:border-rule ak:p-0",
 });

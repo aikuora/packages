@@ -8,5 +8,6 @@ export type {
   RadioItemProps as MenuRadioItemProps,
   RootProps as MenuRootProps,
   SeparatorProps as MenuSeparatorProps,
+  TriggerIconProps as MenuTriggerIconProps,
   TriggerProps as MenuTriggerProps,
 } from "./menu.tsx";

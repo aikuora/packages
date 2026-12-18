@@ -1,9 +1,10 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import type { ReactElement } from "react";
 
+import { CheckGlyph, ChevronDownGlyph } from "../../primitives/icon/index.ts";
 import { ThemeAround } from "../../theme/index.ts";
 import { cn } from "../../utils/cn.ts";
-import { check, groupLabel, item, popup, separator } from "./menu.variants.ts";
+import { check, groupLabel, item, popup, separator, triggerIcon } from "./menu.variants.ts";
 
 export type RootProps = BaseMenu.Root.Props;
 
@@ -20,6 +21,15 @@ export type TriggerProps = BaseMenu.Trigger.Props;
 /** The button that opens the menu: unstyled, so `render` gives it the look of any button. */
 export function Trigger(props: TriggerProps): ReactElement {
   return <BaseMenu.Trigger {...props} />;
+}
+
+export interface TriggerIconProps {
+  className?: string;
+}
+
+/** The chevron at the end of a trigger that says it opens a menu; hidden from a screen reader. */
+export function TriggerIcon({ className }: TriggerIconProps): ReactElement {
+  return <ChevronDownGlyph className={cn(triggerIcon(), className)} />;
 }
 
 export type PopupProps = Omit<BaseMenu.Popup.Props, "className"> & {
@@ -114,13 +124,7 @@ export function RadioItem({
     <BaseMenu.RadioItem {...rest} closeOnClick={closeOnClick} className={cn(item(), className)}>
       {children}
       <BaseMenu.RadioItemIndicator className={check()}>
-        <svg
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          className="ak:size-3.5 ak:fill-none ak:stroke-current ak:stroke-[1.75]"
-        >
-          <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <CheckGlyph />
       </BaseMenu.RadioItemIndicator>
     </BaseMenu.RadioItem>
   );

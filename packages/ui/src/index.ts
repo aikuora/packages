@@ -20,9 +20,12 @@ export type {
 } from "./components/facts/index.ts";
 export { Frame } from "./components/frame/index.ts";
 export type {
+  FrameBrandProps,
   FrameContentProps,
   FrameHeaderProps,
+  FrameLinkProps,
   FrameLogoProps,
+  FrameNameProps,
   FrameRootProps,
 } from "./components/frame/index.ts";
 export { Pill } from "./components/pill/index.ts";
@@ -35,11 +38,13 @@ export type {
   CommandGroupLabelProps,
   CommandGroupProps,
   CommandInputProps,
+  CommandItemDetailProps,
+  CommandItemLabelProps,
   CommandItemProps,
   CommandListProps,
   CommandPopupProps,
   CommandRootProps,
-  CommandShortcutProps,
+  CommandSearchTriggerProps,
   CommandTriggerProps,
 } from "./components/command/index.ts";
 export { Dialog } from "./components/dialog/index.ts";
@@ -62,6 +67,7 @@ export type {
   MenuRadioItemProps,
   MenuRootProps,
   MenuSeparatorProps,
+  MenuTriggerIconProps,
   MenuTriggerProps,
 } from "./components/menu/index.ts";
 export { Tabs } from "./components/tabs/index.ts";
@@ -78,3 +84,18 @@ export type {
   TocRootProps,
   TocTitleProps,
 } from "./components/toc/index.ts";
+export { ModeSwitch } from "./components/mode-switch/index.ts";
+export type { ModeSwitchRootProps } from "./components/mode-switch/index.ts";
+export { NavList } from "./components/nav-list/index.ts";
+export type {
+  NavListGroupProps,
+  NavListItemProps,
+  NavListListProps,
+  NavListRootProps,
+  NavListTitleProps,
+  NavListToggleProps,
+} from "./components/nav-list/index.ts";
+export { Swatch } from "./components/swatch/index.ts";
+export type { SwatchRootProps } from "./components/swatch/index.ts";
+export { Kbd } from "./components/kbd/index.ts";
+export type { KbdGroupProps, KbdRootProps } from "./components/kbd/index.ts";

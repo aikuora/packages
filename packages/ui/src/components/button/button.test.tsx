@@ -122,3 +122,17 @@ describe("Button", () => {
     },
   );
 });
+
+describe("Button, square", () => {
+  it("is as wide as it is high at every size, for a glyph alone", () => {
+    for (const size of ["sm", "md", "lg"] as const) {
+      const host = mount(
+        <Button.Root size={size} square aria-label="Close">
+          ×
+        </Button.Root>,
+      );
+      const box = find(host, "button").getBoundingClientRect();
+      expect(Math.round(box.width)).toBe(Math.round(box.height));
+    }
+  });
+});

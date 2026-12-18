@@ -6,10 +6,12 @@ export type {
   GroupLabelProps as CommandGroupLabelProps,
   GroupProps as CommandGroupProps,
   InputProps as CommandInputProps,
+  ItemDetailProps as CommandItemDetailProps,
+  ItemLabelProps as CommandItemLabelProps,
   ItemProps as CommandItemProps,
   ListProps as CommandListProps,
   PopupProps as CommandPopupProps,
   RootProps as CommandRootProps,
-  ShortcutProps as CommandShortcutProps,
+  SearchTriggerProps as CommandSearchTriggerProps,
   TriggerProps as CommandTriggerProps,
 } from "./command.tsx";

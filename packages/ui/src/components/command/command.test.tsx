@@ -8,6 +8,7 @@ import { find } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
 import { Theme } from "../../theme/index.ts";
 import { Button } from "../button/index.ts";
+import { Kbd } from "../kbd/index.ts";
 import { Command } from "./index.ts";
 
 afterEach(unmountAll);
@@ -61,7 +62,7 @@ function Example() {
             )}
           </Command.List>
           <Command.Footer>
-            <Command.Shortcut>↵</Command.Shortcut> to open
+            <Kbd.Root>↵</Kbd.Root> to open
           </Command.Footer>
         </Command.Popup>
       </Command.Root>

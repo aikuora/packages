@@ -1,12 +1,22 @@
-import type { ThemeMode } from "@aikuora/ui";
 import { useRef } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
 
-import { MoonGlyph, SunGlyph } from "./glyphs.tsx";
+import { MoonGlyph, SunGlyph } from "../../primitives/icon/index.ts";
+import type { ThemeMode } from "../../theme/index.ts";
+import { cn } from "../../utils/cn.ts";
+import { option, root } from "./mode-switch.variants.ts";
 
-export interface ModeControlProps {
+export interface RootProps {
+  /** The mode shown as chosen. */
   mode: ThemeMode;
+  /** Called with the mode a person chooses, by a click or the arrow keys. */
   onModeChange: (mode: ThemeMode) => void;
+  /**
+   * The group's name for a screen reader.
+   * @default 'Mode'
+   */
+  "aria-label"?: string;
+  className?: string;
 }
 
 const MODES = [
@@ -22,16 +32,16 @@ const STEPS: Partial<Record<string, number>> = {
   ArrowUp: -1,
 };
 
-const GROUP =
-  "sk:box-border sk:inline-flex sk:h-[34px] sk:gap-0.5 sk:rounded-ui-sm sk:bg-surface-2 sk:p-[3px] sk:shadow-ui-control";
-const OPTION =
-  "sk:inline-flex sk:w-7 sk:cursor-pointer sk:items-center sk:justify-center sk:rounded-[7px] sk:border-0 sk:bg-transparent sk:p-0 sk:text-muted sk:transition-colors sk:duration-(--ui-duration-fast) sk:hover:text-ink sk:aria-checked:bg-press sk:aria-checked:text-ink sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus";
-
 /**
- * The one control of the site's mode, as System v2 draws it: a moon and a sun in one small group,
- * the chosen one lit. It is a group of two radio buttons, reached with Tab and moved with the arrows.
+ * The choice of the mode, dark or light: a moon and a sun in one small group, the chosen one lit. It
+ * is a group of two radio buttons, reached with Tab and moved with the arrow keys.
  */
-export function ModeControl({ mode, onModeChange }: ModeControlProps): ReactElement {
+export function Root({
+  mode,
+  onModeChange,
+  "aria-label": label = "Mode",
+  className,
+}: RootProps): ReactElement {
   const group = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = STEPS[event.key];
@@ -45,17 +55,23 @@ export function ModeControl({ mode, onModeChange }: ModeControlProps): ReactElem
     group.current?.querySelectorAll<HTMLElement>("[role='radio']")[next]?.focus();
   };
   return (
-    <div ref={group} role="radiogroup" aria-label="Mode" className={GROUP} onKeyDown={move}>
-      {MODES.map(({ mode: item, label, Glyph }) => (
+    <div
+      ref={group}
+      role="radiogroup"
+      aria-label={label}
+      className={cn(root(), className)}
+      onKeyDown={move}
+    >
+      {MODES.map(({ mode: item, label: name, Glyph }) => (
         <button
           key={item}
           type="button"
           role="radio"
           aria-checked={mode === item}
-          aria-label={label}
-          title={`${label} mode`}
+          aria-label={name}
+          title={`${name} mode`}
           tabIndex={mode === item ? 0 : -1}
-          className={OPTION}
+          className={option()}
           onClick={() => onModeChange(item)}
         >
           <Glyph />
