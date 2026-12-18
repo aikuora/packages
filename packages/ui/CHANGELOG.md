@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/aikuora/packages/compare/ui-v0.1.0...ui-v0.2.0) (2026-12-18)
+
+
+### Features
+
+* add the documentation site and the components it needs ([#4](https://github.com/aikuora/packages/issues/4)) ([ae48d6e](https://github.com/aikuora/packages/commit/ae48d6e350ccf9d871ad158c96ecb460db81ab6a))
+
 ## 0.1.0 (2026-12-17)
 
 
