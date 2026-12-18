@@ -27,3 +27,54 @@ export type {
 } from "./components/frame/index.ts";
 export { Pill } from "./components/pill/index.ts";
 export type { PillRootProps, PillStatus } from "./components/pill/index.ts";
+export { Command } from "./components/command/index.ts";
+export type {
+  CommandCollectionProps,
+  CommandEmptyProps,
+  CommandFooterProps,
+  CommandGroupLabelProps,
+  CommandGroupProps,
+  CommandInputProps,
+  CommandItemProps,
+  CommandListProps,
+  CommandPopupProps,
+  CommandRootProps,
+  CommandShortcutProps,
+  CommandTriggerProps,
+} from "./components/command/index.ts";
+export { Dialog } from "./components/dialog/index.ts";
+export type {
+  DialogCloseProps,
+  DialogDescriptionProps,
+  DialogFooterProps,
+  DialogPopupProps,
+  DialogRootProps,
+  DialogTitleProps,
+  DialogTriggerProps,
+} from "./components/dialog/index.ts";
+export { Menu } from "./components/menu/index.ts";
+export type {
+  MenuGroupLabelProps,
+  MenuGroupProps,
+  MenuItemProps,
+  MenuPopupProps,
+  MenuRadioGroupProps,
+  MenuRadioItemProps,
+  MenuRootProps,
+  MenuSeparatorProps,
+  MenuTriggerProps,
+} from "./components/menu/index.ts";
+export { Tabs } from "./components/tabs/index.ts";
+export type {
+  TabsListProps,
+  TabsPanelProps,
+  TabsRootProps,
+  TabsTabProps,
+} from "./components/tabs/index.ts";
+export { Toc } from "./components/toc/index.ts";
+export type {
+  TocItemProps,
+  TocListProps,
+  TocRootProps,
+  TocTitleProps,
+} from "./components/toc/index.ts";

@@ -42,6 +42,13 @@ part of the theme API.
 - **Primitives:** `Surface`, `Text`, `Stack` and `Hidden`.
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
+- **New in 0.2.0, for documentation sites and any page that needs them:** `Tabs` (`Root`, `List`,
+  `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`, `Description`, `Close`, `Footer`),
+  `Menu` (`Root`, `Trigger`, `Popup`, `Item`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`,
+  `Separator`), `Command`, a command palette over a `Dialog` (`Root`, `Trigger`, `Popup`, `Input`,
+  `List`, `Group`, `GroupLabel`, `Collection`, `Item`, `Empty`, `Shortcut`, `Footer`), and `Toc`, the
+  index of a page that marks the section in view (`Root`, `Title`, `List`, `Item`). A popup is drawn
+  at the end of the document, yet in the theme, the mode and the overrides around its trigger.
 
 Each part takes `render` to draw another element, and a `className` that wins over its own classes.
 Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA
