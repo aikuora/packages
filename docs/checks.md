@@ -7,9 +7,9 @@ what its row says.
 |---|---|
 | `format-check` | TypeScript code Oxfmt would change |
 | `lint` | any Oxlint warning: a file over 400 lines without its tests, a function over 60 lines, nesting over 4, more than 5 parameters, a complexity over 10, or `any` |
-| `typecheck`, `ui:typecheck` | a TypeScript type error, in the repository's own tools or in a package |
+| `typecheck`, `ui:typecheck`, `sites:typecheck`, `ui-docs:typecheck` | a TypeScript type error, in the repository's own tools or in a package |
 | `test` | a failing test of the repository's own checks |
-| `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, or shipped code importing a dev dependency |
+| `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, `@aikuora/sites`' shell importing anything but React, `@aikuora/ui` and its own files (TanStack, another framework or the `docs` entry), or shipped code importing a dev dependency |
 | `reasons` | a suppression of a check without its reason: a lint, type-check, coverage, jscpd, lizard or betterleaks comment without ` -- <reason>`, or an ignored vulnerability in `osv-scanner.toml` without `reason` |
 | `licenses` | a production dependency of a published package whose license is outside the standards' list; the two font packages of Aikuora's theme alone may carry the SIL Open Font License, since fonts are files the package ships, not code it links |
 | `colors` | a literal color (a hexadecimal, `oklch(` or another color function, a named color, or a palette class such as `bg-white`) in a file of `@aikuora/ui`'s `src/` outside `src/themes/` and its tests: every color comes from a theme's token |
@@ -22,9 +22,13 @@ what its row says.
 | `workflows` | a workflow file actionlint rejects |
 | `ui:build` | `@aikuora/ui` that does not build |
 | `ui:test` | a failing test of `@aikuora/ui`, which draws its components in Chromium and reads what the browser computes |
+| `sites:build`, `sites:test` | `@aikuora/sites` that does not build, or a failing test of it, which draws its shell and its documentation layout in Chromium |
+| `sites:pack` | what `npm pack --dry-run` lists for `@aikuora/sites` when it holds a file that is not built output, nothing built, or an export that points to a file it would not ship |
+| `ui-docs:build` | the documentation of `@aikuora/ui` that does not build into a static site; TypeScript's compiler reads the props of each component from its types here |
+| `ui-docs:test` | a failing test of the documentation, which serves the built site under `/ui/` in Chromium: a page that does not load with every asset, a request outside `/ui/`, a header control that does not set the mode of the whole site, or an accessibility violation (axe) in any example, in either theme and either mode |
 
 `node tools/checks/main.ts <check> <root>` runs the repository's own checks (`reasons`, `licenses`,
-`colors`, `brand`, `complexity`, `duplication`) on any repository root: it prints one `path:line: rule: message` line
+`colors`, `brand`, `complexity`, `duplication`) on any repository root, and `pack` on one package's folder: it prints one `path:line: rule: message` line
 per violation and exits 0 when there is none, 1 when there are violations and 2 when the check
 cannot run. Lint, complexity and duplication judge code without its tests: `*.test.*` files and
 `tests/` folders.

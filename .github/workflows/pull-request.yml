@@ -37,6 +37,7 @@ jobs:
           moon ci repo:format-check repo:lint repo:typecheck repo:test repo:boundaries
           repo:reasons repo:licenses repo:colors repo:brand repo:complexity repo:duplication
           repo:osv repo:secrets repo:links repo:diagrams ui:typecheck ui:build ui:test
+          sites:typecheck sites:build sites:pack sites:test ui-docs:typecheck ui-docs:build ui-docs:test
 
   workflows:
     name: workflow files

@@ -39,9 +39,29 @@ part of the theme API.
 
 ## What it holds
 
-- **Primitives:** `Surface`, `Text`, `Stack` and `Hidden`.
+- **Primitives:** `Surface`, `Text`, `Stack`, `Hidden` and `ScrollArea`, a region that scrolls with
+  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside the package, the pieces every
+  component composes and none draws privately live in `src/primitives/` too: the field surface
+  (`field`, `bare` for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
+  and the caption (`label`), the separator, the segmented group (`segmented`), the focus ring
+  (`focus`) and the glyphs (`icon`).
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
+- **New in 0.2.0, for documentation sites and any page that needs them:** `Tabs` (`Root`, `List`,
+  `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`, `Description`, `Close`, `Footer`),
+  `Menu` (`Root`, `Trigger`, `Popup`, `Item`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`,
+  `Separator`, `TriggerIcon`), `Command`, a command palette over a `Dialog` (`Root`, `Trigger`,
+  `SearchTrigger`, `Popup`, `Input`, `List`, `Group`, `GroupLabel`, `Collection`, `Item`,
+  `ItemLabel`, `ItemDetail`, `Empty`, `Footer`), `Toc`, the index of a page that marks the section in
+  view (`Root`, `Title`, `List`, `Item`), `Kbd`, a key or keys pressed together (`Root`, `Group`),
+  `Swatch`, a dot of an accent (`Root`), `ModeSwitch`, the choice of dark or light (`Root`), and
+  `NavList`, a site's list of pages (`Root`, `Group`, `Title`, `List`, `Item`, `Toggle`), and what
+  a page of documentation is made of: `Prose` (`Root`, `Heading`, `Paragraph`, `List`, `Item`,
+  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`), `Example`, a live example with its
+  source (`Root`, `Preview`, `Code`), and `ReferenceTable`, for API and reference data (`Root`,
+  `Head`, `Column`, `Group`, `Row`, `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button`
+  gains `square`, and `Frame` gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn
+  at the end of the document, yet in the theme, the mode and the overrides around its trigger.
 
 Each part takes `render` to draw another element, and a `className` that wins over its own classes.
 Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA
@@ -54,3 +74,8 @@ imports a Xor package.
 `moon run ui:build` writes `dist/`, the only folder npm receives besides this file, `package.json`
 and `LICENSE`: tsc writes the code, and Vite with Tailwind writes `styles.css`. `moon run ui:test`
 draws the components in Chromium and reads what the browser computes.
+
+The package's documentation is `@aikuora/ui-docs`, in [docs](docs): a static site built with
+`@aikuora/sites`, which `moon run ui-docs:dev` serves and `moon run ui-docs:build` writes, ready to be
+served under `/ui/`. Each page's examples are in its `examples.tsx`, and its tables of props are
+read from this package's types when the site is built.

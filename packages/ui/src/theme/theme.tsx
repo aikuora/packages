@@ -10,6 +10,8 @@ export type ThemeMode = "dark" | "light";
 interface ThemeState {
   name?: string | undefined;
   mode?: ThemeMode | undefined;
+  /** The nearest `Theme`'s own overrides: a theme declares every token, so no outer one reaches. */
+  tokens?: TokenOverrides | undefined;
 }
 
 /** What the nearest `Theme` around says, so a nested one changes only what it names. */
@@ -39,6 +41,7 @@ export function Theme({ name, mode, tokens, style, ...rest }: ThemeProps): React
   const current: ThemeState = {
     name: name ?? outer.name ?? DEFAULT_THEME,
     mode: mode ?? outer.mode,
+    tokens,
   };
   const element = usePart(
     "div",
@@ -47,4 +50,17 @@ export function Theme({ name, mode, tokens, style, ...rest }: ThemeProps): React
     { "data-ui-theme": current.name, "data-ui-mode": current.mode },
   );
   return <ThemeContext value={current}>{element}</ThemeContext>;
+}
+
+/**
+ * What a popup draws in when it leaves its place in the page for the end of the document: the theme,
+ * the mode and the overrides of the `Theme` around the part that opened it, on no box of its own.
+ */
+export function ThemeAround({ children }: { children?: ReactNode }): ReactElement {
+  const { name, mode, tokens } = use(ThemeContext);
+  return (
+    <Theme name={name} mode={mode} tokens={tokens} className="ak:contents">
+      {children}
+    </Theme>
+  );
 }

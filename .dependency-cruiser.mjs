@@ -1,6 +1,7 @@
 // The module boundaries of every package, checked by dependency-cruiser over each package's src/.
 // A rule here fails the `boundaries` task with the rule's name and the import that broke it.
 const COMPONENTS = "^packages/ui/src/components/";
+const SHELL = "^packages/sites/src/shell/";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 export default {
@@ -27,6 +28,24 @@ export default {
       to: {
         path: `${COMPONENTS}[^/]+/`,
         pathNot: [`${COMPONENTS}$1/`, `${COMPONENTS}[^/]+/index\\.ts$`],
+      },
+    },
+    {
+      name: "shell-is-plain-react",
+      comment:
+        "@aikuora/sites' shell imports only React, @aikuora/ui and its own files, so any site's framework can use it: never TanStack, another framework or the docs entry, the one part built on TanStack Start.",
+      severity: "error",
+      from: { path: SHELL, pathNot: ["\\.test\\.tsx?$"] },
+      to: {
+        pathNot: [
+          SHELL,
+          "^packages/ui/",
+          // pnpm's store holds each package at `node_modules/.pnpm/<name>@<version>/node_modules/<name>/`.
+          "(^|/)node_modules/(react|react-dom|@types/react|@types/react-dom|@aikuora/ui)/",
+          // @aikuora/ui resolves to its built files: before they exist, in a clean clone or while a
+          // build rewrites them, the import keeps its bare name.
+          "^@aikuora/ui(/|$)",
+        ],
       },
     },
     {

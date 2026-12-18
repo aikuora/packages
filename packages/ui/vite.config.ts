@@ -29,8 +29,22 @@ export default {
     emptyOutDir: false,
     lib: { entry: "build/styles.ts", formats: ["es"], cssFileName: "styles" },
   },
-  // Vite would find this one during the first run and reload the page under the tests.
-  optimizeDeps: { include: ["vite-plus/test/browser"] },
+  // Vite would find these during the first run and reload the page under the tests, with a second
+  // copy of React for what it found late.
+  optimizeDeps: {
+    include: [
+      "vite-plus/test/browser",
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "@base-ui/react/autocomplete",
+      "@base-ui/react/button",
+      "@base-ui/react/dialog",
+      "@base-ui/react/menu",
+      "@base-ui/react/tabs",
+      "@base-ui/react/use-render",
+    ],
+  },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/testing/setup.ts"],

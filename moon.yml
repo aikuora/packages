@@ -52,9 +52,11 @@ tasks:
     command: 'pnpm exec vp test run'
     inputs: ['@group(checks)', 'vite.config.ts', 'pnpm-lock.yaml']
 
-  # Each package's module boundaries, with the rules of .dependency-cruiser.mjs.
+  # Each package's module boundaries, with the rules of .dependency-cruiser.mjs. The shell expands
+  # the folders: dependency-cruiser's own search follows the links between workspace packages in
+  # `node_modules` round in circles.
   boundaries:
-    command: 'pnpm exec depcruise --config .dependency-cruiser.mjs packages/*/src'
+    script: 'pnpm exec depcruise --config .dependency-cruiser.mjs packages/*/src'
     inputs: ['packages/*/src/**/*', '.dependency-cruiser.mjs', 'tsconfig.json', 'pnpm-lock.yaml']
 
   reasons:
@@ -71,6 +73,13 @@ tasks:
   colors:
     command: 'node tools/checks/main.ts colors .'
     inputs: ['packages/*/src/**/*', '@group(checks)']
+
+  # A site draws no control of its own: its buttons, fields, menus, keys, glyphs, tables and frames
+  # come from @aikuora/ui, and its classes only lay out. The kit for sites and the kit's own
+  # documentation are both sites.
+  drawing:
+    command: 'node tools/checks/main.ts drawing .'
+    inputs: ['packages/sites/src/**/*', 'packages/ui/docs/src/**/*', '@group(checks)']
 
   # Only Aikuora's theme carries Xor's brand.
   brand:
@@ -139,6 +148,7 @@ tasks:
       - '~:licenses'
       - '~:colors'
       - '~:brand'
+      - '~:drawing'
       - '~:complexity'
       - '~:duplication'
       - '~:osv'
@@ -149,6 +159,13 @@ tasks:
       - 'ui:typecheck'
       - 'ui:build'
       - 'ui:test'
+      - 'sites:typecheck'
+      - 'sites:build'
+      - 'sites:pack'
+      - 'sites:test'
+      - 'ui-docs:typecheck'
+      - 'ui-docs:build'
+      - 'ui-docs:test'
     options:
       cache: false
       runInCI: false

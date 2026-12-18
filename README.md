@@ -34,6 +34,8 @@ moon run repo:format
 | Run the tests of the repository's own checks | `moon run repo:test` |
 | Measure the tests' line coverage | `moon run repo:coverage` |
 | Build `@aikuora/ui` into `packages/ui/dist`, what npm receives | `moon run ui:build` |
+| Serve the documentation of `@aikuora/ui` while you edit it | `moon run ui-docs:dev` |
+| Build the documentation into a static site, to serve under `/ui/` | `moon run ui-docs:build` |
 | Run the pull-request workflow in containers, as GitHub would for a pull request to `main` | `act pull_request` |
 
 proto ignores the plugins of `.prototools` in a folder it does not trust, so the first `proto
@@ -44,7 +46,8 @@ install` installs only proto's built-in tools; `moon run repo:setup` trusts the 
 
 | Unit | Folder | What it does |
 |---|---|---|
-| [ui](packages/ui/README.md) | `packages/ui` | `@aikuora/ui`: React components that take their whole look from a theme |
+| [ui](packages/ui/README.md) | `packages/ui` | `@aikuora/ui`: React components that take their whole look from a theme; its documentation is the private project `@aikuora/ui-docs`, in `packages/ui/docs` |
+| [sites](packages/sites/README.md) | `packages/sites` | `@aikuora/sites`: what every Aikuora site shares, its shell and its documentation layout; built to be released, and not on npm yet |
 
 `tools/checks` holds the repository's own checks.
 

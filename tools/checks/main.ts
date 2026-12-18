@@ -1,4 +1,5 @@
-// `node tools/checks/main.ts <check> <root>`: judges the repository rooted at `<root>` and prints one
+// `node tools/checks/main.ts <check> <root>`: judges the repository rooted at `<root>` (for `pack`,
+// the folder of one package) and prints one
 // line per violation. Exit 0 when there is none, 1 when there are violations, 2 when the check
 // cannot run.
 import { resolve } from "node:path";
@@ -6,8 +7,10 @@ import { resolve } from "node:path";
 import * as brand from "./brand.ts";
 import * as colors from "./colors.ts";
 import * as complexity from "./complexity.ts";
+import * as drawing from "./drawing.ts";
 import * as duplication from "./duplication.ts";
 import * as licenses from "./licenses.ts";
+import * as pack from "./pack.ts";
 import * as reasons from "./reasons.ts";
 import { CheckError, formatViolation, type Violation } from "./violation.ts";
 
@@ -15,8 +18,10 @@ const CHECKS: Record<string, (root: string) => Violation[]> = {
   [brand.RULE]: brand.run,
   [colors.RULE]: colors.run,
   [complexity.RULE]: complexity.run,
+  [drawing.RULE]: drawing.run,
   [duplication.RULE]: duplication.run,
   [licenses.RULE]: licenses.run,
+  [pack.RULE]: pack.run,
   [reasons.RULE]: reasons.run,
 };
 
