@@ -39,7 +39,8 @@ part of the theme API.
 
 ## What it holds
 
-- **Primitives:** `Surface`, `Text`, `Stack` and `Hidden`. Inside the package, the pieces every
+- **Primitives:** `Surface`, `Text`, `Stack`, `Hidden` and `ScrollArea`, a region that scrolls with
+  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside the package, the pieces every
   component composes and none draws privately live in `src/primitives/` too: the field surface
   (`field`, `bare` for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
   and the caption (`label`), the separator, the segmented group (`segmented`), the focus ring

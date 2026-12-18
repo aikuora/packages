@@ -3,6 +3,8 @@ export { Theme, tokenNames } from "./theme/index.ts";
 export type { ThemeMode, ThemeProps, TokenName, TokenOverrides } from "./theme/index.ts";
 export { Hidden } from "./primitives/hidden/index.ts";
 export type { HiddenProps } from "./primitives/hidden/index.ts";
+export { ScrollArea } from "./primitives/scroll-area/index.ts";
+export type { ScrollAreaProps } from "./primitives/scroll-area/index.ts";
 export { Stack } from "./primitives/stack/index.ts";
 export type { StackProps } from "./primitives/stack/index.ts";
 export { Surface } from "./primitives/surface/index.ts";
