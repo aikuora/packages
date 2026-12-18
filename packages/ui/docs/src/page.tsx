@@ -1,25 +1,23 @@
 import { Metadata } from "@aikuora/sites/shell";
+import { Prose } from "@aikuora/ui";
 import type { ReactElement } from "react";
 
 import { components } from "./mdx.tsx";
 import { pageOf } from "./pages.ts";
 
 /**
- * The page fills the layout's reading column: its prose, examples and tables all of its width. The
- * first paragraph, under its title, is its lead.
+ * A page of the documentation: what it tells the document, and its Markdown, filling the layout's
+ * reading column.
  */
-const ARTICLE = "pb-ui-8 [&>h1+p]:mb-ui-6 [&>h1+p]:text-lead [&>h1+p]:leading-[1.6]";
-
-/** A page of the documentation: what it tells the document, and its Markdown. */
 export function DocPage({ slug }: { slug: string }): ReactElement {
   const page = pageOf(slug);
   if (page === undefined) {
     throw new Error(`the documentation has no page ${slug}`);
   }
   return (
-    <article className={ARTICLE}>
+    <Prose.Root render={<article />} className="pb-ui-8">
       <Metadata title={`${page.title} · Aikuora UI`} description={page.description} />
       <page.Content components={components} />
-    </article>
+    </Prose.Root>
   );
 }

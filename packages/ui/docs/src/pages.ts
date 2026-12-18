@@ -1,8 +1,10 @@
 import type { MDXContent } from "mdx/types";
 
 import Button from "../button/index.mdx";
+import CodeBlock from "../code-block/index.mdx";
 import Command from "../command/index.mdx";
 import Dialog from "../dialog/index.mdx";
+import Example from "../example/index.mdx";
 import Facts from "../facts/index.mdx";
 import Frame from "../frame/index.mdx";
 import Kbd from "../kbd/index.mdx";
@@ -10,6 +12,8 @@ import Menu from "../menu/index.mdx";
 import ModeSwitch from "../mode-switch/index.mdx";
 import NavList from "../nav-list/index.mdx";
 import Pill from "../pill/index.mdx";
+import Prose from "../prose/index.mdx";
+import ReferenceTable from "../reference-table/index.mdx";
 import Showcase from "../showcase/index.mdx";
 import Start from "../start/index.mdx";
 import Surface from "../surface/index.mdx";
@@ -135,6 +139,30 @@ export const SECTIONS: readonly Section[] = [
         title: "NavList",
         description: "A site's list of pages, in groups, the visitor's page raised.",
         Content: NavList,
+      },
+      {
+        slug: "prose",
+        title: "Prose",
+        description: "Long-form text, such as a page written in Markdown, in the theme's type.",
+        Content: Prose,
+      },
+      {
+        slug: "code-block",
+        title: "CodeBlock",
+        description: "A block of code in a frame, with what it is above it.",
+        Content: CodeBlock,
+      },
+      {
+        slug: "example",
+        title: "Example",
+        description: "A live example with its source, in two tabs under a title.",
+        Content: Example,
+      },
+      {
+        slug: "reference-table",
+        title: "ReferenceTable",
+        description: "A table of reference data, such as a component's props.",
+        Content: ReferenceTable,
       },
     ],
   },

@@ -10,7 +10,8 @@ export function Wordmark(): ReactElement {
       role="img"
       aria-label="Aikuora"
       viewBox="0.00 -1.80 496.90 56.80"
-      className="block h-[15px] w-auto fill-current"
+      fill="currentColor"
+      className="block h-[15px] w-auto"
     >
       <path
         fillRule="evenodd"

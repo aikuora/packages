@@ -11,9 +11,13 @@ const theme = createCssVariablesTheme({
   fontStyle: true,
 });
 
-/** Source code as highlighted HTML, drawn at build time so the page ships no highlighter. */
-export function highlight(code: string, lang: string): Promise<string> {
-  return codeToHtml(code, { lang, theme });
+/**
+ * Source code as highlighted HTML, drawn at build time so the page ships no highlighter: the `code`
+ * element alone, which a `CodeBlock.Pre` holds, without the `pre` Shiki draws around it.
+ */
+export async function highlight(code: string, lang: string): Promise<string> {
+  const html = await codeToHtml(code, { lang, theme });
+  return html.replace(/^<pre[^>]*>/, "").replace(/<\/pre>$/, "");
 }
 
 interface HastNode {
