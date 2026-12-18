@@ -99,3 +99,41 @@ export { Swatch } from "./components/swatch/index.ts";
 export type { SwatchRootProps } from "./components/swatch/index.ts";
 export { Kbd } from "./components/kbd/index.ts";
 export type { KbdGroupProps, KbdRootProps } from "./components/kbd/index.ts";
+export { CodeBlock } from "./components/code-block/index.ts";
+export type {
+  CodeBlockLabelProps,
+  CodeBlockPreProps,
+  CodeBlockRootProps,
+} from "./components/code-block/index.ts";
+export { Example } from "./components/example/index.ts";
+export type {
+  ExampleCodeProps,
+  ExamplePreviewProps,
+  ExampleRootProps,
+} from "./components/example/index.ts";
+export { Prose } from "./components/prose/index.ts";
+export type {
+  ProseCodeProps,
+  ProseHeadingProps,
+  ProseItemProps,
+  ProseLinkProps,
+  ProseListProps,
+  ProseParagraphProps,
+  ProseRootProps,
+  ProseStrongProps,
+} from "./components/prose/index.ts";
+export { ReferenceTable } from "./components/reference-table/index.ts";
+export type {
+  ReferenceTableCellProps,
+  ReferenceTableCodeProps,
+  ReferenceTableColumnProps,
+  ReferenceTableDetailProps,
+  ReferenceTableGroupProps,
+  ReferenceTableHeadProps,
+  ReferenceTableNameProps,
+  ReferenceTableNoneProps,
+  ReferenceTableNoteProps,
+  ReferenceTableRootProps,
+  ReferenceTableRowProps,
+  ReferenceTableTypeProps,
+} from "./components/reference-table/index.ts";

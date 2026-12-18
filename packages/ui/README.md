@@ -41,7 +41,7 @@ part of the theme API.
 
 - **Primitives:** `Surface`, `Text`, `Stack` and `Hidden`. Inside the package, the pieces every
   component composes and none draws privately live in `src/primitives/` too: the field surface
-  (`field`), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
+  (`field`, `bare` for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
   and the caption (`label`), the separator, the segmented group (`segmented`), the focus ring
   (`focus`) and the glyphs (`icon`).
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
@@ -54,7 +54,11 @@ part of the theme API.
   `ItemLabel`, `ItemDetail`, `Empty`, `Footer`), `Toc`, the index of a page that marks the section in
   view (`Root`, `Title`, `List`, `Item`), `Kbd`, a key or keys pressed together (`Root`, `Group`),
   `Swatch`, a dot of an accent (`Root`), `ModeSwitch`, the choice of dark or light (`Root`), and
-  `NavList`, a site's list of pages (`Root`, `Group`, `Title`, `List`, `Item`, `Toggle`). `Button`
+  `NavList`, a site's list of pages (`Root`, `Group`, `Title`, `List`, `Item`, `Toggle`), and what
+  a page of documentation is made of: `Prose` (`Root`, `Heading`, `Paragraph`, `List`, `Item`,
+  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`), `Example`, a live example with its
+  source (`Root`, `Preview`, `Code`), and `ReferenceTable`, for API and reference data (`Root`,
+  `Head`, `Column`, `Group`, `Row`, `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button`
   gains `square`, and `Frame` gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn
   at the end of the document, yet in the theme, the mode and the overrides around its trigger.
 
