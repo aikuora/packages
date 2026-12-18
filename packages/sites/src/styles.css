@@ -15,3 +15,11 @@
 html[data-ui-theme] {
   background-color: var(--ui-bg);
 }
+
+/* A heading or a region the page moves the focus to from a script, after a visit from the search or
+   the page's index, takes it so a screen reader and the next Tab start there; it is no control, so
+   it draws no ring. Only such targets: a heading or a landmark given `tabindex="-1"`, never a
+   control, whose ring always shows. */
+:is(h1, h2, h3, h4, h5, h6, main, article, section)[tabindex="-1"]:focus {
+  outline: none;
+}
