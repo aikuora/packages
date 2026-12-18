@@ -15,9 +15,15 @@ yet: it has no npm package, trusted publisher or release-please entry until a si
   `@aikuora/ui` and its own files.
 - **`@aikuora/sites/docs`**, the documentation layout, built on TanStack Start, whose packages are
   optional peer dependencies the shell never needs: `DocsDocument`, the HTML document of the site,
-  and `DocsLayout`, which draws Aikuora's theme in the mode the header's control sets for the whole
-  site (kept between visits), the shell, a sidebar of the pages, which a menu button in the header
-  opens on a narrow screen, and the page.
+  whose own ground follows the mode, and `DocsLayout`. The layout runs edge to edge: the sidebar of
+  the pages flush left (behind a menu button in the header on a narrow screen), the page in the
+  centre, and "On this page", the index of the page's headings that marks the section in view,
+  flush right on a screen 1280px wide or more. Its header holds the search, which ⌘K or Ctrl+K
+  opens over the pages and their headings, the theme and the accent every example draws in, kept
+  in the browser and read by an example with `usePreview`, and the mode, kept between visits. The
+  layout only composes `@aikuora/ui`'s components, `Command`, `Menu` and `Toc`: it draws none of
+  its own. The site gives it its sections, each page with its headings, and the themes and accents
+  its selector offers.
 - **`@aikuora/sites/styles.css`**, the compiled styles of both, with Tailwind's `sk` prefix, in the
   `components` layer.
 

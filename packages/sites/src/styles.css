@@ -9,3 +9,9 @@
 
 @source "./**/*.{ts,tsx}";
 @source not "./**/*.test.{ts,tsx}";
+
+/* The document's own ground: the theme's, in the mode the layout sets on it, so a page pulled past
+   its top or its end never shows the browser's white. */
+html[data-ui-theme] {
+  background-color: var(--ui-bg);
+}

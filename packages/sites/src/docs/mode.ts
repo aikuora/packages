@@ -35,6 +35,10 @@ function save(mode: ThemeMode): void {
  */
 export function useMode(): [ThemeMode, (mode: ThemeMode) => void] {
   const [mode, setMode] = useState<ThemeMode>(DEFAULT_MODE);
+  // The document's own ground follows the mode, so the page never shows the browser's behind it.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-ui-mode", mode);
+  }, [mode]);
   useEffect(() => {
     const saved = readSaved();
     if (saved !== null) {

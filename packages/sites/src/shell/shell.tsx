@@ -27,7 +27,7 @@ const HEADER = "sk:sticky sk:top-0 sk:z-30 sk:bg-bg";
 
 /** The header's row is as wide as the page's content, so its ends line up with the page's. */
 const ROW =
-  "sk:mx-auto sk:flex sk:w-full sk:max-w-[calc(var(--ui-page-width)_-_2*var(--ui-gutter))] sk:items-center sk:gap-ui-5";
+  "sk:mx-auto sk:flex sk:w-full sk:max-w-[calc(var(--ui-page-width)_-_2*var(--ui-gutter))] sk:items-center sk:gap-ui-3 sk:md:gap-ui-5";
 
 /** The site's name: on its own, a title; beside a logo, the part of the brand the site is. */
 const NAME = "sk:text-title sk:font-semibold";
@@ -72,7 +72,9 @@ export function Shell({
               </ul>
             </nav>
           )}
-          <div className="sk:ml-auto sk:flex sk:items-center sk:gap-ui-2">{actions}</div>
+          <div className="sk:ml-auto sk:flex sk:items-center sk:gap-1.5 sk:md:gap-ui-2">
+            {actions}
+          </div>
         </div>
       </Frame.Header>
       <Frame.Content>{children}</Frame.Content>

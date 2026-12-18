@@ -7,46 +7,61 @@ import { ModeControl, Shell } from "../shell/index.ts";
 import type { LinkProps, ShellProps } from "../shell/index.ts";
 import { MenuButton, useMenu } from "./menu.tsx";
 import { useMode } from "./mode.ts";
-
-export interface DocsSection {
-  title: string;
-  links: readonly { label: string; href: string }[];
-}
+import { PageIndex } from "./page-index.tsx";
+import { PreviewMenu, PreviewProvider, usePreviewChoice } from "./preview.tsx";
+import type { PreviewOptions } from "./preview.tsx";
+import { DocsSearch } from "./search.tsx";
+import { sameAddress } from "./sections.ts";
+import type { DocsSection } from "./sections.ts";
 
 export interface DocsLayoutProps {
   brand: ShellProps["brand"];
-  /** The sidebar: each section of pages, in order. */
+  /** The sidebar: each section of pages, in order, with each page's headings for its index. */
   sections: readonly DocsSection[];
+  /** The themes and accents the header's selector offers every example. */
+  preview: PreviewOptions;
   children?: ReactNode;
 }
 
-/** A documentation site is as wide as a wide screen: the sidebar, then the page. */
-const TOKENS: TokenOverrides = { "--ui-page-width": "1440px" };
+/**
+ * A documentation site runs edge to edge: the sidebar, the page, and the page's index. The page is
+ * as wide as the screen, so the header's row and the content reach its gutters.
+ */
+const TOKENS: TokenOverrides = { "--ui-page-width": "100vw" };
+
+/** From a tablet up, the page sits closer to the screen's edges than the theme's own gutter. */
+const EDGES = "sk:md:[--ui-gutter:var(--ui-space-5)]";
+
+const GRID =
+  "sk:md:grid sk:md:grid-cols-[11rem_minmax(0,1fr)] sk:md:gap-x-ui-6 sk:xl:grid-cols-[11rem_minmax(0,1fr)_10rem]";
 
 const LINK =
   "sk:block sk:rounded-ui-sm sk:px-ui-3 sk:py-[6px] sk:text-nav sk:text-muted sk:no-underline sk:transition-colors sk:duration-(--ui-duration-fast) sk:hover:bg-hover sk:hover:text-ink sk:aria-[current=page]:bg-surface-2 sk:aria-[current=page]:font-medium sk:aria-[current=page]:text-ink sk:aria-[current=page]:shadow-ui-1 sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:max-md:py-ui-2 sk:max-md:text-body";
 
+/** A group's title: a label over its pages, quieter and smaller than they are. */
+const GROUP_TITLE =
+  "sk:m-0 sk:mb-ui-2 sk:px-ui-3 sk:text-[12px] sk:font-semibold sk:tracking-[0.02em] sk:text-muted";
+
 /**
- * The pages' list: a sidebar that stays in view on a wide screen; on a narrow one, hidden until the
- * header's menu button opens it as a sheet under the header.
+ * The pages' list: a sidebar that stays in view under the header on a wide screen; on a narrow one,
+ * hidden until the header's menu button opens it as a sheet under the header.
  */
 const SIDEBAR =
   "sk:hidden sk:md:sticky sk:md:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:md:block sk:md:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:md:self-start sk:md:overflow-y-auto sk:max-md:data-open:fixed sk:max-md:data-open:inset-x-0 sk:max-md:data-open:top-(--ui-nav-height) sk:max-md:data-open:bottom-0 sk:max-md:data-open:z-20 sk:max-md:data-open:block sk:max-md:data-open:overflow-y-auto sk:max-md:data-open:bg-bg sk:max-md:data-open:px-(--ui-gutter) sk:max-md:data-open:pt-ui-4 sk:max-md:data-open:pb-ui-7";
+
+/** The page's index, in view under the header, on a screen wide enough for a third column. */
+const INDEX =
+  "sk:hidden sk:xl:sticky sk:xl:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:xl:block sk:xl:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:xl:self-start sk:xl:overflow-y-auto";
 
 /** The shell's link, drawn by the router so a visit to another page stays in the page. */
 function RouterLink({ href, ...rest }: LinkProps): ReactElement {
   return <Link to={href} {...rest} />;
 }
 
-const sameAddress = (a: string, b: string): boolean =>
-  a.replace(/\/$/, "") === b.replace(/\/$/, "");
-
 function Sections({ sections, pathname }: { sections: readonly DocsSection[]; pathname: string }) {
   return sections.map((section) => (
     <section key={section.title} className="sk:mb-ui-6 sk:last:mb-0">
-      <p className="sk:m-0 sk:mb-ui-2 sk:px-ui-3 sk:text-meta sk:font-medium sk:text-muted">
-        {section.title}
-      </p>
+      <p className={GROUP_TITLE}>{section.title}</p>
       <ul className="sk:m-0 sk:grid sk:list-none sk:gap-px sk:p-0">
         {section.links.map(({ label, href }) => (
           <li key={href}>
@@ -66,38 +81,49 @@ function Sections({ sections, pathname }: { sections: readonly DocsSection[]; pa
 
 /**
  * The layout of an Aikuora documentation site: Aikuora's theme in the mode the header's one control
- * sets for the whole site, the shell, the pages' list as a sidebar (behind a menu button on a
- * narrow screen), and the page. It draws with TanStack Router, which the site that uses it provides.
+ * sets for the whole site, the shell with the search, the examples' theme and accent and the mode,
+ * the pages' list as a sidebar (behind a menu button on a narrow screen), the page, and its index.
+ * It draws with TanStack Router, which the site that uses it provides.
  */
-export function DocsLayout({ brand, sections, children }: DocsLayoutProps): ReactElement {
+export function DocsLayout({ brand, sections, preview, children }: DocsLayoutProps): ReactElement {
   const [mode, setMode] = useMode();
+  const [chosen, choose] = usePreviewChoice(preview);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const menu = useMenu(pathname);
   return (
     <Theme name="aikuora" mode={mode} tokens={TOKENS}>
-      <Shell
-        brand={brand}
-        link={RouterLink}
-        actions={
-          <>
-            <ModeControl mode={mode} onModeChange={setMode} />
-            <MenuButton menu={menu} />
-          </>
-        }
-      >
-        <div className="sk:md:grid sk:md:grid-cols-[13rem_minmax(0,1fr)] sk:md:gap-ui-7 sk:lg:gap-ui-8">
-          <nav
-            id={menu.id}
-            aria-label="Documentation"
-            data-open={menu.open ? "" : undefined}
-            className={SIDEBAR}
-            onKeyDown={menu.onKeyDown}
+      <PreviewProvider preview={chosen}>
+        <div className={EDGES}>
+          <Shell
+            brand={brand}
+            link={RouterLink}
+            actions={
+              <>
+                <DocsSearch sections={sections} />
+                <PreviewMenu options={preview} preview={chosen} onChoose={choose} />
+                <ModeControl mode={mode} onModeChange={setMode} />
+                <MenuButton menu={menu} />
+              </>
+            }
           >
-            <Sections sections={sections} pathname={pathname} />
-          </nav>
-          <div className="sk:min-w-0">{children}</div>
+            <div className={GRID}>
+              <nav
+                id={menu.id}
+                aria-label="Documentation"
+                data-open={menu.open ? "" : undefined}
+                className={SIDEBAR}
+                onKeyDown={menu.onKeyDown}
+              >
+                <Sections sections={sections} pathname={pathname} />
+              </nav>
+              <div className="sk:min-w-0">{children}</div>
+              <aside className={INDEX}>
+                <PageIndex sections={sections} pathname={pathname} />
+              </aside>
+            </div>
+          </Shell>
         </div>
-      </Shell>
+      </PreviewProvider>
     </Theme>
   );
 }
