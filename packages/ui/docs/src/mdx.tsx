@@ -5,16 +5,15 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Api } from "./api.tsx";
 import { Example } from "./example.tsx";
 
-/** Prose keeps a reading measure; examples, code and tables take the page's whole width. */
-const MEASURE = "max-w-[44rem]";
-
-const PROSE = `${MEASURE} my-ui-4 text-body leading-[1.7] text-muted`;
+/** Prose, examples, code and tables share the layout's one reading column, edge to edge. */
+const PROSE = "my-ui-4 text-body leading-[1.7] text-muted";
 
 const LINK =
   "rounded-[2px] text-ink underline decoration-rule-strong underline-offset-[3px] transition-colors hover:decoration-accent-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Headings from Aikuora's type scale: light and tight at the top, calmer further down. */
-const H1 = `${MEASURE} mt-0 mb-ui-4 text-(length:--ui-step-3) font-normal leading-[1.1] tracking-(--ui-tracking-heading) text-ink md:text-(length:--ui-step-4)`;
+const H1 =
+  "mt-0 mb-ui-4 text-(length:--ui-step-3) font-normal leading-[1.1] tracking-(--ui-tracking-heading) text-ink md:text-(length:--ui-step-4)";
 const H2 =
   "mt-ui-8 mb-ui-3 scroll-mt-24 text-(length:--ui-step-2) font-normal leading-[1.2] tracking-(--ui-tracking-heading) text-ink";
 const H3 =

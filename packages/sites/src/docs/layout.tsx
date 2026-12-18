@@ -49,6 +49,12 @@ const GROUP_TITLE =
 const SIDEBAR =
   "sk:hidden sk:md:sticky sk:md:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:md:block sk:md:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:md:self-start sk:md:overflow-y-auto sk:max-md:data-open:fixed sk:max-md:data-open:inset-x-0 sk:max-md:data-open:top-(--ui-nav-height) sk:max-md:data-open:bottom-0 sk:max-md:data-open:z-20 sk:max-md:data-open:block sk:max-md:data-open:overflow-y-auto sk:max-md:data-open:bg-bg sk:max-md:data-open:px-(--ui-gutter) sk:max-md:data-open:pt-ui-4 sk:max-md:data-open:pb-ui-7";
 
+/**
+ * The page: one reading column, its prose, examples, code and tables all of one width and one left
+ * edge, centred between the sidebar and the index; a wider screen widens the space around it.
+ */
+const COLUMN = "sk:w-full sk:min-w-0 sk:max-w-[46rem] sk:justify-self-center";
+
 /** The page's index, in view under the header, on a screen wide enough for a third column. */
 const INDEX =
   "sk:hidden sk:xl:sticky sk:xl:top-[calc(var(--ui-nav-height)_+_var(--ui-space-6))] sk:xl:block sk:xl:max-h-[calc(100dvh_-_var(--ui-nav-height)_-_var(--ui-space-8))] sk:xl:self-start sk:xl:overflow-y-auto";
@@ -116,7 +122,7 @@ export function DocsLayout({ brand, sections, preview, children }: DocsLayoutPro
               >
                 <Sections sections={sections} pathname={pathname} />
               </nav>
-              <div className="sk:min-w-0">{children}</div>
+              <div className={COLUMN}>{children}</div>
               <aside className={INDEX}>
                 <PageIndex sections={sections} pathname={pathname} />
               </aside>

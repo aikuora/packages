@@ -16,9 +16,10 @@ yet: it has no npm package, trusted publisher or release-please entry until a si
 - **`@aikuora/sites/docs`**, the documentation layout, built on TanStack Start, whose packages are
   optional peer dependencies the shell never needs: `DocsDocument`, the HTML document of the site,
   whose own ground follows the mode, and `DocsLayout`. The layout runs edge to edge: the sidebar of
-  the pages flush left (behind a menu button in the header on a narrow screen), the page in the
-  centre, and "On this page", the index of the page's headings that marks the section in view,
-  flush right on a screen 1280px wide or more. Its header holds the search, which ⌘K or Ctrl+K
+  the pages flush left (behind a menu button in the header on a narrow screen), the page as one
+  reading column 46rem wide, its prose, examples and tables sharing one width and one left edge,
+  centred between them, and "On this page", the index of the page's headings that marks the section in view,
+  flush right on a screen 1280px wide or more. Its header holds the search, a field that a click, Enter, ⌘K or Ctrl+K
   opens over the pages and their headings, the theme and the accent every example draws in, kept
   in the browser and read by an example with `usePreview`, and the mode, kept between visits. The
   layout only composes `@aikuora/ui`'s components, `Command`, `Menu` and `Toc`: it draws none of

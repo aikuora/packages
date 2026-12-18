@@ -5,8 +5,8 @@ import { components } from "./mdx.tsx";
 import { pageOf } from "./pages.ts";
 
 /**
- * The page fills the centre of the layout: its prose keeps a reading measure, its examples and
- * tables take the whole width. The first paragraph, under its title, is its lead.
+ * The page fills the layout's reading column: its prose, examples and tables all of its width. The
+ * first paragraph, under its title, is its lead.
  */
 const ARTICLE = "pb-ui-8 [&>h1+p]:mb-ui-6 [&>h1+p]:text-lead [&>h1+p]:leading-[1.6]";
 
