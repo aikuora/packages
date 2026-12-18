@@ -40,15 +40,19 @@ part of the theme API.
 ## What it holds
 
 - **Primitives:** `Surface`, `Text`, `Stack`, `Hidden` and `ScrollArea`, a region that scrolls with
-  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside the package, the pieces every
-  component composes and none draws privately live in `src/primitives/` too: the field surface
-  (`field`, `bare` for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
-  and the caption (`label`), the separator, the segmented group (`segmented`), the focus ring
-  (`focus`) and the glyphs (`icon`).
+  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside
+  the package, the pieces every component composes and none draws privately live in
+  `src/primitives/` too: the field surface (`field`, with its refused and disabled states, `bare`
+  for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row
+  (`option`), the group label, the caption and a control's label (`label`), the hint or error under
+  a control (`message`), the separator, the segmented group (`segmented`), the focus ring (`focus`)
+  and the glyphs (`icon`).
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
-- **New in 0.2.0, for documentation sites and any page that needs them:** `Tabs` (`Root`, `List`,
-  `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`, `Description`, `Close`, `Footer`),
+- **New in 0.2.0, for documentation sites and any page that needs them:** `Field`, a control with its
+  label, its description and why its value was refused (`Root`, `Label`, `Control`, `Description`,
+  `Error`), `Tabs` (`Root`, `List`, `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`,
+  `Description`, `Close`, `Footer`),
   `Menu` (`Root`, `Trigger`, `Popup`, `Item`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`,
   `Separator`, `TriggerIcon`), `Command`, a command palette over a `Dialog` (`Root`, `Trigger`,
   `SearchTrigger`, `Popup`, `Input`, `List`, `Group`, `GroupLabel`, `Collection`, `Item`,

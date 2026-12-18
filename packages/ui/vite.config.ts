@@ -40,6 +40,7 @@ export default {
       "@base-ui/react/autocomplete",
       "@base-ui/react/button",
       "@base-ui/react/dialog",
+      "@base-ui/react/field",
       "@base-ui/react/menu",
       "@base-ui/react/tabs",
       "@base-ui/react/use-render",

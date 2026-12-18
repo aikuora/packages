@@ -59,6 +59,14 @@ export type {
   DialogTitleProps,
   DialogTriggerProps,
 } from "./components/dialog/index.ts";
+export { Field } from "./components/field/index.ts";
+export type {
+  FieldControlProps,
+  FieldDescriptionProps,
+  FieldErrorProps,
+  FieldLabelProps,
+  FieldRootProps,
+} from "./components/field/index.ts";
 export { Menu } from "./components/menu/index.ts";
 export type {
   MenuGroupLabelProps,

@@ -8,6 +8,7 @@ import { THEME_MODES } from "../testing/themes.ts";
 import { Surface } from "../primitives/surface/index.ts";
 import { Theme } from "../theme/index.ts";
 import { Button } from "./button/index.ts";
+import { Field } from "./field/index.ts";
 
 afterEach(unmountAll);
 
@@ -21,6 +22,9 @@ const PRESSED = {
   secondary: { backgroundColor: "var(--ui-surface-press)" },
   ghost: { backgroundColor: "var(--ui-press)", color: "var(--ui-ink)" },
 } as const;
+
+const FIELD_STATES = ["hovered", "focused", "invalid", "disabled"] as const;
+const FIELDS = THEME_MODES.flatMap((theme) => FIELD_STATES.map((state) => ({ ...theme, state })));
 
 const BUTTONS = THEME_MODES.flatMap((theme) => VARIANTS.map((variant) => ({ ...theme, variant })));
 
@@ -63,6 +67,37 @@ describe("the states a user sees text in", () => {
       );
       const { ratio, required } = contrastWithLight(find(host, "div > div"));
       expect(ratio, `${tone} in ${label}`).toBeGreaterThanOrEqual(required);
+    },
+  );
+
+  it.each(FIELDS)(
+    "keeps a field's words and what is typed in it at AA while it is $state: $label",
+    async ({ name, mode, state, label }) => {
+      const host = mount(
+        <Theme name={name} mode={mode}>
+          <Field.Root invalid={state === "invalid"} disabled={state === "disabled"}>
+            <Field.Label>API key</Field.Label>
+            <Field.Control defaultValue="nk_4f9a0c2e7b" />
+            <Field.Description>Sealed in this browser before it is sent.</Field.Description>
+            <Field.Error>A notes API key has 32 characters.</Field.Error>
+          </Field.Root>
+        </Theme>,
+      );
+      const input = find(host, "input");
+      if (state === "hovered") {
+        await userEvent.hover(input);
+        expect(input.matches(":hover")).toBe(true);
+      }
+      if (state === "focused") {
+        input.focus();
+        expect(input.matches(":focus-visible")).toBe(true);
+      }
+      expectAaContrast(host, `field ${state} in ${label}`);
+      // WCAG asks no contrast of a control that is turned off, so a disabled value may lie muted.
+      if (state !== "disabled") {
+        const { ratio, required } = contrastWithLight(input);
+        expect(ratio, `the value of a field ${state} in ${label}`).toBeGreaterThanOrEqual(required);
+      }
     },
   );
 });

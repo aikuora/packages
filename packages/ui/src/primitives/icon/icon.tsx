@@ -86,6 +86,16 @@ export function ChevronDownGlyph({ className }: GlyphProps): ReactElement {
   );
 }
 
+/** A ring around an exclamation, for what was refused or went wrong. */
+export function AlertGlyph({ className }: GlyphProps): ReactElement {
+  return (
+    <Glyph className={className}>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M8 4.75v3.75M8 11.25v.01" />
+    </Glyph>
+  );
+}
+
 /** The tick of a chosen item; a touch heavier, since it is drawn smaller. */
 export function CheckGlyph({ className }: GlyphProps): ReactElement {
   return (

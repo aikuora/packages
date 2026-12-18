@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import { userEvent } from "vite-plus/test/browser";
 
 import { mount, unmountAll } from "../testing/mount.tsx";
 import { find, tokenAt } from "../testing/read.ts";
+import { sameColor } from "../testing/states.ts";
 import { Theme } from "../theme/index.ts";
 import { cn } from "../utils/cn.ts";
 import { fieldSurface } from "./field/index.ts";
-import { CheckGlyph, SearchGlyph, SpinnerGlyph } from "./icon/index.ts";
-import { caption, groupLabel } from "./label/index.ts";
+import { AlertGlyph, CheckGlyph, SearchGlyph, SpinnerGlyph } from "./icon/index.ts";
+import { caption, fieldLabel, groupLabel } from "./label/index.ts";
+import { message } from "./message/index.ts";
 import { optionRow } from "./option/index.ts";
 import { overlaySurface } from "./overlay/index.ts";
 import { scrim } from "./scrim/index.ts";
@@ -31,7 +34,7 @@ const style = (element: Element) => getComputedStyle(element);
 
 describe("the glyphs", () => {
   it("are hidden from a screen reader and drawn in the text's color", () => {
-    for (const glyph of [<SearchGlyph />, <CheckGlyph />, <SpinnerGlyph />]) {
+    for (const glyph of [<SearchGlyph />, <CheckGlyph />, <SpinnerGlyph />, <AlertGlyph />]) {
       const svg = draw(<span style={{ color: "rgb(1, 2, 3)" }}>{glyph}</span>).querySelector(
         "svg",
       )!;
@@ -55,6 +58,55 @@ describe("the field surface", () => {
     expect(style(field).borderTopStyle).toBe("none");
     expect(style(field).boxShadow).toBe("none");
     expect(style(field).outlineStyle).toBe("none");
+  });
+});
+
+describe("the field surface's states", () => {
+  it("draws a refused field's edge in the failure's ink, under the pointer too", async () => {
+    const field = draw(<input aria-label="Name" aria-invalid="true" className={fieldSurface()} />);
+    const failure = tokenAt(field, "--ui-status-bad-ink");
+    expect(sameColor(style(field).borderTopColor, failure)).toBe(true);
+    await userEvent.hover(field);
+    expect(sameColor(style(field).borderTopColor, failure)).toBe(true);
+  });
+
+  it("lays a disabled field flat on the disabled fill, its words muted, its edge still", async () => {
+    const field = draw(<input aria-label="Name" disabled className={fieldSurface()} />);
+    expect(sameColor(style(field).color, tokenAt(field, "--ui-text-disabled"))).toBe(true);
+    // Tailwind writes "no shadow" as a stack of clear ones.
+    expect(style(field).boxShadow.replaceAll("rgba(0, 0, 0, 0) 0px 0px 0px 0px", "")).toMatch(
+      /^[\s,]*$/,
+    );
+    expect(style(field).cursor).toBe("not-allowed");
+    const edge = style(field).borderTopColor;
+    await userEvent.hover(field, { force: true });
+    expect(style(field).borderTopColor).toBe(edge);
+  });
+});
+
+describe("the field's label and the message under a control", () => {
+  it("names a control in the ink at a medium weight, and says a hint quieter and smaller", () => {
+    const label = draw(<label className={fieldLabel}>API key</label>);
+    const hint = draw(<p className={message().root()}>Sealed in this browser.</p>);
+    expect(style(label).fontWeight).toBe(tokenAt(label, "--ui-weight-medium"));
+    expect(sameColor(style(label).color, tokenAt(label, "--ui-ink"))).toBe(true);
+    expect(sameColor(style(hint).color, tokenAt(hint, "--ui-muted"))).toBe(true);
+    expect(Number.parseFloat(style(hint).fontSize)).toBeLessThan(
+      Number.parseFloat(style(label).fontSize),
+    );
+  });
+
+  it("says an error in the ink, after a mark in the failure's ink", () => {
+    const slots = message({ tone: "error" });
+    const error = draw(
+      <p className={slots.root()}>
+        <AlertGlyph className={slots.mark()} />
+        <span>Too short.</span>
+      </p>,
+    );
+    expect(sameColor(style(error).color, tokenAt(error, "--ui-ink"))).toBe(true);
+    const mark = find(error, "svg");
+    expect(sameColor(style(mark).color, tokenAt(error, "--ui-status-bad-ink"))).toBe(true);
   });
 });
 

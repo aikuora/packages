@@ -6,6 +6,7 @@ import Command from "../command/index.mdx";
 import Dialog from "../dialog/index.mdx";
 import Example from "../example/index.mdx";
 import Facts from "../facts/index.mdx";
+import Field from "../field/index.mdx";
 import Frame from "../frame/index.mdx";
 import Kbd from "../kbd/index.mdx";
 import Menu from "../menu/index.mdx";
@@ -62,6 +63,12 @@ export const SECTIONS: readonly Section[] = [
         title: "Button",
         description: "A button, with variants, sizes and a loading state.",
         Content: Button,
+      },
+      {
+        slug: "field",
+        title: "Field",
+        description: "A control with its label, its description and why its value was refused.",
+        Content: Field,
       },
       {
         slug: "surface",

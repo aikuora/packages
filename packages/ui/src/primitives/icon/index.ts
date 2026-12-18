@@ -1,4 +1,5 @@
 export {
+  AlertGlyph,
   CheckGlyph,
   ChevronDownGlyph,
   CloseGlyph,

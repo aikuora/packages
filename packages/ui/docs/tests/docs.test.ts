@@ -13,6 +13,7 @@ const PAGES = [
   "",
   "theming",
   "button",
+  "field",
   "surface",
   "scroll-area",
   "facts",
@@ -363,6 +364,38 @@ describe("the search field, in each of its states", () => {
       await page.close();
     }
     expect(violations).toEqual([]);
+  });
+});
+
+/** Scans each field's control of a page at rest, under the pointer and focused. */
+async function scanControls(page: Page, where: string): Promise<string[]> {
+  const violations: string[] = [];
+  const controls = page.locator(`${LIVE} input:not([disabled])`);
+  for (let index = 0; index < (await controls.count()); index += 1) {
+    const control = controls.nth(index);
+    await control.scrollIntoViewIfNeeded();
+    for (const state of ["rest", "hover", "focus"] as const) {
+      await (state === "hover" ? control.hover() : state === "focus" ? control.focus() : undefined);
+      const result = await new AxeBuilder({ page }).include(LIVE).analyze();
+      violations.push(...found(result, `${where} #${index} ${state}`));
+    }
+  }
+  return violations;
+}
+
+describe("a field, in each of its states", () => {
+  it("finds no violation at rest, under the pointer and focused, in both themes and both modes", async () => {
+    const { page } = await open("field/");
+    const violations: string[] = [];
+    for (const mode of MODES) {
+      await setMode(page, mode);
+      for (const theme of THEMES) {
+        await choose(page, theme);
+        violations.push(...(await scanControls(page, `${theme}, ${mode}`)));
+      }
+    }
+    expect(violations).toEqual([]);
+    await page.close();
   });
 });
 
