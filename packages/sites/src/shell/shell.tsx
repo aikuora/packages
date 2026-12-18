@@ -16,22 +16,12 @@ export interface ShellProps {
   children?: ReactNode;
 }
 
-const FOCUS =
-  "sk:rounded-ui-sm sk:text-ink sk:no-underline sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus";
-const LINK = `${FOCUS} sk:hover:underline`;
-/** The name sits on the logo's baseline, so a wordmark and the words beside it read as one line. */
-const BRAND = `${FOCUS} sk:inline-flex sk:items-baseline sk:gap-[9px]`;
-
 /** The header stays at the top on the page's own ground, with no band, border or shadow. */
 const HEADER = "sk:sticky sk:top-0 sk:z-30 sk:bg-bg";
 
 /** The header's row is as wide as the page's content, so its ends line up with the page's. */
 const ROW =
   "sk:mx-auto sk:flex sk:w-full sk:max-w-[calc(var(--ui-page-width)_-_2*var(--ui-gutter))] sk:items-center sk:gap-ui-3 sk:md:gap-ui-5";
-
-/** The site's name: on its own, a title; beside a logo, the part of the brand the site is. */
-const NAME = "sk:text-title sk:font-semibold";
-const NAME_BY_LOGO = "sk:text-lead sk:leading-none sk:font-medium sk:text-muted";
 
 /**
  * The frame every Aikuora site shares: a header with the site's name, its navigation and its
@@ -50,23 +40,19 @@ export function Shell({
       <Frame.Header className={HEADER}>
         <div className={ROW}>
           <Frame.Logo>
-            <Link href={brand.href} className={BRAND}>
+            <Frame.Brand render={<Link href={brand.href} />}>
               {brand.logo}
-              <span className={brand.logo === undefined ? NAME : NAME_BY_LOGO}>{brand.name}</span>
-            </Link>
+              <Frame.Name beside={brand.logo !== undefined}>{brand.name}</Frame.Name>
+            </Frame.Brand>
           </Frame.Logo>
           {links.length === 0 ? null : (
             <nav aria-label="Main">
-              <ul className="sk:m-0 sk:flex sk:list-none sk:gap-ui-4 sk:p-0 sk:text-nav">
+              <ul className="sk:m-0 sk:flex sk:list-none sk:gap-ui-4 sk:p-0">
                 {links.map(({ label, href, current }) => (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      className={LINK}
-                      aria-current={current === true ? "page" : undefined}
-                    >
+                    <Frame.Link render={<Link href={href} />} current={current === true}>
                       {label}
-                    </Link>
+                    </Frame.Link>
                   </li>
                 ))}
               </ul>

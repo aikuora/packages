@@ -1,4 +1,4 @@
-import { Menu, Theme } from "@aikuora/ui";
+import { Button, Menu, Swatch, Theme } from "@aikuora/ui";
 import type { TokenOverrides } from "@aikuora/ui";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
@@ -106,30 +106,12 @@ export function PreviewProvider({
   return <PreviewContext value={preview}>{children}</PreviewContext>;
 }
 
-const TRIGGER =
-  "sk:box-border sk:inline-flex sk:h-[34px] sk:cursor-pointer sk:items-center sk:gap-ui-2 sk:rounded-ui-sm sk:border-0 sk:bg-surface-2 sk:px-[10px] sk:font-ui sk:text-nav sk:text-ink sk:shadow-ui-control sk:hover:bg-surface-3 sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:data-popup-open:bg-press sk:md:w-[9.5rem]";
-
 /** The accent a choice draws with, as a dot: in the theme chosen, so its own accent shows true. */
-function Swatch({ theme, tokens }: { theme: string; tokens: TokenOverrides }): ReactElement {
+function Dot({ theme, tokens }: { theme: string; tokens: TokenOverrides }): ReactElement {
   return (
     <Theme name={theme} tokens={tokens} render={<span />} className="sk:contents">
-      <span
-        aria-hidden="true"
-        className="sk:size-3 sk:shrink-0 sk:rounded-full sk:bg-accent sk:shadow-[inset_0_0_0_1px_var(--ui-rule-strong)]"
-      />
+      <Swatch.Root />
     </Theme>
-  );
-}
-
-function Chevron(): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className="sk:ml-auto sk:size-3.5 sk:shrink-0 sk:fill-none sk:stroke-current sk:stroke-[1.5] sk:text-muted sk:max-md:hidden"
-    >
-      <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
@@ -150,12 +132,16 @@ export function PreviewMenu({
   const accent = options.accents.find((item) => item.value === preview.accent);
   return (
     <Menu.Root>
-      <Menu.Trigger title="Theme and accent of the examples" className={TRIGGER}>
-        <Swatch theme={preview.theme} tokens={preview.tokens} />
+      <Menu.Trigger
+        title="Theme and accent of the examples"
+        render={<Button.Root variant="secondary" size="sm" />}
+        className="sk:md:w-[9.5rem] sk:md:justify-start"
+      >
+        <Dot theme={preview.theme} tokens={preview.tokens} />
         <span className="sk:sr-only">Theme and accent: </span>
         <span className="sk:max-md:sr-only">{theme?.label ?? preview.theme}</span>
         <span className="sk:sr-only">, {accent?.label ?? "Theme's own"}</span>
-        <Chevron />
+        <Menu.TriggerIcon className="sk:max-md:hidden" />
       </Menu.Trigger>
       <Menu.Popup className="sk:w-60">
         <Menu.Group>
@@ -180,7 +166,7 @@ export function PreviewMenu({
           >
             {options.accents.map((item) => (
               <Menu.RadioItem key={item.value} value={item.value}>
-                <Swatch theme={preview.theme} tokens={item.tokens} />
+                <Dot theme={preview.theme} tokens={item.tokens} />
                 {item.label}
               </Menu.RadioItem>
             ))}

@@ -3,7 +3,5 @@ export { Anchor } from "./link.tsx";
 export type { LinkComponent, LinkProps, NavLink } from "./link.tsx";
 export { Metadata } from "./metadata.tsx";
 export type { MetadataProps } from "./metadata.tsx";
-export { ModeControl } from "./mode-control.tsx";
-export type { ModeControlProps } from "./mode-control.tsx";
 export { Shell } from "./shell.tsx";
 export type { ShellProps } from "./shell.tsx";

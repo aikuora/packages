@@ -1,9 +1,9 @@
-import { Theme } from "@aikuora/ui";
+import { ModeSwitch, NavList, Theme } from "@aikuora/ui";
 import type { TokenOverrides } from "@aikuora/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 
-import { ModeControl, Shell } from "../shell/index.ts";
+import { Shell } from "../shell/index.ts";
 import type { LinkProps, ShellProps } from "../shell/index.ts";
 import { MenuButton, useMenu } from "./menu.tsx";
 import { useMode } from "./mode.ts";
@@ -35,13 +35,6 @@ const EDGES = "sk:md:[--ui-gutter:var(--ui-space-5)]";
 const GRID =
   "sk:md:grid sk:md:grid-cols-[11rem_minmax(0,1fr)] sk:md:gap-x-ui-6 sk:xl:grid-cols-[11rem_minmax(0,1fr)_10rem]";
 
-const LINK =
-  "sk:block sk:rounded-ui-sm sk:px-ui-3 sk:py-[6px] sk:text-nav sk:text-muted sk:no-underline sk:transition-colors sk:duration-(--ui-duration-fast) sk:hover:bg-hover sk:hover:text-ink sk:aria-[current=page]:bg-surface-2 sk:aria-[current=page]:font-medium sk:aria-[current=page]:text-ink sk:aria-[current=page]:shadow-ui-1 sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:max-md:py-ui-2 sk:max-md:text-body";
-
-/** A group's title: a label over its pages, quieter and smaller than they are. */
-const GROUP_TITLE =
-  "sk:m-0 sk:mb-ui-2 sk:px-ui-3 sk:text-[12px] sk:font-semibold sk:tracking-[0.02em] sk:text-muted";
-
 /**
  * The pages' list: a sidebar that stays in view under the header on a wide screen; on a narrow one,
  * hidden until the header's menu button opens it as a sheet under the header.
@@ -66,22 +59,20 @@ function RouterLink({ href, ...rest }: LinkProps): ReactElement {
 
 function Sections({ sections, pathname }: { sections: readonly DocsSection[]; pathname: string }) {
   return sections.map((section) => (
-    <section key={section.title} className="sk:mb-ui-6 sk:last:mb-0">
-      <p className={GROUP_TITLE}>{section.title}</p>
-      <ul className="sk:m-0 sk:grid sk:list-none sk:gap-px sk:p-0">
+    <NavList.Group key={section.title}>
+      <NavList.Title>{section.title}</NavList.Title>
+      <NavList.List>
         {section.links.map(({ label, href }) => (
-          <li key={href}>
-            <RouterLink
-              href={href}
-              className={LINK}
-              aria-current={sameAddress(pathname, href) ? "page" : undefined}
-            >
-              {label}
-            </RouterLink>
-          </li>
+          <NavList.Item
+            key={href}
+            render={<RouterLink href={href} />}
+            current={sameAddress(pathname, href)}
+          >
+            {label}
+          </NavList.Item>
         ))}
-      </ul>
-    </section>
+      </NavList.List>
+    </NavList.Group>
   ));
 }
 
@@ -107,13 +98,13 @@ export function DocsLayout({ brand, sections, preview, children }: DocsLayoutPro
               <>
                 <DocsSearch sections={sections} />
                 <PreviewMenu options={preview} preview={chosen} onChoose={choose} />
-                <ModeControl mode={mode} onModeChange={setMode} />
+                <ModeSwitch.Root mode={mode} onModeChange={setMode} />
                 <MenuButton menu={menu} />
               </>
             }
           >
             <div className={GRID}>
-              <nav
+              <NavList.Root
                 id={menu.id}
                 aria-label="Documentation"
                 data-open={menu.open ? "" : undefined}
@@ -121,7 +112,7 @@ export function DocsLayout({ brand, sections, preview, children }: DocsLayoutPro
                 onKeyDown={menu.onKeyDown}
               >
                 <Sections sections={sections} pathname={pathname} />
-              </nav>
+              </NavList.Root>
               <div className={COLUMN}>{children}</div>
               <aside className={INDEX}>
                 <PageIndex sections={sections} pathname={pathname} />

@@ -1,7 +1,6 @@
+import { NavList } from "@aikuora/ui";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement, RefObject } from "react";
-
-import { CloseGlyph, MenuGlyph } from "../shell/glyphs.tsx";
 
 /** Wider than this the pages' list is a sidebar, and the menu button is not drawn. */
 const WIDE = "(min-width: 768px)";
@@ -56,23 +55,16 @@ export function useMenu(pathname: string): Menu {
   return { id, open, button, toggle, onKeyDown };
 }
 
-const BUTTON =
-  "sk:inline-flex sk:size-[34px] sk:cursor-pointer sk:items-center sk:justify-center sk:rounded-ui-sm sk:border-0 sk:bg-surface-2 sk:p-0 sk:text-ink sk:shadow-ui-control sk:hover:bg-surface-3 sk:focus-visible:outline-2 sk:focus-visible:outline-offset-2 sk:focus-visible:outline-focus sk:md:hidden";
-
-/** The header's button that opens the pages' list on a narrow screen. */
+/** The header's button that opens the pages' list on a narrow screen; a wider one has the sidebar. */
 export function MenuButton({ menu }: { menu: Menu }): ReactElement {
   return (
-    <button
+    <NavList.Toggle
       ref={menu.button}
-      type="button"
-      aria-label="Menu"
-      aria-expanded={menu.open}
+      open={menu.open}
       aria-controls={menu.id}
-      className={BUTTON}
+      className="sk:md:hidden"
       onClick={menu.toggle}
       onKeyDown={menu.onKeyDown}
-    >
-      {menu.open ? <CloseGlyph /> : <MenuGlyph />}
-    </button>
+    />
   );
 }

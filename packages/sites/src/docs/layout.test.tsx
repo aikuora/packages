@@ -217,6 +217,22 @@ describe("the search", () => {
     await expect.poll(() => host.querySelector("main h1")?.textContent).toBe("Theming page");
     await expect.poll(dialog).toBeNull();
     await expect.poll(() => document.activeElement?.id).toBe("modes");
+    expect(document.activeElement?.closest("nav")).toBeNull();
+    expect(getComputedStyle(document.activeElement!).outlineStyle).toBe("none");
+  });
+
+  it("lands a page taken with Enter on its title, never on a link of the pages' list", async () => {
+    await drawAt("/");
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await expect.poll(dialog).not.toBeNull();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect.poll(dialog).toBeNull();
+    await expect.poll(() => document.activeElement?.textContent).toBe("Theming page");
+    const landed = document.activeElement!;
+    expect(landed.tagName).toBe("H1");
+    expect(landed.closest("nav")).toBeNull();
+    expect(landed.getAttribute("tabindex")).toBe("-1");
+    expect(getComputedStyle(landed).outlineStyle).toBe("none");
   });
 
   it("closes on Escape and gives the focus back where it was", async () => {
@@ -235,7 +251,7 @@ describe("the search", () => {
     const button = host.querySelector("header button[aria-keyshortcuts]") as HTMLElement;
     expect(button.textContent).toMatch(/^Search documentation…/);
     expect(button.getAttribute("aria-keyshortcuts")).toBe("Meta+K Control+K");
-    expect(button.querySelector("kbd")?.textContent).toMatch(/⌘K|Ctrl K/);
+    expect(button.querySelector("kbd")?.textContent).toMatch(/^(⌘CommandK|CtrlK)$/);
     await userEvent.click(button);
     await expect.poll(dialog).not.toBeNull();
     await userEvent.keyboard("{Escape}");

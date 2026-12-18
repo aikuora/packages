@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { mount } from "../testing/mount.tsx";
-import { Metadata, ModeControl, Shell } from "./index.ts";
+import { Metadata, Shell } from "./index.ts";
 import type { LinkProps } from "./index.ts";
 
 const BRAND = { name: "Aikuora", href: "/" };
@@ -96,31 +96,5 @@ describe("Metadata", () => {
     expect(document.head.querySelector("link[rel='canonical']")?.getAttribute("href")).toBe(
       "https://aikuora.com/ui/button/",
     );
-  });
-});
-
-describe("ModeControl", () => {
-  it("is one group of two radio buttons, the current mode checked, that asks for the one pressed", async () => {
-    const asked: string[] = [];
-    const host = draw(<ModeControl mode="dark" onModeChange={(mode) => asked.push(mode)} />);
-    const group = host.querySelector("[role='radiogroup']") as HTMLElement;
-    expect(group.getAttribute("aria-label")).toBe("Mode");
-    const radios = [...group.querySelectorAll("[role='radio']")];
-    expect(radios.map((radio) => [radio.getAttribute("aria-label"), radio.ariaChecked])).toEqual([
-      ["Dark", "true"],
-      ["Light", "false"],
-    ]);
-    await userEvent.click(radios[1] as HTMLElement);
-    expect(asked).toEqual(["light"]);
-  });
-
-  it("is reached with one Tab, on the mode it is in, and moved with the arrow keys", async () => {
-    const asked: string[] = [];
-    draw(<ModeControl mode="light" onModeChange={(mode) => asked.push(mode)} />);
-    await userEvent.tab();
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Light");
-    await userEvent.keyboard("{ArrowLeft}");
-    expect(asked).toEqual(["dark"]);
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Dark");
   });
 });
