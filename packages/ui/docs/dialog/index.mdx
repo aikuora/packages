@@ -20,6 +20,24 @@ the overrides of the `Theme` around its trigger: a dialog opened from the neutra
 `size` sets its width; `placement="top"` sets it high, for a dialog whose height changes as it is
 used, as the <Doc to="/command/">command palette</Doc>'s does.
 
+### An action that cannot be undone
+
+A dialog that confirms something destructive, such as revoking a key, says what will happen in
+plain words, and its action is a <Doc to="/button/">Button</Doc> of the `danger` variant, beside a
+way out.
+
+<Example of={examples.Revoke} title="Revoking a key" />
+
+### A sheet at the side
+
+`placement="side"` draws the box as a sheet at the end of the screen, as tall as it, for a list a
+person goes through, such as an inbox; on a phone it covers the whole screen. `Dialog.Header` holds
+its title and what sits beside it, and `size="lg"` draws that title as a display line, as it does
+for the question of the dialog above; `Dialog.Body` holds the rest and scrolls when it is taller
+than the screen, and `Dialog.Footer` stays at its foot, under a rule.
+
+<Example of={examples.Sheet} title="An inbox" />
+
 ### Open and closed in your own state
 
 `open` with `onOpenChange` hold whether it is open in your own state, so it can open from something

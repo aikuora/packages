@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
 
 import { expectAaContrast } from "../../testing/accessibility.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
@@ -66,6 +67,62 @@ describe("Facts", () => {
     const host = mount(
       <Theme name={name} mode={mode}>
         {effect()}
+      </Theme>,
+    );
+    expectAaContrast(host, label);
+  });
+});
+
+describe("Facts, as a table", () => {
+  function request() {
+    return (
+      <Facts.Root layout="table">
+        <Facts.Item>
+          <Facts.Label>Tool</Facts.Label>
+          <Facts.Value mono>send_email</Facts.Value>
+        </Facts.Item>
+        <Facts.Item>
+          <Facts.Label>Request</Facts.Label>
+          <Facts.Value mono>POST https://api.mailer.com/v1/messages</Facts.Value>
+        </Facts.Item>
+      </Facts.Root>
+    );
+  }
+
+  it("sets each label beside its value, in rows, on a wide screen, and stacks them on a phone", async () => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(390, 800);
+    const phone = mount(request());
+    expect(find(phone, "dd").getBoundingClientRect().top).toBeGreaterThan(
+      find(phone, "dt").getBoundingClientRect().bottom - 1,
+    );
+    unmountAll();
+    await page.viewport(1024, 800);
+    const host = mount(<div style={{ width: 700 }}>{request()}</div>);
+    const [label, value] = [find(host, "dt"), find(host, "dd")];
+    expect(value.getBoundingClientRect().left).toBeGreaterThan(label.getBoundingClientRect().right);
+    expect(Math.round(value.getBoundingClientRect().top)).toBe(
+      Math.round(label.getBoundingClientRect().top),
+    );
+    const values = [...host.querySelectorAll("dd")].map((dd) => dd.getBoundingClientRect().left);
+    expect(new Set(values).size).toBe(1);
+    await page.viewport(before.width, before.height);
+  });
+
+  it("keeps its values in the code font, a size smaller", () => {
+    const host = mount(
+      <Theme name="aikuora" mode="dark">
+        {request()}
+      </Theme>,
+    );
+    expect(getComputedStyle(find(host, "dd")).fontFamily).toContain("Fragment Mono");
+    expect(getComputedStyle(find(host, "dd")).fontSize).toBe("13px");
+  });
+
+  it.each(THEME_MODES)("has text at AA contrast in $label", ({ name, mode, label }) => {
+    const host = mount(
+      <Theme name={name} mode={mode}>
+        {request()}
       </Theme>,
     );
     expectAaContrast(host, label);

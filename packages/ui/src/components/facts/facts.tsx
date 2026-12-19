@@ -5,11 +5,19 @@ import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { item, label, root, value } from "./facts.variants.ts";
 
-export type RootProps = PartProps<"dl">;
+export type RootProps = PartProps<"dl"> &
+  VariantProps<typeof root> & {
+    /**
+     * `stack` sets each label over its value; `table` sets labels and values in two columns, for
+     * many short facts, and stacks them again on a phone.
+     * @default 'stack'
+     */
+    layout?: "stack" | "table";
+  };
 
 /** The facts of a thing, as a description list: each one a label and its value. */
-export function Root(props: RootProps): ReactElement {
-  return usePart("dl", root(), props);
+export function Root({ layout, ...rest }: RootProps): ReactElement {
+  return usePart("dl", root({ layout }), rest);
 }
 
 export type ItemProps = PartProps<"div">;

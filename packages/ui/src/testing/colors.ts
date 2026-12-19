@@ -1,4 +1,8 @@
-export type Rgba = readonly [number, number, number, number];
+import { contrastRatio } from "./vision.ts";
+import type { Rgba } from "./vision.ts";
+
+export { contrastRatio };
+export type { Rgba };
 
 const BLANK = document.createElement("canvas");
 BLANK.width = 1;
@@ -15,25 +19,6 @@ export function toRgba(color: string): Rgba {
   CONTEXT.fillRect(0, 0, 1, 1);
   const [red = 0, green = 0, blue = 0, alpha = 0] = CONTEXT.getImageData(0, 0, 1, 1).data;
   return [red, green, blue, alpha / 255];
-}
-
-function channelLuminance(value: number): number {
-  const scaled = value / 255;
-  return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance([red, green, blue]: Rgba): number {
-  return (
-    0.2126 * channelLuminance(red) +
-    0.7152 * channelLuminance(green) +
-    0.0722 * channelLuminance(blue)
-  );
-}
-
-/** WCAG's contrast ratio of two opaque colors. */
-export function contrastRatio(first: Rgba, second: Rgba): number {
-  const [light = 0, dark = 0] = [luminance(first), luminance(second)].toSorted((a, b) => b - a);
-  return (light + 0.05) / (dark + 0.05);
 }
 
 /** `top` laid over the opaque `under`. */

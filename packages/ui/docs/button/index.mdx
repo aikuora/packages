@@ -8,7 +8,9 @@ A button that draws an action. Its `variant` says how strongly it calls for atte
 ## Usage
 
 `Button.Root` is the button. Use `primary` for the one action a page asks for, `secondary` for the
-others, and `ghost` for the quiet ones.
+others, and `ghost` for the quiet ones. `danger` is for the one action that destroys or takes
+something back, such as revoking a key, in the theme's danger fill; use it only where the page
+says plainly what will happen.
 
 <Example of={examples.Variants} title="Variants" />
 <Example of={examples.Sizes} title="Sizes" />
@@ -34,5 +36,5 @@ shows no words. As the `render` of a menu's trigger, a button stays pressed whil
 
 The button is a native button, reached with Tab and pressed with Enter or Space, and it draws a
 visible focus ring in every theme and mode. Its label reaches AA contrast in every state: resting,
-hovered, pressed and disabled. A loading button sets `aria-busy`, and stays focusable so keyboard
-users do not lose their place.
+hovered, pressed and disabled, the danger fill included. A loading button sets `aria-busy`, and
+stays focusable so keyboard users do not lose their place.

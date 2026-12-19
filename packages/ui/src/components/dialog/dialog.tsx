@@ -6,7 +6,16 @@ import { ThemeAround } from "../../theme/index.ts";
 import { cn } from "../../utils/cn.ts";
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
-import { backdrop, description, footer, popup, title, viewport } from "./dialog.variants.ts";
+import {
+  backdrop,
+  body,
+  description,
+  footer,
+  header,
+  popup,
+  title,
+  viewport,
+} from "./dialog.variants.ts";
 
 export type RootProps = BaseDialog.Root.Props;
 
@@ -34,7 +43,8 @@ export type PopupProps = Omit<BaseDialog.Popup.Props, "className"> &
 /**
  * The dialog's box, drawn at the end of the document over the theme's scrim, in the theme, the mode
  * and the overrides of the part that opened it. `placement="top"` sets it high, for a dialog whose
- * height changes as it is used.
+ * height changes as it is used; `placement="side"` draws it as a sheet at the screen's end, as tall
+ * as the screen, for a list a person goes through, such as an inbox.
  */
 export function Popup({ size, placement, className, ...rest }: PopupProps): ReactElement {
   return (
@@ -42,18 +52,41 @@ export function Popup({ size, placement, className, ...rest }: PopupProps): Reac
       <ThemeAround>
         <BaseDialog.Backdrop className={backdrop()} />
         <BaseDialog.Viewport className={viewport({ placement })}>
-          <BaseDialog.Popup {...rest} className={cn(popup({ size }), className)} />
+          <BaseDialog.Popup
+            {...rest}
+            data-placement={placement ?? "center"}
+            className={cn(popup({ size, placement }), className)}
+          />
         </BaseDialog.Viewport>
       </ThemeAround>
     </BaseDialog.Portal>
   );
 }
 
-export type TitleProps = Omit<BaseDialog.Title.Props, "className"> & { className?: string };
+export type HeaderProps = PartProps<"div">;
 
-/** The dialog's name, which a screen reader says as it opens. */
-export function Title({ className, ...rest }: TitleProps): ReactElement {
-  return <BaseDialog.Title {...rest} className={cn(title(), className)} />;
+/** The dialog's head: its `Title`, and what goes beside it, such as a count. */
+export function Header(props: HeaderProps): ReactElement {
+  return usePart("div", header(), props);
+}
+
+export type BodyProps = PartProps<"div">;
+
+/** What the dialog holds between its head and its `Footer`, scrolling when it is taller. */
+export function Body(props: BodyProps): ReactElement {
+  return usePart("div", body(), props);
+}
+
+export type TitleProps = Omit<BaseDialog.Title.Props, "className"> &
+  VariantProps<typeof title> & { className?: string };
+
+/**
+ * The dialog's name, which a screen reader says as it opens. `size="lg"` draws it as a display line,
+ * for a dialog that asks one weighty question, such as whether to revoke a key, or for a sheet's
+ * head.
+ */
+export function Title({ size, className, ...rest }: TitleProps): ReactElement {
+  return <BaseDialog.Title {...rest} className={cn(title({ size }), className)} />;
 }
 
 export type DescriptionProps = Omit<BaseDialog.Description.Props, "className"> & {

@@ -1,3 +1,4 @@
+import { statusInk } from "../../primitives/status/index.ts";
 import { tv } from "../../utils/cn.ts";
 
 export const pill = tv({
@@ -15,14 +16,4 @@ export const pill = tv({
 });
 
 /** The mark's color, one per status; its shape tells the status apart for whoever cannot see it. */
-export const mark = tv({
-  base: "ak:size-(--ui-space-4) ak:shrink-0",
-  variants: {
-    status: {
-      neutral: "ak:text-muted",
-      success: "ak:text-status-ok-ink",
-      failure: "ak:text-status-bad-ink",
-      waiting: "ak:text-status-wait-ink",
-    },
-  },
-});
+export const mark = tv({ extend: statusInk, base: "ak:size-(--ui-space-4) ak:shrink-0" });

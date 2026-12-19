@@ -40,15 +40,23 @@ part of the theme API.
 ## What it holds
 
 - **Primitives:** `Surface`, `Text`, `Stack`, `Hidden` and `ScrollArea`, a region that scrolls with
-  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside the package, the pieces every
-  component composes and none draws privately live in `src/primitives/` too: the field surface
-  (`field`, `bare` for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row (`option`), the group label
-  and the caption (`label`), the separator, the segmented group (`segmented`), the focus ring
-  (`focus`) and the glyphs (`icon`).
+  no bar drawn, fading at an edge with more beyond it and keeping its current item in view. Inside
+  the package, the pieces every component composes and none draws privately live in
+  `src/primitives/` too: the field surface (`field`, with its refused and disabled states, `bare`
+  for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row
+  (`option`), the group label, the caption and a control's label (`label`), the hint or error under
+  a control (`message`), the separator, the segmented group (`segmented`), the focus ring (`focus`),
+  the glyphs (`icon`), a status's ink and tint (`status`), the small square or round that holds a
+  glyph or letters (`tile`), the thin track and its bar (`track`), what the charts share (`chart`:
+  the scales, box, marks, figure, category chart, legends and drawing) and the looks of a pressable
+  piece under the pointer and when chosen (`interaction`). Every glyph is exported too, as `MailGlyph`, `KeyGlyph` and
+  the rest, each drawn in the color of the text around it.
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
-- **New in 0.2.0, for documentation sites and any page that needs them:** `Tabs` (`Root`, `List`,
-  `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`, `Description`, `Close`, `Footer`),
+- **New in 0.2.0, for documentation sites and any page that needs them:** `Field`, a control with its
+  label, its description and why its value was refused (`Root`, `Label`, `Control`, `Description`,
+  `Error`), `Tabs` (`Root`, `List`, `Tab`, `Panel`), `Dialog` (`Root`, `Trigger`, `Popup`, `Title`,
+  `Description`, `Close`, `Footer`),
   `Menu` (`Root`, `Trigger`, `Popup`, `Item`, `Group`, `GroupLabel`, `RadioGroup`, `RadioItem`,
   `Separator`, `TriggerIcon`), `Command`, a command palette over a `Dialog` (`Root`, `Trigger`,
   `SearchTrigger`, `Popup`, `Input`, `List`, `Group`, `GroupLabel`, `Collection`, `Item`,
@@ -62,11 +70,39 @@ part of the theme API.
   `Head`, `Column`, `Group`, `Row`, `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button`
   gains `square`, and `Frame` gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn
   at the end of the document, yet in the theme, the mode and the overrides around its trigger.
+- **For an application's pages, such as a console where a person governs what an AI may do:**
+  `Status`, a state's mark and its words (`Mark`, `Root`), `Tile` (`Root`), `Avatar` (`Root`),
+  `Count` (`Root`), `AppBar` (`Root`, `Brand`, `Divider`, `Owner`, `Name`, `Nav`, `Item`, `Tools`),
+  `PageHeader` (`Root`, `Eyebrow`, `Title`, `Lead`, `Actions`), `Panel` (`Root`, `Header`, `Title`,
+  `Meta`, `Link`, `Body`), `Breadcrumbs` (`Root`, `Item`), `FocusLayout`, a page for one task
+  (`Root`, `Header`, `Back`, `Context`, `End`, `Body`, `Heading`, `Eyebrow`, `Title`, `Lead`,
+  `Section`, `SectionTitle`, `Footer`, `Note`, `Actions`), `ActionItem`, what needs the person
+  (`Root`, `Media`, `Content`, `Title`, `Description`, `Context`, `Actions`), `Flow` (`Root`, `Stop`,
+  `Name`, `Caption`), `TagList` (`Root`, `Item`, `Name`, `Hint`), `Statement` (`Root`, `Icon`,
+  `Title`, `Description`), `Quote` (`Root`, `Text`, `Source`), `Disclosure` (`Root`, `Trigger`,
+  `Panel`), `KeyCard` (`Root`, `Header`, `Name`, `Status`, `Masked`, `Details`, `Actions`),
+  `AccessList` (`Root`, `Item`, `Who`, `Detail`, `Answer`), `Notice` (`Root`, `Icon`), `Stat`
+  (`Root`, `Label`, `Value`, `Unit`, `Detail`), `Meter` (`Root`), `ProgressBar` (`Root`), the
+  charts, each a `Root`: `BarChart`, `LineChart`, `MiniChart`, `SegmentedBar`, `PieChart`,
+  `RadialChart`, `RadarChart`, `FunnelChart`, `HeatmapChart`, `CalendarHeatmap`, `ScatterChart`,
+  `ComparisonChart` and `ActivityStrip`, `ToggleGroup` (`Root`), `Steps` (`Root`, `Item`, `Title`,
+  `Detail`, `Action`), `Timeline` (`Root`, `Group`, `Heading`, `List`, `Item`, `Text`), `Trail`
+  (`Root`, `Step`) and `ConnectionMap` (`Root`). A chart or a map says what it draws in words a
+  screen reader reads. A chart draws each series in one of the theme's four chart colors
+  (`--ui-chart-1` to `--ui-chart-4`), the accent's mark and its hue turned at even steps, and how
+  much a heatmap's cell holds in four levels of one hue (`--ui-chart-level-1` to
+  `--ui-chart-level-4`); a chart with a plot takes a `density`, `comfortable` unless it is
+  `compact`.
+  `Locale`, placed once at a page's root, sets the language in which every chart, meter and
+  progress bar says its figures; drawn outside one, they throw.
+  `Button` gains the `danger` variant, drawn in the theme's danger fill (`--ui-danger`), `Dialog`
+  gains `placement="side"`, a sheet at the screen's end, with `Header` and `Body`, and a `size="lg"`
+  title, and `Facts` gains `layout="table"`.
 
 Each part takes `render` to draw another element, and a `className` that wins over its own classes.
 Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA
 contrast in both themes and both modes; a `Pill` shows its status with a mark of its own shape, never
-by color alone. A component imports another only through that component's `index.ts`, and no module
+by color alone, and so does every `Status`. A component imports another only through that component's `index.ts`, and no module
 imports a Xor package.
 
 ## Tasks
