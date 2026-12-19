@@ -18,9 +18,10 @@ afterEach(unmountAll);
 
 const AXES = ["Tools", "Agents", "Skills", "Views", "Connectors"] as const;
 
-function Use() {
+function Use({ density }: { density?: "comfortable" | "compact" }) {
   return (
     <RadarChart.Root
+      density={density}
       label="Use by kind"
       axes={AXES}
       series={[
@@ -33,6 +34,16 @@ function Use() {
 }
 
 describe("RadarChart", () => {
+  it("is 320 px tall unless set, and 256 px tall when compact", async () => {
+    const heightOf = async (density?: "comfortable" | "compact") => {
+      const host = mountChart(<Use density={density} />);
+      await measured(host);
+      return find(host, "svg[width]").getBoundingClientRect().height;
+    };
+    expect(await heightOf()).toBe(320);
+    expect(await heightOf("compact")).toBe(256);
+  });
+
   it("is a figure named by its label, whose values a screen reader reads as a table", async () => {
     const host = mountChart(<Use />);
     await measured(host);

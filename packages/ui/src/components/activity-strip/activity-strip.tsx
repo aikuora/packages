@@ -25,7 +25,7 @@ export type RootProps = Omit<PartProps<"ol">, "children"> & {
 /**
  * How busy something was day by day, such as a work session over the last two weeks: a list named
  * by its label with a cell per day, side by side at equal widths. A day with nothing is sunk into
- * the surface, and any other is one of four steps of the chart's colors by its share of the
+ * the surface, and any other is one of the chart's four levels of one hue by its share of the
  * busiest, so the busy days read at a glance; the marked day has the marker's dot under it. A
  * screen reader reads each day as it was written.
  */

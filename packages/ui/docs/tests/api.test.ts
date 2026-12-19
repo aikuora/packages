@@ -37,4 +37,14 @@ describe("the props read from @aikuora/ui's types", () => {
     expect(loading?.type).toBe("boolean");
     expect(loading?.description).toContain("spinner");
   });
+
+  it.each(["BarChart", "LineChart", "ScatterChart", "RadarChart", "ComparisonChart"])(
+    "lists the density of %s, what each of its values draws and that it is comfortable unless set",
+    (chart) => {
+      const density = api[chart]?.find((row) => row.name === "density");
+      expect(density?.type).toBe("ChartDensity");
+      expect(density?.description).toMatch(/`comfortable`.*`compact`/);
+      expect(density?.defaultValue).toBe("'comfortable'");
+    },
+  );
 });

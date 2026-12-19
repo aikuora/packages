@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import {
   CHART,
   ChartFigure,
+  DEFAULT_DENSITY,
+  DENSITY,
   Marker,
   axisText,
   baseLine,
@@ -11,11 +13,12 @@ import {
   useChartBox,
   valueAxis,
 } from "../../primitives/chart/index.ts";
-import type { ChartBox, ValueAxis } from "../../primitives/chart/index.ts";
+import type { ChartBox, ChartDensity, ValueAxis } from "../../primitives/chart/index.ts";
 import { useLocale } from "../../locale/index.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { axisQuantityText, isWhole, quantityText } from "../../utils/quantity.ts";
 import type { QuantityUnit } from "../../utils/quantity.ts";
+import { cn } from "../../utils/cn.ts";
 import { scatterChart } from "./scatter-chart.variants.ts";
 
 /** An axis of values: what it measures, as the person reads it, and the unit of its values. */
@@ -43,6 +46,12 @@ export type RootProps = Omit<PartProps<"figure">, "children"> & {
   y: ScatterAxis;
   /** The key of the point that matters, drawn as the marker. */
   mark?: string | undefined;
+  /**
+   * `comfortable` draws the chart 224 px tall, its vertical axis named at about three steps, for a
+   * page with room; `compact` draws it 128 px tall, at about four, for a small place such as a card.
+   * @default 'comfortable'
+   */
+  density?: ChartDensity | undefined;
 };
 
 // The axes' values are drawn in the code font, whose every character is six tenths of its size wide.
@@ -61,12 +70,13 @@ function layoutOf(
   points: readonly ScatterPoint[],
   axes: Pick<RootProps, "x" | "y">,
   box: ChartBox,
-  language: string,
+  frame: { language: string; ticks: number },
 ): Layout {
   const { width, height, font } = box;
+  const { language, ticks } = frame;
   const ys = points.map((point) => point.y);
   const xs = points.map((point) => point.x);
-  const probe = valueAxis(ys, height, { whole: isWhole(axes.y.unit) });
+  const probe = valueAxis(ys, height, { whole: isWhole(axes.y.unit), count: ticks });
   const sayProbe = axisQuantityText(probe.ticks, axes.y.unit, language);
   const left =
     Math.ceil(Math.max(...probe.ticks.map((tick) => sayProbe(tick).length)) * font * CHARACTER) +
@@ -83,7 +93,7 @@ function layoutOf(
     whole: isWhole(axes.x.unit),
     count: Math.max(2, Math.floor(plotWidth / ((widest * CHARACTER + 2) * font))),
   });
-  const up = valueAxis(ys, plotHeight, { whole: isWhole(axes.y.unit) });
+  const up = valueAxis(ys, plotHeight, { whole: isWhole(axes.y.unit), count: ticks });
   return { left, top, width: plotWidth, height: plotHeight, across, up };
 }
 
@@ -144,15 +154,24 @@ function Axes({
  * How two values of the same things go together, such as the size and the load time of each
  * framework: each point a dot over two value axes, named at round values with dotted guides, what
  * each axis measures written over the plot, the vertical one at its start and the horizontal one at
- * its end, where no point covers it; the marked point the marker, the others the dim line. It
- * is a figure named by its label, and a screen reader reads each point's two values as a table.
+ * its end, where no point covers it; the marked point the marker, the others the dim line; as tall
+ * as its `density`. It is a figure named by its label, and a screen reader reads each point's two
+ * values as a table.
  */
-export function Root({ points, x, y, mark, ...rest }: RootProps): ReactElement {
+export function Root({
+  points,
+  x,
+  y,
+  mark,
+  density = DEFAULT_DENSITY,
+  ...rest
+}: RootProps): ReactElement {
   const { language } = useLocale();
   const holder = useRef<HTMLDivElement>(null);
   const box = useChartBox(holder);
   const slots = scatterChart();
-  const at = layoutOf(points, { x, y }, box, language);
+  const { height, ticks } = DENSITY[density];
+  const at = layoutOf(points, { x, y }, box, { language, ticks });
   return (
     <ChartFigure
       {...rest}
@@ -166,7 +185,7 @@ export function Root({ points, x, y, mark, ...rest }: RootProps): ReactElement {
         ],
       }))}
     >
-      <div ref={holder} className={slots.holder()}>
+      <div ref={holder} className={cn(slots.holder(), height)}>
         <svg width={box.width} height={box.height} className={slots.drawing()}>
           <Axes at={at} axes={{ x, y }} font={box.font} language={language} />
           <g transform={`translate(${at.left} ${at.top})`}>

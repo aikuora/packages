@@ -3,14 +3,14 @@ import * as examples from "./examples.tsx";
 # HeatmapChart
 
 How busy each pair of two things was, such as the runs of each hour of each day, as a grid of cells,
-the busier the further along the chart's colors.
+the busier the further along the chart's levels of one hue.
 
 ## Usage
 
 `rows` and `columns` name the two things, and `values` holds a row of values per row, one per
 column; `unit` says what they are. A cell with nothing is sunk into the surface; any other is one
-of four steps of the chart's colors by its share of the busiest, from the first color to the
-fourth. The rows are named on the left and the columns over the grid, in the code font.
+of the chart's four levels of one hue by its share of the busiest, from the first, the accent's
+mark, to the fourth, nearest the ink. The rows are named on the left and the columns over the grid, in the code font.
 
 `mark` is the index of the column that matters, such as the hour now, named in the ink.
 

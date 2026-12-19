@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { useLocale } from "../../locale/index.ts";
+import { DEFAULT_DENSITY } from "../../primitives/chart/index.ts";
+import type { ChartDensity } from "../../primitives/chart/index.ts";
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { quantityText } from "../../utils/quantity.ts";
@@ -56,6 +58,12 @@ export type RootProps = Omit<PartProps<"div">, "children" | "onSelect"> & {
   selected?: string | undefined;
   /** Called with the `key` of the item a person picks; with it, each row is a button. */
   onSelect?: ((key: string) => void) | undefined;
+  /**
+   * `comfortable` draws each row 40 px high, 8 px apart, for a page with room; `compact` draws it
+   * at a small control's height, 4 px apart, for a small place such as a card.
+   * @default 'comfortable'
+   */
+  density?: ChartDensity | undefined;
 };
 
 interface RowProps {
@@ -66,11 +74,13 @@ interface RowProps {
   said: string;
   selected: string | undefined;
   onSelect: ((key: string) => void) | undefined;
+  density: ChartDensity;
 }
 
-function Row({ item, value, highest, best, said, selected, onSelect }: RowProps) {
+function Row({ item, value, highest, best, said, selected, onSelect, density }: RowProps) {
   const pickable = onSelect !== undefined;
-  const slots = comparisonChart({ pickable, picked: pickable && item.key === selected, best });
+  const picked = pickable && item.key === selected;
+  const slots = comparisonChart({ pickable, picked, best, density });
   const content = (
     <>
       <span className={slots.name()}>{item.label}</span>
@@ -111,15 +121,17 @@ function Rows({
   language,
   selected,
   onSelect,
+  density,
 }: Pick<RootProps, "items" | "selected" | "onSelect"> & {
   shown: ComparisonMetric | undefined;
   language: string;
+  density: ChartDensity;
 }) {
   const values = items.map((item) => shown?.values[item.key] ?? 0);
   const highest = Math.max(0, ...values);
   const best = shown?.better === "less" ? Math.min(...values) : Math.max(...values);
   return (
-    <div className={comparisonChart().rows()}>
+    <div className={comparisonChart({ density }).rows()}>
       {items.map((item, index) => (
         <Row
           key={item.key}
@@ -134,6 +146,7 @@ function Rows({
           }
           selected={selected}
           onSelect={onSelect}
+          density={density}
         />
       ))}
     </div>
@@ -145,8 +158,8 @@ function Rows({
  * and maturity, so the person picks one: a group named by its label, over it the choice of the
  * measure when there is more than one; then a row per item, its label, a bar as long as its share
  * of the highest and its value, the best of the measure in the first chart color and the others in
- * the dim line; and under it whether more or less is better. With `onSelect` each row is a button,
- * pressed while its item is the one picked.
+ * the dim line; and under it whether more or less is better. Its rows are as tall and as far apart
+ * as its `density`. With `onSelect` each row is a button, pressed while its item is the one picked.
  */
 export function Root(props: RootProps): ReactElement {
   const {
@@ -159,6 +172,7 @@ export function Root(props: RootProps): ReactElement {
     onMetricChange,
     selected,
     onSelect,
+    density = DEFAULT_DENSITY,
     ...rest
   } = props;
   const { language } = useLocale();
@@ -188,6 +202,7 @@ export function Root(props: RootProps): ReactElement {
           language={language}
           selected={selected}
           onSelect={onSelect}
+          density={density}
         />
         {shown === undefined ? null : (
           <p className={slots.note()}>{shown.better === "more" ? words.more : words.less}</p>

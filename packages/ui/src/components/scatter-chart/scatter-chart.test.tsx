@@ -14,9 +14,10 @@ import { ScatterChart } from "./index.ts";
 
 afterEach(unmountAll);
 
-function Frameworks() {
+function Frameworks({ density }: { density?: "comfortable" | "compact" }) {
   return (
     <ScatterChart.Root
+      density={density}
       label="Size and load"
       points={[
         { key: "astro", label: "Astro", x: 40, y: 0.8 },
@@ -31,6 +32,16 @@ function Frameworks() {
 }
 
 describe("ScatterChart", () => {
+  it("is 224 px tall unless set, and 128 px tall when compact", async () => {
+    const heightOf = async (density?: "comfortable" | "compact") => {
+      const host = mountChart(<Frameworks density={density} />);
+      await measured(host);
+      return find(host, "svg[width]").getBoundingClientRect().height;
+    };
+    expect(await heightOf()).toBe(224);
+    expect(await heightOf("compact")).toBe(128);
+  });
+
   it("is a figure named by its label that reads each point with its two values", async () => {
     const host = mountChart(<Frameworks />, { language: "es" });
     await measured(host);

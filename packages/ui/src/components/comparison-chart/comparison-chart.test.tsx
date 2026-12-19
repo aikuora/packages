@@ -43,10 +43,17 @@ const METRICS = [
 
 const WORDS = { metric: "Measure", more: "More is better", less: "Less is better" };
 
-function Compared({ onSelect }: { onSelect?: (key: string) => void }) {
+function Compared({
+  onSelect,
+  density,
+}: {
+  onSelect?: (key: string) => void;
+  density?: "comfortable" | "compact";
+}) {
   const [selected, setSelected] = useState<string>();
   return (
     <ComparisonChart.Root
+      density={density}
       label="Frameworks"
       items={ITEMS}
       metrics={METRICS}
@@ -67,6 +74,18 @@ const rowOf = (host: HTMLElement, name: string) =>
   )!;
 
 describe("ComparisonChart", () => {
+  it("draws its rows 40 px high and 8 px apart unless set, and 32 px and 4 px when compact", () => {
+    const rowsOf = (density?: "comfortable" | "compact") => {
+      const host = mountChart(<Compared density={density} />);
+      const [first, second] = [rowOf(host, "Astro"), rowOf(host, "Next.js")].map((row) =>
+        row.getBoundingClientRect(),
+      );
+      return { height: first!.height, gap: second!.top - first!.bottom };
+    };
+    expect(rowsOf()).toEqual({ height: 40, gap: 8 });
+    expect(rowsOf("compact")).toEqual({ height: 32, gap: 4 });
+  });
+
   it("is a group named by its label that compares by one measure at a time, saying which way is better", async () => {
     const host = mountChart(<Compared />);
     const group = find(host, "[role=group][aria-label=Frameworks]");

@@ -8,8 +8,8 @@ value axis, the period that matters marked on the first line.
 ## Usage
 
 `categories` names each period, the oldest first, and `series` holds one to four series, each a
-`key`, a `label` and one value per category, drawn as a line in its chart color with a legend under
-the chart when there are two or more. `unit` says what the values are and `label` names the chart.
+`key`, a `label` and one value per category, drawn as a line in its chart color with a legend centered
+under the chart when there are two or more. `unit` says what the values are and `label` names the chart.
 The axes are those of the <Doc to="/bar-chart/">BarChart</Doc>: from zero to a round value past the
 highest, named at round values, the categories that fit named under the plot.
 
@@ -30,6 +30,14 @@ as time spent.
 Without `mark` no category is marked, for a chart whose periods are all over.
 
 <Example of={examples.Past} title="Approval rate by month" />
+
+### Density
+
+`density` sets how much room the chart takes. `comfortable`, the default, draws it 224 px tall with
+its value axis named at about three round steps, so its guides stand well apart; `compact` draws it
+128 px tall at about four, for a small place such as a card or the side of a panel.
+
+<Example of={examples.Compact} title="Approval rate by month, compact" />
 
 ## API
 

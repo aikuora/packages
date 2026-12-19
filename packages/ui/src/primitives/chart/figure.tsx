@@ -28,7 +28,7 @@ export type ChartFigureProps = Omit<PartProps<"figure">, "children"> & {
   children: ReactNode;
 };
 
-/** A chart as a page holds it: a column of what it draws, its legend under it. */
+/** A chart as a page holds it: a column of what it draws, its legend centered under it. */
 export const figureLook = "ak:m-0 ak:flex ak:min-w-0 ak:flex-col ak:gap-ui-2 ak:font-ui";
 
 /**
@@ -105,8 +105,9 @@ function rowCurrent({ current, marked }: ChartRow): "date" | "true" | undefined 
   return marked === true ? "true" : undefined;
 }
 
+// A legend sits 16 px under what it names, the figure's gap and its own margin, its names centered.
 const legendLook =
-  "ak:m-0 ak:flex ak:list-none ak:flex-wrap ak:gap-x-ui-5 ak:gap-y-ui-1 ak:p-0 ak:font-ui ak:text-meta ak:text-muted";
+  "ak:mx-0 ak:mt-ui-2 ak:mb-0 ak:flex ak:list-none ak:flex-wrap ak:justify-center ak:gap-x-ui-5 ak:gap-y-ui-1 ak:p-0 ak:font-ui ak:text-meta ak:text-muted";
 const legendItem = "ak:inline-flex ak:items-center ak:gap-ui-1";
 
 /** The dot of a series in its color, beside its name in a legend. */

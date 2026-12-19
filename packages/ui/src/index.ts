@@ -5,7 +5,7 @@ export { Locale, useLocale } from "./locale/index.ts";
 export type { LocaleProps, LocaleValue } from "./locale/index.ts";
 export { quantityUnits } from "./utils/quantity.ts";
 export type { QuantityUnit } from "./utils/quantity.ts";
-export type { ChartPart, ChartSeries, UpToFour } from "./primitives/chart/index.ts";
+export type { ChartDensity, ChartPart, ChartSeries, UpToFour } from "./primitives/chart/index.ts";
 export { Hidden } from "./primitives/hidden/index.ts";
 export type { HiddenProps } from "./primitives/hidden/index.ts";
 export { ScrollArea } from "./primitives/scroll-area/index.ts";

@@ -70,23 +70,24 @@ export function Marker({ x, y }: { x: number; y: number }): ReactElement {
 }
 
 /**
- * The fill of a cell that held something, by its share of the busiest, in four steps from the
- * first chart color, the least, to the fourth, the most, so the busy cells read at a glance and each
- * step stands at 3:1 on the ground. In forced colors a cell keeps its edge, since its fill goes.
- * Each class is written whole, since Tailwind finds only the classes written in the source.
+ * The fill of a cell that held something, by its share of the busiest, in four levels of one hue
+ * from the first, the least, to the fourth, the most, so the busy cells read at a glance as more
+ * of one thing and each level stands at 3:1 on the ground. In forced colors a cell keeps its edge,
+ * since its fill goes. Each class is written whole, since Tailwind finds only the classes written
+ * in the source.
  */
 export function busyFill(share: number): string {
   const edge = "ak:forced-colors:border ak:forced-colors:border-solid";
   if (share > 0.75) {
-    return `ak:bg-chart-4 ${edge}`;
+    return `ak:bg-chart-level-4 ${edge}`;
   }
   if (share > 0.5) {
-    return `ak:bg-chart-3 ${edge}`;
+    return `ak:bg-chart-level-3 ${edge}`;
   }
   if (share > 0.25) {
-    return `ak:bg-chart-2 ${edge}`;
+    return `ak:bg-chart-level-2 ${edge}`;
   }
-  return `ak:bg-chart-1 ${edge}`;
+  return `ak:bg-chart-level-1 ${edge}`;
 }
 
 /** A cell that held nothing: a step of the surface, sunk into it, its edge kept in forced colors. */

@@ -43,8 +43,12 @@ describe("ActivityStrip", () => {
     const cells = cellsOf(host);
     const colorOf = (index: number) => getComputedStyle(cells[index]!).backgroundColor;
     expect(sameColor(colorOf(0), tokenAt(host.firstElementChild!, "--ui-surface-3"))).toBe(true);
-    expect(sameColor(colorOf(1), tokenAt(host.firstElementChild!, "--ui-chart-1"))).toBe(true);
-    expect(sameColor(colorOf(2), tokenAt(host.firstElementChild!, "--ui-chart-4"))).toBe(true);
+    expect(sameColor(colorOf(1), tokenAt(host.firstElementChild!, "--ui-chart-level-1"))).toBe(
+      true,
+    );
+    expect(sameColor(colorOf(2), tokenAt(host.firstElementChild!, "--ui-chart-level-4"))).toBe(
+      true,
+    );
   });
 
   it("lays its days at equal widths, the marked one with a dot under it", () => {

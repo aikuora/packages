@@ -18,6 +18,17 @@ const LANGUAGES = [
 const spoken = (element: Element) => plain(element.textContent);
 
 describe("PieChart", () => {
+  it("centers its legend 16 px under the pie", async () => {
+    const host = mountChart(<PieChart.Root label="Languages" segments={LANGUAGES} unit="count" />);
+    await measured(host);
+    const pie = find(host, "svg[width]").getBoundingClientRect();
+    const names = [...host.querySelectorAll("li")].map((item) => item.getBoundingClientRect());
+    const left = Math.min(...names.map((name) => name.left));
+    const right = Math.max(...names.map((name) => name.right));
+    expect(find(host, "ul").getBoundingClientRect().top - pie.bottom).toBe(16);
+    expect(Math.abs((left + right) / 2 - (pie.left + pie.right) / 2)).toBeLessThan(1);
+  });
+
   it.each(["pie", "donut"] as const)(
     "as a %s draws a part per value and says each share and value",
     async (shape) => {

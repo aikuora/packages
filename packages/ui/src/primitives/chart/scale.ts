@@ -12,9 +12,9 @@ import { arc, area, line, pie } from "d3-shape";
 /**
  * One to four of something a chart tells apart by its series' colors, such as its series.
  *
- * Decision: four at most, since each takes one of the theme's four steps of the accent, and a fifth
- * would share one with another and could not be told from it; a chart that cannot be read is
- * worse than one that is not written.
+ * Decision: four at most, since each takes one of the theme's four chart colors, and a fifth would
+ * share one with another and could not be told from it; a chart that cannot be read is worse than
+ * one that is not written.
  */
 export type UpToFour<T> =
   | readonly [T]

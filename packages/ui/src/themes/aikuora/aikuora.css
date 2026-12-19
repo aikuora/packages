@@ -124,14 +124,24 @@
     --ui-on-danger: var(--ui-near-black);
     --ui-danger-hover: color-mix(in oklab, var(--ui-danger), white 10%);
     --ui-danger-press: color-mix(in oklab, var(--ui-danger), black 6%);
-    /* A chart's series, in their order: the accent's mark, then three steps of it toward the ink,
-       so a chart reads as one family and its first series leads; every step stands at 3:1 or more
-       on the ground and the surfaces in both modes, as a mark must; neighboring steps differ in
-       lightness by less than 3:1, so the shade alone does not tell two series apart. */
+    /* A chart's series, in their order: the accent's mark, then a blue, a green and an orchid, hues
+       told apart as a chart library's palette is. Each of the three takes the mark's lightness
+       raised by a step of its own, wrapped around the band from 0.5 to 0.9, light enough for the
+       dark ground, so the four keep apart in lightness too whatever the accent. With the theme's
+       accent and each one the documentation offers, any two series are 15 or more apart in OKLab
+       (times 100), and 8 or more under simulated protanopia, deuteranopia and tritanopia, and the
+       three stand at 3:1 or more on the ground and the surfaces; the mark's contrast is the
+       accent's own. */
     --ui-chart-1: var(--ui-accent-mark);
-    --ui-chart-2: color-mix(in oklab, var(--ui-accent-mark) 68%, var(--ui-ink));
-    --ui-chart-3: color-mix(in oklab, var(--ui-accent-mark) 40%, var(--ui-ink));
-    --ui-chart-4: color-mix(in oklab, var(--ui-accent-mark) 14%, var(--ui-ink));
+    --ui-chart-2: oklch(from var(--ui-accent-mark) calc(0.5 + mod(l - 0.5 + 0.3, 0.4)) 0.17 263);
+    --ui-chart-3: oklch(from var(--ui-accent-mark) calc(0.5 + mod(l - 0.5 + 0.12, 0.4)) 0.17 151);
+    --ui-chart-4: oklch(from var(--ui-accent-mark) calc(0.5 + mod(l - 0.5 + 0.18, 0.4)) 0.19 326);
+    /* How much a cell of a heatmap holds, in four levels of one hue: the accent's mark, then three
+       steps of it toward the ink, each at 3:1 or more on the ground and the surfaces. */
+    --ui-chart-level-1: var(--ui-accent-mark);
+    --ui-chart-level-2: color-mix(in oklab, var(--ui-accent-mark) 68%, var(--ui-ink));
+    --ui-chart-level-3: color-mix(in oklab, var(--ui-accent-mark) 40%, var(--ui-ink));
+    --ui-chart-level-4: color-mix(in oklab, var(--ui-accent-mark) 14%, var(--ui-ink));
     --ui-gutter: 16px;
     --ui-page-width: 720px;
   }
@@ -186,6 +196,11 @@
     );
     --ui-accent-mark: oklch(0.62 0.195 40);
     --ui-focus: color-mix(in oklab, var(--ui-accent-mark) 55%, var(--ui-ink));
+    /* The same hues on the light ground, wrapped around the band from 0.36 to 0.66, dark enough to
+       stand at 3:1 on it. */
+    --ui-chart-2: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.09, 0.3)) 0.21 263);
+    --ui-chart-3: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.26, 0.3)) 0.16 151);
+    --ui-chart-4: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.02, 0.3)) 0.2 326);
     --ui-status-ok-ink: oklch(0.51 0.1 120);
     --ui-status-bad-ink: oklch(0.53 0.13 30);
     --ui-status-wait-ink: oklch(0.51 0.112 85);

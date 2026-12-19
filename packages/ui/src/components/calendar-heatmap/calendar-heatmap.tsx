@@ -54,7 +54,7 @@ function Months({ shown, language }: { shown: readonly Date[]; language: string 
 /**
  * How much happened each day of a period, such as the runs of three months: a square per day, a
  * column per week from the day the language's region starts it on and a row per weekday, each in
- * one of four steps of the chart's colors by its share of the busiest day, or sunk into the surface
+ * one of the chart's four levels of one hue by its share of the busiest day, or sunk into the surface
  * with nothing; over the weeks, the name of each month where it starts; today outlined in the ink.
  * It is a figure named by its label, and a screen reader reads a table of the days that held
  * something, and of today, said as the day of now, each by its whole date.

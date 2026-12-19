@@ -6,6 +6,8 @@ import { axisQuantityText, isWhole, quantityText } from "../../utils/quantity.ts
 import type { QuantityUnit } from "../../utils/quantity.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { CHART, useChartBox } from "./box.ts";
+import { DEFAULT_DENSITY, DENSITY } from "./density.ts";
+import type { ChartDensity } from "./density.ts";
 import { ChartFigure } from "./figure.tsx";
 import { axisText, baseLine, guideLine, markedText } from "./marks.tsx";
 import { bandAt, namedCategories, pointAt, valueAxis } from "./scale.ts";
@@ -39,6 +41,12 @@ export type CategoryChartProps = Omit<PartProps<"figure">, "children"> & {
   unit: QuantityUnit;
   /** The index of the category that matters, such as today, named in the ink and said as current. */
   mark?: number | undefined;
+  /**
+   * `comfortable` draws the chart 224 px tall, its value axis named at about three steps, for a
+   * page with room; `compact` draws it 128 px tall, at about four, for a small place such as a card.
+   * @default 'comfortable'
+   */
+  density?: ChartDensity | undefined;
 };
 
 // The axis's values are drawn in the code font, whose every character is six tenths of its size
@@ -56,11 +64,12 @@ interface Layout {
 function layoutOf(
   props: Pick<CategoryChartProps, "categories" | "unit"> & { marked: number | undefined },
   box: { width: number; height: number; font: number },
-  frame: { layout: "points" | "bands"; range: readonly number[]; language: string },
+  frame: { layout: "points" | "bands"; range: readonly number[]; language: string; ticks: number },
 ): Layout {
   const { width, height, font } = box;
   const whole = isWhole(props.unit);
-  const probe = valueAxis(frame.range, height, { whole });
+  const count = frame.ticks;
+  const probe = valueAxis(frame.range, height, { whole, count });
   const sayProbe = axisQuantityText(probe.ticks, props.unit, frame.language);
   const widest = Math.max(...probe.ticks.map((tick) => sayProbe(tick).length));
   const left = Math.ceil(widest * font * CHARACTER) + font;
@@ -68,7 +77,7 @@ function layoutOf(
   const right = frame.layout === "points" ? font / 2 : 0;
   const plotWidth = Math.max(0, width - left - right);
   const plotHeight = Math.max(0, height - top - font * 2.25);
-  const y = valueAxis(frame.range, plotHeight, { whole });
+  const y = valueAxis(frame.range, plotHeight, { whole, count });
   const point = pointAt(props.categories.length, plotWidth);
   const band = bandAt(props.categories.length, plotWidth, CHART.bandGap);
   const x = (index: number) =>
@@ -139,13 +148,14 @@ function Names(props: {
  * unit never split, with a dotted guide each and a solid base line, its categories under it, the
  * one marked in the ink, and what `children` draws on the plot, which takes the categories as
  * `points`, end to end, or as `bands`. `range` holds every value the axis must reach, such as the
- * totals of stacked bars.
+ * totals of stacked bars. Its `density` sets the plot's height and how many steps name the axis.
  */
 export function CategoryChart({
   categories,
   series,
   unit,
   mark,
+  density = DEFAULT_DENSITY,
   layout,
   range,
   children,
@@ -160,7 +170,8 @@ export function CategoryChart({
   const box = useChartBox(holder);
   // A mark past the categories names none of them.
   const marked = mark !== undefined && mark >= 0 && mark < categories.length ? mark : undefined;
-  const at = layoutOf({ categories, unit, marked }, box, { layout, range, language });
+  const { height, ticks } = DENSITY[density];
+  const at = layoutOf({ categories, unit, marked }, box, { layout, range, language, ticks });
   return (
     <ChartFigure
       {...rest}
@@ -174,7 +185,7 @@ export function CategoryChart({
     >
       <div
         ref={holder}
-        className="ak:relative ak:h-32 ak:w-full ak:min-w-0 ak:font-code ak:text-meta"
+        className={`ak:relative ${height} ak:w-full ak:min-w-0 ak:font-code ak:text-meta`}
       >
         <svg
           width={box.width}

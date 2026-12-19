@@ -1,11 +1,21 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
+import { measured, mountChart } from "../../testing/charts.tsx";
 import { contrastRatio, toRgba } from "../../testing/colors.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
 import { find, tokenAt } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
+import { tooClose } from "../../testing/vision.ts";
 import { Theme } from "../../theme/index.ts";
-import { namedCategories, ringParts, ringShare, spokeAt, valueAxis } from "./index.ts";
+import {
+  CategoryChart,
+  namedCategories,
+  ringParts,
+  ringShare,
+  spokeAt,
+  valueAxis,
+} from "./index.ts";
+import type { ChartDensity } from "./index.ts";
 
 afterEach(unmountAll);
 
@@ -60,7 +70,14 @@ describe("the geometry of round charts", () => {
 
 // The grounds a chart sits on: the page, a panel and a raised panel.
 const GROUNDS = ["--ui-bg", "--ui-surface-1", "--ui-surface-2"] as const;
-const MARKS = ["--ui-chart-1", "--ui-chart-2", "--ui-chart-3", "--ui-chart-4", "--ui-line-dim"];
+const SERIES = ["--ui-chart-1", "--ui-chart-2", "--ui-chart-3", "--ui-chart-4"];
+const LEVELS = [
+  "--ui-chart-level-1",
+  "--ui-chart-level-2",
+  "--ui-chart-level-3",
+  "--ui-chart-level-4",
+];
+const MARKS = [...SERIES, ...LEVELS, "--ui-line-dim"];
 
 describe("the colors of a chart's series", () => {
   it.each(THEME_MODES)(
@@ -84,12 +101,82 @@ describe("the colors of a chart's series", () => {
     },
   );
 
-  it.each(THEME_MODES)("are four apart from one another in $label", ({ name, mode }) => {
-    const theme = find(
-      mount(<Theme name={name} mode={mode} data-testid="theme" />),
-      "[data-testid=theme]",
-    );
-    const colors = MARKS.slice(0, 4).map((mark) => toRgba(tokenAt(theme, mark)).join());
-    expect(new Set(colors).size).toBe(4);
+  it.each(THEME_MODES)(
+    "are apart from one another, also as each dichromat sees them, in $label",
+    ({ name, mode, label }) => {
+      const theme = find(
+        mount(<Theme name={name} mode={mode} data-testid="theme" />),
+        "[data-testid=theme]",
+      );
+      expect(tooClose(SERIES.map((mark) => toRgba(tokenAt(theme, mark)))), label).toEqual([]);
+    },
+  );
+});
+
+// A chart over months of a rate, its three series under one value axis, at a density when given.
+function Rates({ density }: { density?: ChartDensity }) {
+  return (
+    <CategoryChart
+      label="Approval rate by month"
+      categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
+      series={[
+        { key: "approved", label: "Approved", values: [0.62, 0.7, 0.68, 0.75, 0.81, 0.79] },
+        { key: "refused", label: "Refused", values: [0.3, 0.22, 0.25, 0.18, 0.12, 0.15] },
+        { key: "expired", label: "Expired", values: [0.08, 0.08, 0.07, 0.07, 0.07, 0.06] },
+      ]}
+      unit="percent"
+      density={density}
+      layout="points"
+      range={[0.81]}
+    >
+      {() => null}
+    </CategoryChart>
+  );
+}
+
+/** The height of a chart's drawing, and where the lines of its value axis fall, top to bottom. */
+async function plotOf(density?: ChartDensity) {
+  const host = mountChart(<Rates density={density} />, { width: 640 });
+  await measured(host);
+  const svg = find(host, "svg[width]");
+  const lines = [...svg.querySelectorAll("line")]
+    .map((line) => Number(line.getAttribute("y1")))
+    .toSorted((a, b) => a - b);
+  return { host, height: svg.getBoundingClientRect().height, lines };
+}
+
+const gapsOf = (lines: readonly number[]) =>
+  lines.slice(1).map((y, index) => y - (lines[index] ?? 0));
+
+describe("a chart's density", () => {
+  it("is comfortable unless set: 224 px tall, its value axis's lines few and far apart", async () => {
+    const { height, lines } = await plotOf();
+    expect(height).toBe(224);
+    expect(lines).toHaveLength(3);
+    expect(Math.min(...gapsOf(lines))).toBeGreaterThan(80);
   });
+
+  it("is 128 px tall when compact, its lines more and closer, as a small place needs", async () => {
+    const comfortable = await plotOf("comfortable");
+    const compact = await plotOf("compact");
+    expect(compact.height).toBe(128);
+    expect(compact.lines.length).toBeGreaterThan(comfortable.lines.length);
+    expect(Math.max(...gapsOf(compact.lines))).toBeLessThan(Math.min(...gapsOf(comfortable.lines)));
+  });
+});
+
+describe("a chart's legend", () => {
+  it.each<ChartDensity>(["comfortable", "compact"])(
+    "sits 16 px under the drawing, its names centered under it, when %s",
+    async (density) => {
+      const { host } = await plotOf(density);
+      const drawing = find(host, "svg[width]").getBoundingClientRect();
+      const legend = find(host, "ul").getBoundingClientRect();
+      const names = [...host.querySelectorAll("li")].map((item) => item.getBoundingClientRect());
+      const left = Math.min(...names.map((name) => name.left));
+      const right = Math.max(...names.map((name) => name.right));
+      expect(legend.top - drawing.bottom).toBe(16);
+      expect(Math.abs((left + right) / 2 - (drawing.left + drawing.right) / 2)).toBeLessThan(1);
+    },
+  );
 });

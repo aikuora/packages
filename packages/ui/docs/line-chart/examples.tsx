@@ -42,17 +42,36 @@ export function Area() {
   );
 }
 
+// Approval, refusal and expiry rates over the last six months.
+const RATES = {
+  categories: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  series: [
+    { key: "approved", label: "Approved", values: [0.62, 0.7, 0.68, 0.75, 0.81, 0.79] },
+    { key: "refused", label: "Refused", values: [0.3, 0.22, 0.25, 0.18, 0.12, 0.15] },
+    { key: "expired", label: "Expired", values: [0.08, 0.08, 0.07, 0.07, 0.07, 0.06] },
+  ],
+} as const;
+
 export function Past() {
   return (
     <LineChart.Root
       className="w-full"
       label="Approval rate by month"
-      categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
-      series={[
-        { key: "approved", label: "Approved", values: [0.62, 0.7, 0.68, 0.75, 0.81, 0.79] },
-        { key: "refused", label: "Refused", values: [0.3, 0.22, 0.25, 0.18, 0.12, 0.15] },
-        { key: "expired", label: "Expired", values: [0.08, 0.08, 0.07, 0.07, 0.07, 0.06] },
-      ]}
+      categories={RATES.categories}
+      series={RATES.series}
+      unit="percent"
+    />
+  );
+}
+
+export function Compact() {
+  return (
+    <LineChart.Root
+      className="w-full"
+      density="compact"
+      label="Approval rate by month"
+      categories={RATES.categories}
+      series={RATES.series}
       unit="percent"
     />
   );

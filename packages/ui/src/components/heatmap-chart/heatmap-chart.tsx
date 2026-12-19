@@ -42,7 +42,7 @@ function Head({ columns, mark }: { columns: readonly string[]; mark: number | un
 /**
  * How much happened where two things meet, such as the runs of each weekday at each hour: a cell
  * for each row and column, the columns at equal widths, a cell with nothing sunk into the surface
- * and any other in one of four steps of the chart's colors by its share of the highest, as an
+ * and any other in one of the chart's four levels of one hue by its share of the highest, as an
  * activity strip's day; each row named at its start and each column over it, the marked one in the
  * ink. It is a figure named by its label, and a screen reader reads its values as a table. A value
  * below zero counts as nothing.

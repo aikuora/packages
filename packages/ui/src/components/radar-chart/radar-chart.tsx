@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import {
   ChartFigure,
+  DEFAULT_DENSITY,
   axisText,
   seriesArea,
   seriesStroke,
@@ -11,7 +12,7 @@ import {
   useChartBox,
   valueAxis,
 } from "../../primitives/chart/index.ts";
-import type { ChartSeries, UpToFour } from "../../primitives/chart/index.ts";
+import type { ChartDensity, ChartSeries, UpToFour } from "../../primitives/chart/index.ts";
 import { useLocale } from "../../locale/index.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { quantityText } from "../../utils/quantity.ts";
@@ -41,6 +42,12 @@ export type RootProps = Omit<PartProps<"figure">, "children"> & {
   series: UpToFour<ChartSeries>;
   /** What the values are: a `count`, a `duration` in seconds, `bytes` or a `percent` from 0 to 1. */
   unit: QuantityUnit;
+  /**
+   * `comfortable` draws the chart 320 px tall, for a page with room; `compact` draws it 256 px tall,
+   * for a small place such as a card.
+   * @default 'comfortable'
+   */
+  density?: ChartDensity | undefined;
 };
 
 // The names around the spokes take two lines' room above and below, and beside, about the longest
@@ -75,15 +82,22 @@ function Spokes({ axes, radius, font }: { axes: RadarAxes; radius: number; font:
  * per axis from the middle, the first upward and the others clockwise, each named at its end in
  * the code font, small and muted; the round values of the axis as dotted polygons; and each series
  * a polygon of its values, its line in its color and its inside a light fill of it, so the series
- * behind still show. With more than one series a legend goes under it. It is a figure named by its
- * label, and a screen reader reads its values as a table, a row per series and a column per axis.
- * A value below zero falls at the middle, and the table still says it.
+ * behind still show; as tall as its `density`. With more than one series a legend goes under it.
+ * It is a figure named by its label, and a screen reader reads its values as a table, a row per
+ * series and a column per axis. A value below zero falls at the middle, and the table still says
+ * it.
  */
-export function Root({ axes, series, unit, ...rest }: RootProps): ReactElement {
+export function Root({
+  axes,
+  series,
+  unit,
+  density = DEFAULT_DENSITY,
+  ...rest
+}: RootProps): ReactElement {
   const { language } = useLocale();
   const holder = useRef<HTMLDivElement>(null);
   const box = useChartBox(holder);
-  const slots = radarChart();
+  const slots = radarChart({ density });
   const radius = radiusOf(axes, box);
   const values = series.flatMap((each) => each.values.map((value) => Math.max(0, value)));
   const axis = valueAxis(values, radius, { count: 3, upward: false });

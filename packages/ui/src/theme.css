@@ -53,6 +53,10 @@
   --color-chart-2: var(--ui-chart-2);
   --color-chart-3: var(--ui-chart-3);
   --color-chart-4: var(--ui-chart-4);
+  --color-chart-level-1: var(--ui-chart-level-1);
+  --color-chart-level-2: var(--ui-chart-level-2);
+  --color-chart-level-3: var(--ui-chart-level-3);
+  --color-chart-level-4: var(--ui-chart-level-4);
   --font-ui: var(--ui-font-ui);
   --font-code: var(--ui-font-code);
   --text-meta: var(--ui-text-meta);

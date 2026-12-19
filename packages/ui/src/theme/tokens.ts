@@ -112,6 +112,10 @@ export const tokenNames = [
   "--ui-chart-2",
   "--ui-chart-3",
   "--ui-chart-4",
+  "--ui-chart-level-1",
+  "--ui-chart-level-2",
+  "--ui-chart-level-3",
+  "--ui-chart-level-4",
   "--ui-gutter",
   "--ui-page-width",
 ] as const;

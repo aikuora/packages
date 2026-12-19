@@ -46,9 +46,9 @@ describe("HeatmapChart", () => {
     expect(cells).toHaveLength(6);
     const colorOf = (index: number) => getComputedStyle(cells[index]!).backgroundColor;
     expect(sameColor(colorOf(0), tokenAt(cells[0]!, "--ui-surface-3"))).toBe(true);
-    expect(sameColor(colorOf(2), tokenAt(cells[0]!, "--ui-chart-4"))).toBe(true);
-    expect(sameColor(colorOf(1), tokenAt(cells[0]!, "--ui-chart-2"))).toBe(true);
-    expect(sameColor(colorOf(5), tokenAt(cells[0]!, "--ui-chart-1"))).toBe(true);
+    expect(sameColor(colorOf(2), tokenAt(cells[0]!, "--ui-chart-level-4"))).toBe(true);
+    expect(sameColor(colorOf(1), tokenAt(cells[0]!, "--ui-chart-level-2"))).toBe(true);
+    expect(sameColor(colorOf(5), tokenAt(cells[0]!, "--ui-chart-level-1"))).toBe(true);
   });
 
   it("names the marked column in the ink and the others muted", () => {
