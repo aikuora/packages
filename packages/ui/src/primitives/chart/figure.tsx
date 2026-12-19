@@ -8,11 +8,15 @@ import type { PartProps } from "../../utils/part.ts";
 import { Hidden } from "../hidden/index.ts";
 import { seriesFill, step } from "./marks.tsx";
 
-/** A row of a chart's table: its name, a cell per column, and whether it is the day of now. */
+/**
+ * A row of a chart's table: its name, a cell per column, whether it is the day of now, and whether
+ * it is the one that matters.
+ */
 export interface ChartRow {
   label: string;
   cells: readonly string[];
   current?: boolean | undefined;
+  marked?: boolean | undefined;
 }
 
 export type ChartFigureProps = Omit<PartProps<"figure">, "children"> & {
@@ -31,8 +35,8 @@ export const figureLook = "ak:m-0 ak:flex ak:min-w-0 ak:flex-col ak:gap-ui-2 ak:
  * A chart as a page holds it: a `figure` named by `label`, what it draws, which a screen reader
  * skips, its legend when it has more than one series, and, read in its place, a table of its
  * values, each series a row and each category a column, said in the person's language; the column
- * `marked` is the one that matters, said by `aria-current`, and a row that is `current` is the day
- * of now.
+ * `marked` is the one that matters, said by `aria-current`, as is a row that is `marked`, and a row
+ * that is `current` is the day of now.
  */
 export function ChartFigure({
   label,
@@ -79,7 +83,7 @@ function ValuesTable({
         <tbody>
           {rows.map((row, index) => (
             <tr key={index}>
-              <th scope="row" aria-current={row.current === true ? "date" : undefined}>
+              <th scope="row" aria-current={rowCurrent(row)}>
                 {row.label}
               </th>
               {row.cells.map((cell, column) => (
@@ -91,6 +95,14 @@ function ValuesTable({
       </table>
     </Hidden>
   );
+}
+
+// What a row's name says of it: the day of now, or the one that matters.
+function rowCurrent({ current, marked }: ChartRow): "date" | "true" | undefined {
+  if (current === true) {
+    return "date";
+  }
+  return marked === true ? "true" : undefined;
 }
 
 const legendLook =

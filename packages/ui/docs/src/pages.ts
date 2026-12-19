@@ -186,7 +186,7 @@ const LISTED: readonly { title: string; pages: readonly Omit<Page, "Content">[] 
       {
         slug: "locale",
         title: "Locale",
-        description: "The language and time zone in which components say figures and dates.",
+        description: "The language in which components say their figures.",
       },
       {
         slug: "menu",

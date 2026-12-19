@@ -4,12 +4,10 @@ import type { ReactElement, ReactNode } from "react";
 /**
  * The person a page speaks to, as the package says what it says in their language: their
  * `language`, a BCP 47 tag such as `es` or `es-CL`, which picks the words and how digits are
- * grouped, and their `timeZone`, an IANA name such as `America/Santiago`, in which an instant falls
- * on its day and its hour; without one, the runtime's own.
+ * grouped.
  */
 export interface LocaleValue {
   language: string;
-  timeZone?: string | undefined;
 }
 
 export type LocaleProps = LocaleValue & {
@@ -19,7 +17,7 @@ export type LocaleProps = LocaleValue & {
 const Context = createContext<LocaleValue | undefined>(undefined);
 
 /**
- * The language and the time zone of everything under it that the package says in the person's
+ * The language of everything under it that the package says in the person's
  * language, such as a chart's figures, with no prop on each. A page places it once, at its root; one
  * inside another wins over it. It draws nothing of its own.
  *
@@ -27,8 +25,8 @@ const Context = createContext<LocaleValue | undefined>(undefined);
  * language, because a page rendered on a server would then say it in the server's and hydrate in
  * the browser's, and the person would read a language nobody chose for them.
  */
-export function Locale({ language, timeZone, children }: LocaleProps): ReactElement {
-  const value = useMemo(() => ({ language, timeZone }), [language, timeZone]);
+export function Locale({ language, children }: LocaleProps): ReactElement {
+  const value = useMemo(() => ({ language }), [language]);
   return <Context value={value}>{children}</Context>;
 }
 

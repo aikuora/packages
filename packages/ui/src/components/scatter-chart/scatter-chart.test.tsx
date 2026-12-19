@@ -54,6 +54,15 @@ describe("ScatterChart", () => {
     expect(host.querySelectorAll("circle")).toHaveLength(4);
   });
 
+  it("says the marked point's row is the current one in its table", async () => {
+    const host = mountChart(<Frameworks />);
+    await measured(host);
+    const current = [...host.querySelectorAll("tbody th[aria-current]")];
+    expect(current.map((row) => [row.textContent, row.getAttribute("aria-current")])).toEqual([
+      ["Astro", "true"],
+    ]);
+  });
+
   it.each(THEME_MODES)(
     "draws its points at 3:1 and its words at AA in $label",
     async ({ name, mode, label }) => {

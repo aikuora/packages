@@ -16,34 +16,20 @@ export function isWhole(unit: QuantityUnit): boolean {
   return unit === "count" || unit === "bytes";
 }
 
-/**
- * The word of what a count counts, which `Intl` does not have, such as tokens or uses, in each
- * plural form of the person's language: `other` always, and the forms the language has besides,
- * such as `one` for "1 token".
- */
-export type CountWords = { other: string } & Partial<Record<Intl.LDMLPluralRule, string>>;
-
-/** A number in its unit, and for a count, the `words` of what it counts. */
+/** A number in its unit. */
 export type QuantityValue = {
   value: number;
   unit: QuantityUnit;
-  words?: CountWords | undefined;
 };
 
 /** `quantity` as the person reads it in `language`, a BCP 47 tag. */
-export function quantityText({ value, unit, words }: QuantityValue, language: string): string {
+export function quantityText({ value, unit }: QuantityValue, language: string): string {
   switch (unit) {
-    case "count": {
-      const number = new Intl.NumberFormat(
+    case "count":
+      return new Intl.NumberFormat(
         language,
         Math.abs(value) < 10_000 ? { maximumFractionDigits: 0 } : { notation: "compact" },
       ).format(value);
-      if (words === undefined) {
-        return number;
-      }
-      const form = new Intl.PluralRules(language).select(value);
-      return `${number} ${words[form] ?? words.other}`;
-    }
     case "duration":
       // In milliseconds, the smallest step, so what takes less than a second, such as a test,
       // reads as "12 ms" and never as "0 s".

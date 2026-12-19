@@ -46,9 +46,11 @@ part of the theme API.
   for a field that is a surface's own), the overlay surface (`overlay`), the scrim, the option row
   (`option`), the group label, the caption and a control's label (`label`), the hint or error under
   a control (`message`), the separator, the segmented group (`segmented`), the focus ring (`focus`),
-  the glyphs (`icon`), a status's ink and tint (`status`) and the small square or round that holds a
-  glyph or letters (`tile`). Every glyph is exported too, as `MailGlyph`, `KeyGlyph` and the rest,
-  each drawn in the color of the text around it.
+  the glyphs (`icon`), a status's ink and tint (`status`), the small square or round that holds a
+  glyph or letters (`tile`), the thin track and its bar (`track`), what the charts share (`chart`:
+  the scales, box, marks, figure, category chart, legends and drawing) and the pointer and keyboard
+  handling of the charts (`interaction`). Every glyph is exported too, as `MailGlyph`, `KeyGlyph` and
+  the rest, each drawn in the color of the text around it.
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).
 - **New in 0.2.0, for documentation sites and any page that needs them:** `Field`, a control with its
@@ -87,8 +89,8 @@ part of the theme API.
   `--ui-chart-4`), `ToggleGroup` (`Root`), `Steps` (`Root`, `Item`, `Title`, `Detail`, `Action`),
   `Timeline` (`Root`, `Group`, `Heading`, `List`, `Item`, `Text`), `Trail` (`Root`, `Step`) and
   `ConnectionMap` (`Root`). A chart or a map says what it draws in words a screen reader reads.
-  `Locale`, placed once at a page's root, sets the language and the time zone in which every chart
-  and meter says its figures; drawn outside one, they throw.
+  `Locale`, placed once at a page's root, sets the language in which every chart, meter and
+  progress bar says its figures; drawn outside one, they throw.
   `Button` gains the `danger` variant, drawn in the theme's danger fill (`--ui-danger`), `Dialog`
   gains `placement="side"`, a sheet at the screen's end, with `Header` and `Body`, and a `size="lg"`
   title, and `Facts` gains `layout="table"`.

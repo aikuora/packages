@@ -8,8 +8,8 @@ import { Locale, useLocale } from "./index.ts";
 afterEach(unmountAll);
 
 function Spoken() {
-  const { language, timeZone } = useLocale();
-  return <span>{`${language} ${timeZone ?? "none"}`}</span>;
+  const { language } = useLocale();
+  return <span>{language}</span>;
 }
 
 // Draws what threw under it as its message, so a test reads the error a render raised.
@@ -28,18 +28,18 @@ class Caught extends Component<{ children: ReactNode }, { message: string | unde
 }
 
 describe("Locale", () => {
-  it("hands its language and time zone to what is under it, the nearest winning", () => {
+  it("hands its language to what is under it, the nearest winning", () => {
     const host = mount(
-      <Locale language="en" timeZone="UTC">
+      <Locale language="en">
         <Spoken />
-        <Locale language="es-CL" timeZone="America/Santiago">
+        <Locale language="es-CL">
           <Spoken />
         </Locale>
       </Locale>,
     );
     expect([...host.querySelectorAll("span")].map((span) => span.textContent)).toEqual([
-      "en UTC",
-      "es-CL America/Santiago",
+      "en",
+      "es-CL",
     ]);
   });
 

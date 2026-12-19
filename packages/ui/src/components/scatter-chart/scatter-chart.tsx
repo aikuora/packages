@@ -159,6 +159,7 @@ export function Root({ points, x, y, mark, ...rest }: RootProps): ReactElement {
       columns={[x.label, y.label]}
       rows={points.map((point) => ({
         label: point.label,
+        marked: point.key === mark,
         cells: [
           quantityText({ value: point.x, unit: x.unit }, language),
           quantityText({ value: point.y, unit: y.unit }, language),

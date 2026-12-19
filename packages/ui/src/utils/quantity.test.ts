@@ -26,13 +26,6 @@ describe("how a quantity is said", () => {
     expect(said(0.52, "percent", "es")).toBe("52 %");
   });
 
-  it("says a count with the word of what it counts, in the plural the language takes", () => {
-    const words = { one: "token", other: "tokens" };
-    const say = (value: number) => plain(quantityText({ value, unit: "count", words }, "en"));
-    expect(say(1)).toBe("1 token");
-    expect(say(3)).toBe("3 tokens");
-  });
-
   it("names an axis in one unit, the one its largest value takes", () => {
     const say = axisQuantityText([0, 300, 600], "duration", "en");
     expect([0, 300, 600].map((value) => plain(say(value)))).toEqual(["0 min", "5 min", "10 min"]);

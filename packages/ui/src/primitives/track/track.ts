@@ -1,11 +1,11 @@
 import { tv } from "../../utils/cn.ts";
 
 /**
- * A progress bar: a thin track sunk into the surface, with a bar of the first chart color as long
- * as what went, easing into each step only for whoever has not asked for less motion. In forced
- * colors the bar keeps an edge, since its fill goes.
+ * A thin track sunk into the surface, with a bar of the first chart color as long as what it
+ * measures, since it is data. The bar eases into each step only for whoever has not asked for less
+ * motion, and in forced colors it keeps an edge, since its fill goes.
  */
-export const progressBar = tv({
+export const track = tv({
   slots: {
     track: "ak:h-1 ak:overflow-hidden ak:rounded-full ak:bg-surface-3 ak:shadow-ui-well",
     bar: [

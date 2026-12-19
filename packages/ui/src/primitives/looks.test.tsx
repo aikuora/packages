@@ -15,6 +15,7 @@ import { overlaySurface } from "./overlay/index.ts";
 import { scrim } from "./scrim/index.ts";
 import { statusInk, statusTint } from "./status/index.ts";
 import { tile } from "./tile/index.ts";
+import { track } from "./track/index.ts";
 import { segment, segmentedGroup } from "./segmented/index.ts";
 import { separator } from "./separator/index.ts";
 
@@ -203,5 +204,21 @@ describe("the tile", () => {
     expect(style(square).backgroundImage).not.toBe("none");
     expect(style(round).width).toBe("28px");
     expect(Number.parseFloat(style(round).borderTopLeftRadius)).toBeGreaterThanOrEqual(14);
+  });
+});
+
+describe("the track", () => {
+  it("is a thin sunken track holding a full-height bar of the first chart color", () => {
+    const slots = track();
+    const rail = draw(
+      <div className={slots.track()}>
+        <div className={slots.bar()} style={{ width: "50%" }} />
+      </div>,
+    );
+    const bar = rail.firstElementChild!;
+    expect(style(rail).height).toBe("4px");
+    expect(style(rail).overflow).toBe("hidden");
+    expect(style(bar).height).toBe("4px");
+    expect(sameColor(style(bar).backgroundColor, tokenAt(rail, "--ui-chart-1"))).toBe(true);
   });
 });

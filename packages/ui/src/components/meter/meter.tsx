@@ -2,6 +2,7 @@ import { Meter as BaseMeter } from "@base-ui/react/meter";
 import type { ReactElement } from "react";
 
 import { useLocale } from "../../locale/index.ts";
+import { track } from "../../primitives/track/index.ts";
 import { cn } from "../../utils/cn.ts";
 import { quantityText } from "../../utils/quantity.ts";
 import { meter } from "./meter.variants.ts";
@@ -50,6 +51,7 @@ export function Root({
 }: RootProps): ReactElement {
   const { language } = useLocale();
   const slots = meter();
+  const bars = track();
   const share = max === 0 ? (value > 0 ? 1 : 0) : value / max;
   const used = quantityText({ value: share, unit: "percent" }, language);
   return (
@@ -66,8 +68,8 @@ export function Root({
           {used}
         </span>
       </span>
-      <BaseMeter.Track className={slots.track()}>
-        <BaseMeter.Indicator className={slots.bar()} />
+      <BaseMeter.Track className={cn(bars.track(), slots.track())}>
+        <BaseMeter.Indicator className={bars.bar()} />
       </BaseMeter.Track>
     </BaseMeter.Root>
   );
