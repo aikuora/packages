@@ -5,8 +5,8 @@
 # if it passes does `publish` send that tarball to npm and publish the tag's draft Release.
 # `publish` alone holds the token npm trusts, and it runs in the `release` environment, which only
 # release tags may use. A failure publishes nothing, and its draft Release stays a draft. Started
-# by hand, from a branch or a tag, the suite runs only as a rehearsal: `publish` then has no tag,
-# and from a branch GitHub refuses it too.
+# by hand, from a branch or a tag, the suite runs only as a rehearsal: only a tag's push names a
+# package, so `publish` is skipped, and from a branch the environment would refuse it anyway.
 name: release
 
 on:
@@ -19,12 +19,12 @@ on:
 permissions:
   contents: read
 
-# Runs of the same tag never overlap and a run in progress is never cancelled, so two runs never
-# publish the same version at once, and npm refuses a version already published. A rehearsal in
-# progress gives way to a newer one.
+# Runs of the same tag's push never overlap and a run in progress is never cancelled, so two runs
+# never publish the same version at once, and npm refuses a version already published. A
+# rehearsal has a group of its own, and gives way to a newer one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   suite:
@@ -87,6 +87,8 @@ jobs:
   publish:
     name: publish to npm
     needs: suite
+    # A rehearsal names no tag, so it skips this job and ends green.
+    if: needs.suite.outputs.tag != ''
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     # GitHub lets only release tags use this environment, and npm's trusted publisher names it.
