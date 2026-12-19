@@ -21,7 +21,9 @@ export function find(host: Element, selector: string): HTMLElement {
 
 /**
  * What the last style rule matching `element` gives `name` outside every `@supports` rule: what a
- * browser that fails each condition gives it there. The test fails if no such rule gives it.
+ * browser that fails each condition gives it there. The test fails if no such rule gives it. It
+ * goes by the rules' order alone, not by specificity nor by `@media` conditions, so it holds only
+ * while the themes give these tokens in rules of equal or rising specificity and in no `@media`.
  */
 export function unconditionalAt(element: Element, name: string): string {
   let value = "";
