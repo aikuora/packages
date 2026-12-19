@@ -45,9 +45,9 @@ GitHub Actions runs the same moon tasks, at four moments:
 |---|---|---|---|
 | Every push to a pull request | `pull-request.yml` | `moon ci` over what the change affects: every check above | The pull request: its two jobs must pass before it enters `main` |
 | Every pull request, when opened, pushed to or its title edited | `pull-request-title.yml` | `committed` over the subject the squash will write on `main`: the title followed by ` (#N)` | The pull request, like the two jobs above |
-| Every push to `main` | `main.yml` | Saves the toolchain cache, and lets release-please update its release pull request | Nothing: the change is already on `main`, and a failure shows on its commit |
+| Every push to `main` | `main.yml` | Saves the toolchain cache, and lets release-please update its release pull request and, once that pull request merges, tag each package and draft its Release | Nothing: the change is already on `main`, and a failure shows on its commit |
 | Every night, only if `main` changed since the last successful night, or by hand | `nightly.yml` | Regardless of what changed: `check`, `coverage` and `links-external`, with `CI` unset so moon runs these tasks marked `runInCI: false` | Nothing: a failure shows on the run |
-| A release, started by hand from a release tag, or from a branch to rehearse one | `release.yml` | `check`, with `CI` unset: every check and test, and every package built | The publication: a rehearsal from a branch publishes nothing |
+| A release, started by each release tag release-please pushes, or by hand to rehearse one | `release.yml` | `check`, with `CI` unset: every check and test, and every package built | The publication: a rehearsal publishes nothing |
 
 The pre-commit hook formats the staged TypeScript files, runs the checks the staged files affect
 and scans them for secrets; the commit-msg hook validates the message with `committed.toml`.

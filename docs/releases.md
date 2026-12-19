@@ -1,29 +1,31 @@
 # How is a package released?
 
 Each published package of `packages/` (today `@aikuora/ui`) is released by release-please and
-published to npm by the `release` workflow, which a maintainer starts by hand from the package's
-release tag. The repository holds no npm token: npm trusts one job of that workflow, in one GitHub
-environment, and every version it publishes carries npm provenance that ties it to the run that
-built it.
+published to npm by the `release` workflow, which the package's release tag starts on its own:
+merging the release pull request is the only step. The repository holds no npm token: npm trusts
+one job of that workflow, in one GitHub environment, and every version it publishes carries npm
+provenance that ties it to the run that built it.
 
 ## From a merged change to a published version
 
 | Step | Who | What happens |
 |---|---|---|
 | A pull request touching a package merges into `main` | A maintainer | The `release-please` job of `main.yml`, acting as a GitHub App, opens or updates the one release pull request, `chore: release main`, with the package's next version in its `package.json` and its entry in its `CHANGELOG.md`. The App's token makes the pull request's CI run |
-| The release pull request merges | A maintainer | release-please tags the commit `ui-v<version>` and creates its GitHub Release as a draft. Nothing is published, since no workflow runs on a tag or a Release |
-| The `release` workflow runs | A maintainer starts it from that tag | `suite` runs every check and test, builds every package, checks that the package's `package.json` holds the tag's version and packs it with `pnpm pack`; only if it passes, `publish`, in the `release` environment, runs `npm publish` on that tarball with npm's trusted publishing and provenance, and publishes the draft Release |
+| The release pull request merges | A maintainer | release-please, acting as the same App, tags the commit `ui-v<version>` for each package that changed and creates its GitHub Release as a draft. Nothing is published yet |
+| The `release` workflow runs | The tag push starts it, once for each tag | `suite` runs every check and test, builds every package, checks that the package's `package.json` holds the tag's version and packs it with `pnpm pack`; only if it passes, `publish`, in the `release` environment, runs `npm publish` on that tarball with npm's trusted publishing and provenance, and publishes the draft Release |
+
+The tags start the workflow because release-please pushes them with the App's token: a tag pushed
+with a workflow's own `GITHUB_TOKEN` would start no workflow. Each tag is its own push, so a merge
+that tags several packages starts one run for each, and each run releases only the package its tag
+names. Runs of the same tag's push never overlap and a run in progress is never cancelled, and npm
+refuses a version that is already published, so no version is published twice. `publish` also
+checks that the tag's draft Release exists before it publishes anything.
 
 `publish` is the only job that can ask GitHub for the token npm trusts (`id-token: write`), and it
 builds nothing: it publishes the tarball `suite` packed. The `release` environment lets only the
 packages' release tags use it, so a run started from a branch, even one whose copy of the workflow
-was changed, is refused before `publish` starts. That is also how to find out whether the suite
-passes before a release: start the workflow from a branch, and `suite` runs while `publish` is
-refused.
-
-```sh
-gh workflow run release.yml --repo aikuora/packages --ref main
-```
+was changed, is refused before `publish` starts. A run started by hand, from a branch or a tag, is
+only a rehearsal of the suite: only a tag's push names a package, so `publish` is skipped.
 
 If the suite fails, nothing is published and the Release stays a draft; the fix ships as the next
 version.
@@ -83,9 +85,10 @@ Replace `@aikuora/<name>` with the new package's name.
    be changed later), environment `release`, `npm publish` allowed and `npm dist-tag` not allowed.
    Its status stays "Pending validation" until its first publish, which must happen before the date
    npm shows, about two days later.
-3. **Release it.** Add the package to `release-please-config.json` and to the `release`
-   environment's tag policy, merge the release pull request, and start `release.yml` from the new
-   tag, as "From a merged change to a published version" describes.
+3. **Release it.** Add the package to `release-please-config.json`, its tag pattern to the `tags`
+   of `release.yml`, to the `case` of its `tag` step and to the `release` environment's tag policy,
+   and merge the release pull request: its tag starts `release.yml`, as "From a merged change to a
+   published version" describes.
 4. **Check the published version** with the commands in "Checking a published version".
 5. **Reject the throwaway staged version:** `npm stage list @aikuora/<name>`, then
    `npm stage reject <id>`.
