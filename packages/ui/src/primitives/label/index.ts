@@ -1,1 +1,1 @@
-export { caption, groupLabel } from "./label.ts";
+export { caption, fieldLabel, groupLabel } from "./label.ts";

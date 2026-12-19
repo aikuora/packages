@@ -18,3 +18,26 @@ export function Effect() {
     </Facts.Root>
   );
 }
+
+export function Table() {
+  return (
+    <Facts.Root layout="table" className="w-full">
+      <Facts.Item>
+        <Facts.Label>Address</Facts.Label>
+        <Facts.Value mono>https://api.crm.com/v3</Facts.Value>
+      </Facts.Item>
+      <Facts.Item>
+        <Facts.Label>Signs in with</Facts.Label>
+        <Facts.Value mono>Bearer token</Facts.Value>
+      </Facts.Item>
+      <Facts.Item>
+        <Facts.Label>Scopes</Facts.Label>
+        <Facts.Value mono>contacts.read, deals.write</Facts.Value>
+      </Facts.Item>
+      <Facts.Item>
+        <Facts.Label>Gives up after</Facts.Label>
+        <Facts.Value mono>30 s</Facts.Value>
+      </Facts.Item>
+    </Facts.Root>
+  );
+}

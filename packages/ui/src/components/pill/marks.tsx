@@ -1,14 +1,6 @@
 import type { ReactElement } from "react";
 
-export type Status = "neutral" | "success" | "failure" | "waiting";
-
-/** What assistive technology reads for each status, unless the builder words it. */
-export const STATUS_LABELS: Record<Status, string> = {
-  neutral: "No status",
-  success: "Succeeded",
-  failure: "Failed",
-  waiting: "Waiting",
-};
+import type { Status } from "../../primitives/status/index.ts";
 
 /** One shape per status, so no status is told by color alone: a dot, a tick, a cross, a clock. */
 export const STATUS_SHAPES: Record<Status, ReactElement> = {

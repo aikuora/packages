@@ -5,6 +5,7 @@ export function Variants() {
     <div className="flex flex-wrap gap-ui-3">
       <Button.Root variant="primary">Approve</Button.Root>
       <Button.Root variant="secondary">Review the effect</Button.Root>
+      <Button.Root variant="danger">Revoke key</Button.Root>
       <Button.Root variant="ghost">Reject</Button.Root>
     </div>
   );

@@ -120,6 +120,32 @@
     --ui-surface-press: var(--ui-surface-1);
     --ui-surface-raised: var(--ui-surface-2);
     --ui-fill-disabled: color-mix(in oklab, var(--ui-ink) 5%, transparent);
+    --ui-danger: var(--ui-status-bad);
+    --ui-on-danger: var(--ui-near-black);
+    --ui-danger-hover: color-mix(in oklab, var(--ui-danger), white 10%);
+    --ui-danger-press: color-mix(in oklab, var(--ui-danger), black 6%);
+    /* A chart's series, in their order: the accent's mark, then the mark's hue turned by 90, 180
+       and 270 degrees, so the palette follows the accent and keeps in harmony with it. Each of the
+       three takes the mark's lightness raised by a step of its own, wrapped around the band from
+       0.51 to 0.95, light enough for the dark ground, at a chroma of its own, so the four keep
+       apart in lightness as well as hue. With the theme's accent and each one the documentation
+       offers, any two series are 15 or more apart in OKLab (times 100), and 8 or more under
+       simulated protanopia, deuteranopia and tritanopia, and the three stand at 3:1 or more on the
+       ground and the surfaces; the mark's contrast is the accent's own. An accent of your own,
+       other than these, can bring two series close. These are the three as the theme's accent gives
+       them, fixed, for browsers that can't derive a color with mod() (Chrome before 125, Safari
+       before 18, Firefox before 128); the rest take them from the mark, in the @supports rule
+       below. */
+    --ui-chart-1: var(--ui-accent-mark);
+    --ui-chart-2: oklch(0.85 0.145 130);
+    --ui-chart-3: oklch(0.58 0.155 220);
+    --ui-chart-4: oklch(0.945 0.225 310);
+    /* How much a cell of a heatmap holds, in four levels of one hue: the accent's mark, then three
+       steps of it toward the ink, each at 3:1 or more on the ground and the surfaces. */
+    --ui-chart-level-1: var(--ui-accent-mark);
+    --ui-chart-level-2: color-mix(in oklab, var(--ui-accent-mark) 68%, var(--ui-ink));
+    --ui-chart-level-3: color-mix(in oklab, var(--ui-accent-mark) 40%, var(--ui-ink));
+    --ui-chart-level-4: color-mix(in oklab, var(--ui-accent-mark) 14%, var(--ui-ink));
     --ui-gutter: 16px;
     --ui-page-width: 720px;
   }
@@ -174,14 +200,35 @@
     );
     --ui-accent-mark: oklch(0.62 0.195 40);
     --ui-focus: color-mix(in oklab, var(--ui-accent-mark) 55%, var(--ui-ink));
-    --ui-status-ok-ink: oklch(0.545 0.1 120);
-    --ui-status-bad-ink: oklch(0.56 0.13 30);
-    --ui-status-wait-ink: oklch(0.55 0.112 85);
+    /* The same turns on the light ground, wrapped around the band from 0.36 to 0.66, dark enough to
+       stand at 3:1 on it; fixed here as the theme's mark gives them. */
+    --ui-chart-2: oklch(0.38 0.2 130);
+    --ui-chart-3: oklch(0.46 0.2 220);
+    --ui-chart-4: oklch(0.64 0.2 310);
+    --ui-status-ok-ink: oklch(0.51 0.1 120);
+    --ui-status-bad-ink: oklch(0.53 0.13 30);
+    --ui-status-wait-ink: oklch(0.51 0.112 85);
     --ui-shadow-accent:
       inset 0 1px 0 oklch(1 0 0 / 0.35), 0 0 0 1px oklch(0 0 0 / 0.05),
       0 1px 2px oklch(0 0 0 / 0.14);
     --ui-surface-press: oklch(0.945 0 0);
     --ui-surface-raised: oklch(0.985 0 0);
+  }
+
+  /* Where the browser can derive a color with mod(), the three take the mark's hue, turned, and its
+     lightness, stepped. */
+  @supports (color: oklch(from currentcolor calc(mod(l, 1)) c calc(h + 90))) {
+    [data-ui-theme="aikuora"] {
+      --ui-chart-2: oklch(from var(--ui-accent-mark) calc(0.51 + mod(l - 0.51 + 0.17, 0.44)) 0.145 calc(h + 90));
+      --ui-chart-3: oklch(from var(--ui-accent-mark) calc(0.51 + mod(l - 0.51 + 0.34, 0.44)) 0.155 calc(h + 180));
+      --ui-chart-4: oklch(from var(--ui-accent-mark) calc(0.51 + mod(l - 0.51 + 0.265, 0.44)) 0.225 calc(h + 270));
+    }
+
+    [data-ui-theme="aikuora"][data-ui-mode="light"] {
+      --ui-chart-2: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.06, 0.3)) 0.2 calc(h + 90));
+      --ui-chart-3: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.14, 0.3)) 0.2 calc(h + 180));
+      --ui-chart-4: oklch(from var(--ui-accent-mark) calc(0.36 + mod(l - 0.36 + 0.02, 0.3)) 0.2 calc(h + 270));
+    }
   }
 
   @media (min-width: 640px) {

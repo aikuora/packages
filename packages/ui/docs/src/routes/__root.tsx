@@ -1,4 +1,5 @@
 import { DocsDocument, DocsLayout } from "@aikuora/sites/docs";
+import { Locale } from "@aikuora/ui";
 import { Outlet, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -27,8 +28,10 @@ export const Route = createRootRoute({
     <DocsDocument>{children}</DocsDocument>
   ),
   component: () => (
-    <DocsLayout brand={BRAND} sections={sections} preview={PREVIEW}>
-      <Outlet />
-    </DocsLayout>
+    <Locale language="en">
+      <DocsLayout brand={BRAND} sections={sections} preview={PREVIEW}>
+        <Outlet />
+      </DocsLayout>
+    </Locale>
   ),
 });

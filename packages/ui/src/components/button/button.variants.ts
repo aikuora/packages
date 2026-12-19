@@ -29,6 +29,13 @@ export const button = tv({
         "ak:data-popup-open:bg-surface-press ak:data-popup-open:shadow-ui-press",
         "ak:data-disabled:bg-fill-disabled",
       ],
+      /** The one action that destroys or takes something back, in the theme's danger fill. */
+      danger: [
+        "ak:bg-danger ak:text-on-danger ak:shadow-ui-accent",
+        "ak:not-data-disabled:hover:bg-danger-hover",
+        "ak:not-data-disabled:active:bg-danger-press ak:not-data-disabled:active:shadow-ui-accent-press",
+        "ak:data-disabled:bg-fill-disabled",
+      ],
       ghost: [
         "ak:text-muted",
         "ak:not-data-disabled:hover:bg-hover ak:not-data-disabled:hover:text-ink",

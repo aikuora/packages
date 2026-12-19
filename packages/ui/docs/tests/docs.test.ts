@@ -12,32 +12,76 @@ const SITE = join(import.meta.dirname, "..", "dist", "client");
 const PAGES = [
   "",
   "theming",
+  "access-list",
+  "action-item",
+  "activity-strip",
+  "app-bar",
+  "avatar",
+  "bar-chart",
+  "breadcrumbs",
   "button",
-  "surface",
-  "scroll-area",
-  "facts",
-  "pill",
-  "frame",
-  "tabs",
-  "dialog",
-  "menu",
+  "calendar-heatmap",
+  "code-block",
   "command",
-  "toc",
+  "comparison-chart",
+  "connection-map",
+  "count",
+  "dialog",
+  "disclosure",
+  "example",
+  "facts",
+  "field",
+  "flow",
+  "focus-layout",
+  "frame",
+  "funnel-chart",
+  "glyphs",
+  "heatmap-chart",
   "kbd",
-  "swatch",
+  "key-card",
+  "line-chart",
+  "locale",
+  "menu",
+  "meter",
+  "mini-chart",
   "mode-switch",
   "nav-list",
+  "notice",
+  "page-header",
+  "panel",
+  "pie-chart",
+  "pill",
+  "progress-bar",
   "prose",
-  "code-block",
-  "example",
+  "quote",
+  "radar-chart",
+  "radial-chart",
   "reference-table",
+  "scatter-chart",
+  "scroll-area",
+  "segmented-bar",
+  "stat",
+  "statement",
+  "status",
+  "steps",
+  "surface",
+  "swatch",
+  "tabs",
+  "tag-list",
+  "tile",
+  "timeline",
+  "toc",
+  "toggle-group",
+  "trail",
   "showcase",
 ];
-/** The pages whose example opens a popup, and the role of what it opens. */
+/** The pages whose examples open a popup, the role of what it opens, and which example opens it. */
 const POPUPS = [
-  ["dialog", "dialog"],
-  ["menu", "menu"],
-  ["command", "dialog"],
+  ["dialog", "dialog", 0],
+  ["dialog", "dialog", 1],
+  ["dialog", "dialog", 2],
+  ["menu", "menu", 0],
+  ["command", "dialog", 0],
 ] as const;
 const MODES = ["light", "dark"] as const;
 const THEMES = ["Neutral", "Aikuora"] as const;
@@ -312,8 +356,9 @@ describe("the pages' list", () => {
   it("draws a focused link's ring whole, inside the list's scroller, first link and last", async () => {
     const { page } = await open("button/", { width: 1280, height: 600 });
     const links = page.getByRole("navigation", { name: "Documentation" }).getByRole("link");
+    const presses = (await links.count()) + 20;
     for (const name of ["Start", "Approval page"]) {
-      for (let press = 0; press < 40; press += 1) {
+      for (let press = 0; press < presses; press += 1) {
         await page.keyboard.press("Tab");
         if ((await page.evaluate(() => document.activeElement?.textContent)) === name) {
           break;
@@ -366,6 +411,38 @@ describe("the search field, in each of its states", () => {
   });
 });
 
+/** Scans each field's control of a page at rest, under the pointer and focused. */
+async function scanControls(page: Page, where: string): Promise<string[]> {
+  const violations: string[] = [];
+  const controls = page.locator(`${LIVE} input:not([disabled])`);
+  for (let index = 0; index < (await controls.count()); index += 1) {
+    const control = controls.nth(index);
+    await control.scrollIntoViewIfNeeded();
+    for (const state of ["rest", "hover", "focus"] as const) {
+      await (state === "hover" ? control.hover() : state === "focus" ? control.focus() : undefined);
+      const result = await new AxeBuilder({ page }).include(LIVE).analyze();
+      violations.push(...found(result, `${where} #${index} ${state}`));
+    }
+  }
+  return violations;
+}
+
+describe("a field, in each of its states", () => {
+  it("finds no violation at rest, under the pointer and focused, in both themes and both modes", async () => {
+    const { page } = await open("field/");
+    const violations: string[] = [];
+    for (const mode of MODES) {
+      await setMode(page, mode);
+      for (const theme of THEMES) {
+        await choose(page, theme);
+        violations.push(...(await scanControls(page, `${theme}, ${mode}`)));
+      }
+    }
+    expect(violations).toEqual([]);
+    await page.close();
+  });
+});
+
 /** What a scan found, one line per element. */
 function found(result: Awaited<ReturnType<AxeBuilder["analyze"]>>, where: string): string[] {
   return result.violations.flatMap((rule) =>
@@ -396,15 +473,15 @@ describe("the accessibility scan, over every example", () => {
 
 describe("the accessibility scan, over every popup an example opens", () => {
   it.each(POPUPS)(
-    "finds no violation in the open popup of /ui/%s/ in both themes and both modes",
-    async (slug, role) => {
+    "finds no violation in the open popup of /ui/%s/ (%s of example %i) in both themes and modes",
+    async (slug, role, example) => {
       const { page } = await open(`${slug}/`);
       const violations: string[] = [];
       for (const mode of MODES) {
         await setMode(page, mode);
         for (const theme of THEMES) {
           await choose(page, theme);
-          await page.locator(LIVE).first().getByRole("button").first().click();
+          await page.locator(LIVE).nth(example).getByRole("button").first().click();
           await page.getByRole(role).waitFor();
           const result = await new AxeBuilder({ page }).include(`[role=${role}]`).analyze();
           violations.push(...found(result, `${slug} ${theme}, ${mode}`));

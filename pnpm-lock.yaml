@@ -259,6 +259,12 @@ importers:
       '@fontsource/fragment-mono':
         specifier: 5.3.1
         version: 5.3.1
+      d3-scale:
+        specifier: 4.0.3
+        version: 4.0.3
+      d3-shape:
+        specifier: 3.2.1
+        version: 3.2.1
       tailwind-merge:
         specifier: 3.7.3
         version: 3.7.3
@@ -269,6 +275,12 @@ importers:
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
+      '@types/d3-scale':
+        specifier: 4.0.9
+        version: 4.0.9
+      '@types/d3-shape':
+        specifier: 3.2.0
+        version: 3.2.0
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4
