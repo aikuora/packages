@@ -49,6 +49,10 @@
   --color-on-danger: var(--ui-on-danger);
   --color-danger-hover: var(--ui-danger-hover);
   --color-danger-press: var(--ui-danger-press);
+  --color-chart-1: var(--ui-chart-1);
+  --color-chart-2: var(--ui-chart-2);
+  --color-chart-3: var(--ui-chart-3);
+  --color-chart-4: var(--ui-chart-4);
   --font-ui: var(--ui-font-ui);
   --font-code: var(--ui-font-code);
   --text-meta: var(--ui-text-meta);

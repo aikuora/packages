@@ -2,27 +2,36 @@ import * as examples from "./examples.tsx";
 
 # Meter
 
-How much of a limit is used, such as the emails sent today of the ones that may be sent.
+How much of a limit is used, such as the tokens a plan spent this month, as a thin bar under its
+label and its share.
 
 ## Usage
 
-`Meter.Root` takes `value` and `max`. `Meter.Label` says what it measures and `Meter.Value` says the
-amounts in words, the one used in a `Meter.Figure`; `Meter.Head` sets the two on one line, above
-the `Meter.Track`, whose bar fills as far as the share used. `aria-valuetext` on the root says the
-amounts the way `Meter.Value` does.
+`label` says what it measures, `value` how much is used and `max` the limit. At the end of the
+label's line the share used is a percent, in the language of the <Doc to="/locale/">Locale</Doc>
+around it, and under them a thin sunken track holds a bar in the first chart color as long as that
+share.
 
-<Example of={examples.Calm} title="Emails sent today" />
+<Example of={examples.Tokens} title="Tokens this month" />
 
-### Near the limit
+### Past the limit
 
-From 80% of `max` the bar takes the waiting ink, so nearing the limit shows before it is reached.
-`near` sets that share, from 0 to 1.
+Past its limit the bar stays full and the percent goes on, as "112%". The meter draws no state by
+its color: nearing the limit is said by whoever places it, with an icon and words, such as
+a <Doc to="/notice/">Notice</Doc>.
 
-<Example of={examples.Near} title="Near today's limit" />
+<Example of={examples.Past} title="Past today's limit" />
+
+### The amounts in words
+
+`valueText` says the amounts to a screen reader in place of the percent.
+
+<Example of={examples.Said} title="Emails sent today" />
 
 ### Several limits
 
-Meters stacked compare one limit each; each says its own amounts.
+Meters stacked compare one limit each. A limit of zero is empty while nothing is used of it, and
+full, at 100%, once anything is.
 
 <Example of={examples.Limits} title="Each system's limit" />
 
@@ -32,8 +41,7 @@ Meters stacked compare one limit each; each says its own amounts.
 
 ## Accessibility
 
-The root is a `meter`, named by its label, with its value, minimum and maximum. A screen reader
-hears the amounts from `aria-valuetext`, so `Meter.Value` is hidden from it and nothing is said
-twice; without `aria-valuetext` it hears a percentage. Nearing the limit is told by the figures as
-well as the bar's color. The words reach AA contrast in both themes and both modes, and in forced
-colors the bar keeps its edge.
+The root is a `meter`, named by its label, with its value and its maximum. A screen reader hears
+the percent drawn, or `valueText` when it is given; the drawn percent is hidden from it, so nothing
+is said twice. The bar reaches 3:1 contrast on its track and the words AA in both themes and both
+modes, and in forced colors the bar keeps its edge.

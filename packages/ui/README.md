@@ -80,10 +80,15 @@ part of the theme API.
   `Title`, `Description`), `Quote` (`Root`, `Text`, `Source`), `Disclosure` (`Root`, `Trigger`,
   `Panel`), `KeyCard` (`Root`, `Header`, `Name`, `Status`, `Masked`, `Details`, `Actions`),
   `AccessList` (`Root`, `Item`, `Who`, `Detail`, `Answer`), `Notice` (`Root`, `Icon`), `Stat`
-  (`Root`, `Label`, `Value`, `Unit`, `Detail`), `BarChart` (`Root`), `Meter` (`Root`, `Head`,
-  `Label`, `Value`, `Figure`, `Track`), `Steps` (`Root`, `Item`, `Title`, `Detail`, `Action`),
+  (`Root`, `Label`, `Value`, `Unit`, `Detail`), `Meter` (`Root`), `ProgressBar` (`Root`), the
+  charts, each a `Root`: `BarChart`, `LineChart`, `MiniChart`, `SegmentedBar`, `PieChart`,
+  `RadialChart`, `RadarChart`, `FunnelChart`, `HeatmapChart`, `CalendarHeatmap`, `ScatterChart`,
+  `ComparisonChart` and `ActivityStrip`, drawn in the theme's four chart colors (`--ui-chart-1` to
+  `--ui-chart-4`), `ToggleGroup` (`Root`), `Steps` (`Root`, `Item`, `Title`, `Detail`, `Action`),
   `Timeline` (`Root`, `Group`, `Heading`, `List`, `Item`, `Text`), `Trail` (`Root`, `Step`) and
   `ConnectionMap` (`Root`). A chart or a map says what it draws in words a screen reader reads.
+  `Locale`, placed once at a page's root, sets the language and the time zone in which every chart
+  and meter says its figures; drawn outside one, they throw.
   `Button` gains the `danger` variant, drawn in the theme's danger fill (`--ui-danger`), `Dialog`
   gains `placement="side"`, a sheet at the screen's end, with `Header` and `Body`, and a `size="lg"`
   title, and `Facts` gains `layout="table"`.

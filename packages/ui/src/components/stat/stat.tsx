@@ -8,7 +8,7 @@ export type RootProps = PartProps<"div">;
 
 /**
  * One figure a page reports, such as the actions of today: its `Label`, its `Value`, what explains
- * it in a `Detail`, and room after them for a small drawing of it, such as a `BarChart`.
+ * it in a `Detail`, and room after them for a small drawing of it, such as a `MiniChart`.
  */
 export function Root(props: RootProps): ReactElement {
   return usePart("div", root(), props);

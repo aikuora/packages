@@ -43,14 +43,14 @@ const TARGETS: ConnectionMapTarget[] = [
   },
 ];
 
-function Map({ width }: { width: number }) {
+function Map({ width, targets = TARGETS }: { width: number; targets?: ConnectionMapTarget[] }) {
   return (
     <div style={{ width }}>
       <ConnectionMap.Root
         label="Where the AI reaches"
         source={{ name: "AndesCRM", caption: "Its AI asks to act", tile: <Tile.Root>A</Tile.Root> }}
         hub={{ name: "Gateway", caption: "Checks every call", tile: <Tile.Root>G</Tile.Root> }}
-        targets={TARGETS}
+        targets={targets}
         legend={[
           { state: "live", label: "Live: calls go through" },
           { state: "waiting", label: "Waits for you" },
@@ -122,6 +122,21 @@ describe("ConnectionMap", () => {
     const link = find(host, "a[href='#mailer']");
     await tabTo(link);
     expect(focusRingOf(link).drawn).toBe(true);
+  });
+
+  it("draws a target's link with a router's own link through render, its line still reaching it", async () => {
+    const routed = TARGETS.map((target) =>
+      target.id === "crm" ? { ...target, render: <a href="/crm" data-router="" /> } : target,
+    );
+    const host = mount(<Map width={1100} targets={routed} />);
+    const link = find(host, "a[data-router]");
+    expect(link.getAttribute("href")).toBe("/crm");
+    expect(link.className).toBe(find(host, "a[href='#mailer']").className);
+    expect(link.textContent).toContain("CRM");
+    await tabTo(link);
+    expect(focusRingOf(link).drawn).toBe(true);
+    await expect.poll(() => host.querySelector("figure svg")).not.toBeNull();
+    expect(lines(host).querySelectorAll(":scope > g")).toHaveLength(4);
   });
 
   it.each(THEME_MODES)("draws every line at 3:1 on its ground in $label", async (each) => {

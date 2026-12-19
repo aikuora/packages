@@ -1,3 +1,4 @@
+import { useRender } from "@base-ui/react/use-render";
 import { useMemo, useRef } from "react";
 import type { ReactElement, ReactNode } from "react";
 
@@ -35,6 +36,11 @@ export interface MapTarget extends MapNode {
   onLine?: ReactNode;
   /** Where the target leads, such as its own page: it is then a link. */
   href?: string;
+  /**
+   * Draws the target's link as another element, such as a router's own link, which keeps the visit
+   * in the page; the target is then a link even with no `href`.
+   */
+  render?: useRender.RenderProp;
   /** Ringed in the accent, as the one the page is about. */
   focus?: boolean;
 }
@@ -70,28 +76,36 @@ function Words({
 }
 
 function Target({ target, nodes, index }: { target: MapTarget; nodes: MapNodes; index: number }) {
-  const Tag = target.href === undefined ? "div" : "a";
+  const link = target.href !== undefined || target.render !== undefined;
+  const drawn = useRender({
+    defaultTagName: link ? "a" : "div",
+    render: target.render,
+    ref: (element: HTMLElement | null) => {
+      nodes.targets.current[index] = element;
+    },
+    props: {
+      href: target.href,
+      className: node({
+        kind: "target",
+        pending: target.state === "pending",
+        focus: target.focus === true,
+        link,
+      }),
+      children: (
+        <>
+          {target.tile}
+          <Words name={target.name} caption={target.caption} truncate />
+          <Status.Root status={STATUS[target.state]} className={slots.state()}>
+            {target.stateLabel}
+          </Status.Root>
+          {target.onLine === undefined ? null : <Hidden>{target.onLine}</Hidden>}
+        </>
+      ),
+    },
+  });
   return (
     <li className={slots.target()} style={{ ["--map-row" as string]: index + 1 }}>
-      <Tag
-        href={target.href}
-        ref={(element: HTMLElement | null) => {
-          nodes.targets.current[index] = element;
-        }}
-        className={node({
-          kind: "target",
-          pending: target.state === "pending",
-          focus: target.focus === true,
-          link: target.href !== undefined,
-        })}
-      >
-        {target.tile}
-        <Words name={target.name} caption={target.caption} truncate />
-        <Status.Root status={STATUS[target.state]} className={slots.state()}>
-          {target.stateLabel}
-        </Status.Root>
-        {target.onLine === undefined ? null : <Hidden>{target.onLine}</Hidden>}
-      </Tag>
+      {drawn}
     </li>
   );
 }

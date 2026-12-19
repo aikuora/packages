@@ -2,32 +2,44 @@ import * as examples from "./examples.tsx";
 
 # BarChart
 
-How much there was in each of a few periods, such as the actions of the last 14 days, as thin bars
-from one baseline, the period going on lit.
+How much there was in each of a few periods, such as the tokens of the last 14 days, as bars from
+one baseline over a value axis, the period that matters in the first chart color.
 
 ## Usage
 
-`values` holds one figure per bar, the oldest first, and `labels` names each bar's period, one per
-value. `unit` says what one figure counts and `label` names the chart. Each bar is as tall as its
-share of the largest value; a period with nothing is a line on the baseline, so it reads as none
-rather than missing. Under the pointer a bar is a step stronger and says its period and its figure.
+`categories` names each period as the person reads it, the oldest first, and `series` holds one to
+four series, each a `key`, a `label` and one value per category. `unit` says what the values are: a
+`count`, a `duration` in seconds, `bytes` or a `percent` from 0 to 1. `label` names the chart. The
+value axis goes from zero to a round value past the highest, named at round values with a dotted
+guide each; a count or bytes are named only at whole values. Under the plot as many categories are
+named as fit, the first, the last and the one marked among them. A chart says its figures in the
+language of the <Doc to="/locale/">Locale</Doc> around it.
 
-<Example of={examples.Actions} title="Actions per day" />
+`mark` is the index of the category that matters, such as today: with one series its bar is drawn
+in the first chart color and the others in the dim line, and its name in the ink.
+
+<Example of={examples.Tokens} title="Tokens per day" />
+
+### Several series
+
+Two to four series stack in each bar, a part per series in its chart color, with a gap between the
+parts, and a legend under the chart names each one.
+
+<Example of={examples.Stacked} title="Publications by language" />
 
 ### Charts side by side
 
-One chart draws one series, in the ink. Several series are several charts, side by side, never
-stacked in colors. `max` sets the value a full bar stands for, so charts with the same `max`
-compare, and `height` sets the height of a full bar in pixels.
+`max` sets a value the axis reaches at least, so charts with the same `max` share their scale and
+compare.
 
 <Example of={examples.Shared} title="Calls per system, on one scale" />
 
-### A period that is over
+### Nothing yet
 
-The last bar is lit as the period going on. `current={false}` draws it as the others, for a chart
-whose periods are all over.
+With every value zero the axis names zero alone and no bar is drawn, so the chart reads as none
+rather than missing. A value below zero draws no bar either; the table still says it.
 
-<Example of={examples.Past} title="Last week" />
+<Example of={examples.Nothing} title="No failed runs" />
 
 ## API
 
@@ -35,7 +47,8 @@ whose periods are all over.
 
 ## Accessibility
 
-The chart is a `figure` named by `label`. The bars are hidden from a screen reader, which reads
-every period and its figure from a table in their place, so nothing is told by the drawing alone.
-The words in the tooltip reach AA contrast in both themes and both modes. In forced colors each bar
-keeps its edge, since its fill goes.
+The chart is a `figure` named by `label`. What it draws is hidden from a screen reader, which reads
+every series and its values from a table in its place, a column per category and the marked one
+`aria-current`; the legend is hidden too, since the table's rows name the series. The bars reach
+3:1 contrast on the ground and the words AA in both themes and both modes. In forced colors every
+mark takes the text color.

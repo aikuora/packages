@@ -2,87 +2,74 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { expectAaContrast } from "../../testing/accessibility.ts";
 import { contrastRatio, groundOf, toRgba } from "../../testing/colors.ts";
-import { mount, unmountAll } from "../../testing/mount.tsx";
-import { find, tokenAt } from "../../testing/read.ts";
-import { sameColor } from "../../testing/states.ts";
+import { mountChart, plain } from "../../testing/charts.tsx";
+import { unmountAll } from "../../testing/mount.tsx";
+import { find } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
-import { Theme } from "../../theme/index.ts";
 import { Meter } from "./index.ts";
 
 afterEach(unmountAll);
 
-function Emails({ used }: { used: number }) {
-  return (
-    <Meter.Root value={used} max={300} aria-valuetext={`${used} of 300 emails`}>
-      <Meter.Head>
-        <Meter.Label>Emails a day, Acme</Meter.Label>
-        <Meter.Value>
-          <Meter.Figure>{used}</Meter.Figure> of 300 emails
-        </Meter.Value>
-      </Meter.Head>
-      <Meter.Track />
-    </Meter.Root>
-  );
-}
-
-const trackOf = (host: HTMLElement) => find(host, "[role=meter] > div:nth-of-type(2)");
-const indicatorOf = (host: HTMLElement) => find(trackOf(host), "div");
+const meterOf = (host: HTMLElement) => find(host, "[role=meter]");
+const shareOf = (host: HTMLElement) => {
+  const bar = find(host, "[role=meter] > div > div").getBoundingClientRect().width;
+  return bar / find(host, "[role=meter] > div").getBoundingClientRect().width;
+};
 
 describe("Meter", () => {
-  it("is a meter named by its label, its amounts said in words", () => {
-    const meter = find(mount(<Emails used={164} />), "[role=meter]");
-    expect(meter.getAttribute("aria-valuenow")).toBe("164");
-    expect(meter.getAttribute("aria-valuemax")).toBe("300");
-    expect(meter.getAttribute("aria-valuetext")).toBe("164 of 300 emails");
-    const name = document.getElementById(meter.getAttribute("aria-labelledby")!);
-    expect(name?.textContent).toBe("Emails a day, Acme");
+  it("is a meter named by its label, its share used said as a percent in the person's language", () => {
+    const host = mountChart(<Meter.Root label="Tokens this month" value={61_000} max={100_000} />, {
+      language: "es",
+    });
+    const meter = meterOf(host);
+    expect(meter.getAttribute("aria-valuenow")).toBe("61000");
+    expect(meter.getAttribute("aria-valuemax")).toBe("100000");
+    expect(plain(meter.getAttribute("aria-valuetext"))).toBe("61 %");
+    expect(document.getElementById(meter.getAttribute("aria-labelledby")!)?.textContent).toBe(
+      "Tokens this month",
+    );
+    // The percent drawn at the head's end, which the value text says to a screen reader.
+    expect(plain(find(meter, "[aria-hidden=true]").textContent)).toBe("61 %");
+  });
+
+  it("says its amounts in the words it is given", () => {
+    const host = mountChart(
+      <Meter.Root label="Emails today" value={164} max={300} valueText="164 of 300 emails" />,
+    );
+    expect(meterOf(host).getAttribute("aria-valuetext")).toBe("164 of 300 emails");
   });
 
   it("fills its track as far as the share used", () => {
-    const host = mount(<Emails used={150} />);
-    const track = trackOf(host);
-    const share =
-      indicatorOf(host).getBoundingClientRect().width / track.getBoundingClientRect().width;
-    expect(share).toBeCloseTo(0.5, 1);
+    expect(shareOf(mountChart(<Meter.Root label="Emails" value={150} max={300} />))).toBeCloseTo(
+      0.5,
+      1,
+    );
   });
 
-  it("turns its bar to the waiting ink once it is near its limit", () => {
-    const host = mount(
-      <Theme name="aikuora" mode="dark">
-        <Emails used={100} />
-        <Emails used={270} />
-      </Theme>,
-    );
-    const [calm, near] = [...host.querySelectorAll<HTMLElement>("[role=meter]")].map(
-      (meter) => getComputedStyle(find(meter, ":scope > div:nth-of-type(2) > div")).backgroundColor,
-    );
-    expect(near).not.toBe(calm);
-    const meter = find(host, "[role=meter]");
-    expect(sameColor(near!, tokenAt(meter, "--ui-status-wait-ink"))).toBe(true);
+  it("stays full past its limit while its percent goes on", () => {
+    const host = mountChart(<Meter.Root label="Emails" value={336} max={300} />);
+    expect(shareOf(host)).toBeCloseTo(1, 1);
+    expect(meterOf(host).getAttribute("aria-valuetext")).toBe("112%");
   });
 
-  it.each(THEME_MODES)("draws its bar at 3:1 on its track in $label", ({ name, mode, label }) => {
-    for (const used of [100, 270]) {
-      const host = mount(
-        <Theme name={name} mode={mode}>
-          <Emails used={used} />
-        </Theme>,
-      );
-      const bar = indicatorOf(host);
+  it("is empty at a limit of zero with nothing used, and full once anything is", () => {
+    const empty = mountChart(<Meter.Root label="Emails" value={0} max={0} />);
+    expect(meterOf(empty).getAttribute("aria-valuetext")).toBe("0%");
+    const full = mountChart(<Meter.Root label="Emails" value={3} max={0} />);
+    expect(meterOf(full).getAttribute("aria-valuetext")).toBe("100%");
+  });
+
+  it.each(THEME_MODES)(
+    "draws its bar at 3:1 on its track and its words at AA in $label",
+    ({ name, mode, label }) => {
+      const host = mountChart(<Meter.Root label="Tokens" value={61} max={100} />, { name, mode });
+      const bar = find(host, "[role=meter] > div > div");
       const ratio = contrastRatio(
         toRgba(getComputedStyle(bar).backgroundColor),
-        groundOf(trackOf(host)),
+        groundOf(bar.parentElement!),
       );
-      expect(ratio, `${used} in ${label}`).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it.each(THEME_MODES)("has its words at AA contrast in $label", ({ name, mode, label }) => {
-    const host = mount(
-      <Theme name={name} mode={mode}>
-        <Emails used={164} />
-      </Theme>,
-    );
-    expectAaContrast(host, label);
-  });
+      expect(ratio, label).toBeGreaterThanOrEqual(3);
+      expectAaContrast(meterOf(host), label);
+    },
+  );
 });

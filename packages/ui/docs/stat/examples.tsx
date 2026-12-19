@@ -1,4 +1,4 @@
-import { BarChart, Stat } from "@aikuora/ui";
+import { MiniChart, Stat } from "@aikuora/ui";
 
 export function Systems() {
   return (
@@ -19,12 +19,11 @@ export function WithChart() {
       <Stat.Value>
         232<Stat.Unit>in 14 days</Stat.Unit>
       </Stat.Value>
-      <BarChart.Root
+      <MiniChart.Root
+        shape="bar"
         values={[12, 18, 9, 0, 22, 31, 27, 19, 24, 0, 28, 35, 30, 17]}
-        labels={Array.from({ length: 14 }, (_, index) => `Dec ${index + 5}`)}
-        unit="actions"
-        label="Actions per day, the last 14 days"
-        height={40}
+        unit="count"
+        label="Actions today"
       />
     </Stat.Root>
   );

@@ -30,8 +30,10 @@ width, not the screen's; the figures on the lines are then left to the screen re
 
 ### Links and focus
 
-`href` makes a target a link, such as to its own page. `focus` rings the target a page is about in
-the accent, and a `pending` target is only an edge, not yet there.
+`href` makes a target a link, such as to its own page, and `render` draws that link with a
+router's own link, such as `render={<Link to="/systems/crm" />}`, so following it keeps the visit in
+the page. `focus` rings the target a page is about in the accent, and a `pending` target is only an
+edge, not yet there.
 
 <Example of={examples.Focused} title="One system's page" />
 

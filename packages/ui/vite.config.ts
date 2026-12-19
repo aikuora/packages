@@ -34,6 +34,8 @@ export default {
   optimizeDeps: {
     include: [
       "vite-plus/test/browser",
+      "d3-scale",
+      "d3-shape",
       "react",
       "react-dom",
       "react-dom/client",
@@ -44,7 +46,10 @@ export default {
       "@base-ui/react/field",
       "@base-ui/react/menu",
       "@base-ui/react/meter",
+      "@base-ui/react/progress",
       "@base-ui/react/tabs",
+      "@base-ui/react/toggle",
+      "@base-ui/react/toggle-group",
       "@base-ui/react/use-render",
     ],
   },

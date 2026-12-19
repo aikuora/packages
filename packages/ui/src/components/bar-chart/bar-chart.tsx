@@ -1,123 +1,80 @@
-import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { Hidden } from "../../primitives/hidden/index.ts";
-import { usePart } from "../../utils/part.ts";
-import type { PartProps } from "../../utils/part.ts";
-import { bar, chart } from "./bar-chart.variants.ts";
+import { CategoryChart, step } from "../../primitives/chart/index.ts";
+import type { CategoryChartProps, Plot } from "../../primitives/chart/index.ts";
+import { bar } from "./bar-chart.variants.ts";
 
-/** The height of a bar for no value, and the least a bar of any value takes, so it shows. */
-const EMPTY_HEIGHT = 2;
-const LEAST_HEIGHT = 3;
+/** The radius of a bar's corners, in pixels. */
+const CORNER = 2;
 
-export type RootProps = Omit<PartProps<"figure">, "children"> & {
-  /** One value per bar, in the order they are drawn, the oldest first. */
-  values: readonly number[];
-  /** What each bar is, as the person reads it, such as "Dec 18": one per value. */
-  labels: readonly string[];
-  /** What one unit is called, after a figure: "actions". */
-  unit: string;
-  /** The chart's name, which a screen reader says before its values. */
-  label: string;
+export type RootProps = CategoryChartProps & {
   /**
-   * Lights the last bar, as the day that is going on.
-   * @default true
+   * A value the value axis reaches at least, so charts side by side with the same `max` share their
+   * scale; unset, the axis reaches a round value past the highest bar.
    */
-  current?: boolean;
-  /** The value a full bar stands for, so several charts side by side compare; unset, the largest. */
-  max?: number;
-  /**
-   * The height of a full bar, in pixels.
-   * @default 56
-   */
-  height?: number;
+  max?: number | undefined;
 };
 
-function levelOf(value: number, last: boolean, current: boolean, pointed: boolean) {
-  if (value === 0) {
-    return "none";
+/** The color of the part of `place` in the bar of `index`. */
+function placeOf(place: number, index: number, single: boolean, mark: number | undefined) {
+  if (single && mark !== undefined) {
+    return index === mark ? 0 : "rest";
   }
-  if (last && current) {
-    return "current";
-  }
-  return pointed ? "pointed" : "rest";
+  return step(place);
 }
 
-type ValuesProps = Pick<RootProps, "values" | "labels" | "unit">;
-
-/** Every period and its figure, as a table a screen reader reads in the drawing's place. */
-function Values({ values, labels, unit }: ValuesProps) {
-  return (
-    <Hidden render={<table />}>
-      <tbody>
-        {values.map((value, index) => (
-          <tr key={index}>
-            <th scope="row">{labels[index]}</th>
-            <td>{`${value} ${unit}`}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Hidden>
-  );
+function Bars({
+  plot,
+  series,
+  categories,
+  mark,
+}: Pick<RootProps, "series" | "categories" | "mark"> & { plot: Plot }) {
+  return categories.map((_, index) => {
+    let reached = 0;
+    return (
+      <g key={index}>
+        {series.map((each, place) => {
+          const value = Math.max(0, each.values[index] ?? 0);
+          const bottom = plot.y.at(reached);
+          reached += value;
+          const top = plot.y.at(reached);
+          // The parts of a stack stand apart, so each reads as its own.
+          const height = Math.max(0, bottom - top - (place === 0 ? 0 : plot.stackGap));
+          return value === 0 ? null : (
+            <rect
+              key={each.key}
+              data-bar=""
+              x={plot.band.start(index)}
+              y={top}
+              width={plot.band.width}
+              height={height}
+              rx={CORNER}
+              className={bar({ place: placeOf(place, index, series.length === 1, mark) })}
+            />
+          );
+        })}
+      </g>
+    );
+  });
 }
 
 /**
- * How much there was in each of a few periods, such as the actions of the last 14 days, as thin bars
- * from one baseline, the last lit. One series in the ink: several are drawn as one chart each,
- * side by side, never stacked in colors. Under the pointer a bar says its period and its figure; a
- * screen reader reads every value from a table in its place.
+ * How much there is in each category, such as the actions of each day: a bar per category over a
+ * value axis named at round values, with a dotted guide at each and the categories under it, the
+ * bars wider than the room between them. Each series is a part of the bar, stacked from the base
+ * line in its order and color, with a legend under the chart when there is more than one. With one
+ * series the marked bar is the first color and the others the dim line, as today stands out among
+ * the days. It is a figure named by its label, and a screen reader reads its values as a table. A
+ * value below zero draws no bar, and the table still says it.
  */
-export function Root({
-  values,
-  labels,
-  unit,
-  label,
-  current = true,
-  max,
-  height = 56,
-  ...rest
-}: RootProps): ReactElement {
-  const [pointed, setPointed] = useState<number | null>(null);
-  const slots = chart();
-  const top = Math.max(1, max ?? Math.max(0, ...values));
-  const heightOf = (value: number) =>
-    value <= 0
-      ? EMPTY_HEIGHT
-      : Math.max(LEAST_HEIGHT, Math.round((Math.min(value, top) / top) * height));
-  return usePart("figure", slots.root(), rest, {
-    "aria-label": label,
-    children: (
-      <>
-        <div
-          aria-hidden="true"
-          className={slots.plot()}
-          style={{ height }}
-          onMouseLeave={() => setPointed(null)}
-        >
-          {values.map((value, index) => (
-            <div key={index} className={slots.band()} onMouseEnter={() => setPointed(index)}>
-              <div
-                data-bar=""
-                className={bar({
-                  level: levelOf(value, index === values.length - 1, current, pointed === index),
-                })}
-                style={{ height: heightOf(value) }}
-              />
-            </div>
-          ))}
-        </div>
-        {pointed === null ? null : (
-          <div
-            aria-hidden="true"
-            className={slots.tip()}
-            style={{ left: `${((pointed + 0.5) / values.length) * 100}%` }}
-          >
-            <span className={slots.tipLabel()}>{labels[pointed]}</span>{" "}
-            <span className={slots.tipValue()}>{values[pointed]}</span> {unit}
-          </div>
-        )}
-        <Values values={values} labels={labels} unit={unit} />
-      </>
-    ),
-  });
+export function Root({ max, ...props }: RootProps): ReactElement {
+  const { series, categories } = props;
+  const totals = categories.map((_, index) =>
+    series.reduce((sum, each) => sum + Math.max(0, each.values[index] ?? 0), 0),
+  );
+  return (
+    <CategoryChart {...props} layout="bands" range={max === undefined ? totals : [...totals, max]}>
+      {(plot) => <Bars plot={plot} series={series} categories={categories} mark={props.mark} />}
+    </CategoryChart>
+  );
 }

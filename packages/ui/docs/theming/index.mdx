@@ -28,7 +28,9 @@ header is that choice for every page.
 ## Overriding tokens
 
 `tokens` sets any `--ui-` property for the subtree of that `Theme` alone, and the values derived
-from it follow: a new `--ui-accent` also changes the accent's hover, pressed and focus colors, though the ink drawn on it is yours to set with `--ui-on-accent`.
+from it follow: a new `--ui-accent` also changes the accent's hover, pressed and focus colors, though the ink drawn on it is yours to set with `--ui-on-accent`. The four colors a chart draws its
+series in, `--ui-chart-1` to `--ui-chart-4`, are steps from the accent's mark toward the ink, so
+they follow the accent too, each at 3:1 on the ground in the package's themes.
 
 <Example of={examples.OverriddenTokens} title="An accent and a radius of your own" />
 

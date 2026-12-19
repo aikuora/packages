@@ -1,6 +1,11 @@
 // The package's one public entry: the theme API, the primitives and the components.
 export { Theme, tokenNames } from "./theme/index.ts";
 export type { ThemeMode, ThemeProps, TokenName, TokenOverrides } from "./theme/index.ts";
+export { Locale, useLocale } from "./locale/index.ts";
+export type { LocaleProps, LocaleValue } from "./locale/index.ts";
+export { quantityUnits } from "./utils/quantity.ts";
+export type { QuantityUnit } from "./utils/quantity.ts";
+export type { ChartPart, ChartSeries, UpToFour } from "./primitives/chart/index.ts";
 export { Hidden } from "./primitives/hidden/index.ts";
 export type { HiddenProps } from "./primitives/hidden/index.ts";
 export { ScrollArea } from "./primitives/scroll-area/index.ts";
@@ -193,17 +198,51 @@ export type {
   StatUnitProps,
   StatValueProps,
 } from "./components/stat/index.ts";
+export { ActivityStrip } from "./components/activity-strip/index.ts";
+export type { ActivityDay, ActivityStripRootProps } from "./components/activity-strip/index.ts";
 export { BarChart } from "./components/bar-chart/index.ts";
 export type { BarChartRootProps } from "./components/bar-chart/index.ts";
-export { Meter } from "./components/meter/index.ts";
+export { CalendarHeatmap } from "./components/calendar-heatmap/index.ts";
 export type {
-  MeterFigureProps,
-  MeterHeadProps,
-  MeterLabelProps,
-  MeterRootProps,
-  MeterTrackProps,
-  MeterValueProps,
-} from "./components/meter/index.ts";
+  CalendarDate,
+  CalendarHeatmapRootProps,
+  CalendarPeriod,
+} from "./components/calendar-heatmap/index.ts";
+export { ComparisonChart } from "./components/comparison-chart/index.ts";
+export type {
+  ComparedItem,
+  ComparisonChartRootProps,
+  ComparisonMetric,
+  ComparisonWords,
+} from "./components/comparison-chart/index.ts";
+export { FunnelChart } from "./components/funnel-chart/index.ts";
+export type { FunnelChartRootProps, FunnelSteps } from "./components/funnel-chart/index.ts";
+export { HeatmapChart } from "./components/heatmap-chart/index.ts";
+export type { HeatmapChartRootProps } from "./components/heatmap-chart/index.ts";
+export { LineChart } from "./components/line-chart/index.ts";
+export type { LineChartRootProps, LineShape } from "./components/line-chart/index.ts";
+export { MiniChart } from "./components/mini-chart/index.ts";
+export type { MiniChartRootProps, MiniShape } from "./components/mini-chart/index.ts";
+export { PieChart } from "./components/pie-chart/index.ts";
+export type { PieChartRootProps, PieShape } from "./components/pie-chart/index.ts";
+export { RadarChart } from "./components/radar-chart/index.ts";
+export type { RadarAxes, RadarChartRootProps } from "./components/radar-chart/index.ts";
+export { RadialChart } from "./components/radial-chart/index.ts";
+export type { RadialChartRootProps } from "./components/radial-chart/index.ts";
+export { ScatterChart } from "./components/scatter-chart/index.ts";
+export type {
+  ScatterAxis,
+  ScatterChartRootProps,
+  ScatterPoint,
+} from "./components/scatter-chart/index.ts";
+export { SegmentedBar } from "./components/segmented-bar/index.ts";
+export type { SegmentedBarRootProps } from "./components/segmented-bar/index.ts";
+export { Meter } from "./components/meter/index.ts";
+export type { MeterRootProps } from "./components/meter/index.ts";
+export { ProgressBar } from "./components/progress-bar/index.ts";
+export type { ProgressBarRootProps } from "./components/progress-bar/index.ts";
+export { ToggleGroup } from "./components/toggle-group/index.ts";
+export type { ToggleGroupRootProps, ToggleOption } from "./components/toggle-group/index.ts";
 export { Steps } from "./components/steps/index.ts";
 export type {
   StepsActionProps,
