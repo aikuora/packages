@@ -1,20 +1,27 @@
-# A maintainer starts a release by hand, from a tag release-please created when its pull request
-# merged; nothing starts it on its own. `suite` runs every check and test and packs the tagged
-# package; only if it passes does `publish` send that tarball to npm. `publish` alone holds the token
-# npm trusts, and it runs in the `release` environment, which only release tags may use: started
-# from a branch, the suite runs as a rehearsal and GitHub refuses `publish`, so nothing is published.
-# A failure publishes nothing, and its draft Release stays a draft.
+# Merging release-please's pull request tags each package that changed, and those tags start this
+# workflow on their own: release-please pushes them with the token of a GitHub App, since a tag
+# pushed with the workflow's own token starts no workflow. Each tag starts one run, which releases
+# only the package its tag names. `suite` runs every check and test and packs that package; only
+# if it passes does `publish` send that tarball to npm and publish the tag's draft Release.
+# `publish` alone holds the token npm trusts, and it runs in the `release` environment, which only
+# release tags may use. A failure publishes nothing, and its draft Release stays a draft. Started
+# by hand from a branch, the suite runs as a rehearsal and GitHub refuses `publish`.
 name: release
 
 on:
+  push:
+    # The packages' release tags, the same patterns as the `release` environment's tag policy.
+    tags: ['ui-v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One run at a time for each tag, never cancelled, so two runs never publish the same version at
+# once, and npm refuses a version already published. A rehearsal gives way to a newer one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   suite:
@@ -27,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The tag the run was started from names the package: `ui-v0.1.0` is packages/ui at 0.1.0.
+      # The tag that started the run names the package: `ui-v0.1.0` is packages/ui at 0.1.0.
       - id: tag
         env:
           REF_TYPE: ${{ github.ref_type }}
@@ -39,7 +46,7 @@ jobs:
           fi
           case "$REF_NAME" in
             ui-v*) ;;
-            *) echo "::error::$REF_NAME is not a release tag of a package; start the release from one"; exit 1 ;;
+            *) echo "::error::$REF_NAME is not a release tag of a package"; exit 1 ;;
           esac
           echo "tag=$REF_NAME" >> "$GITHUB_OUTPUT"
       # Ubuntu 24.04 forbids unprivileged user namespaces through AppArmor, and Chrome's sandbox,
