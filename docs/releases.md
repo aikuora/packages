@@ -17,14 +17,15 @@ provenance that ties it to the run that built it.
 The tags start the workflow because release-please pushes them with the App's token: a tag pushed
 with a workflow's own `GITHUB_TOKEN` would start no workflow. Each tag is its own push, so a merge
 that tags several packages starts one run for each, and each run releases only the package its tag
-names. Runs of the same tag wait for each other and are never cancelled, and npm refuses a version
-that is already published, so no version is published twice.
+names. Runs of the same tag never overlap and a run in progress is never cancelled, and npm refuses
+a version that is already published, so no version is published twice. `publish` also checks that
+the tag's draft Release exists before it publishes anything.
 
 `publish` is the only job that can ask GitHub for the token npm trusts (`id-token: write`), and it
 builds nothing: it publishes the tarball `suite` packed. The `release` environment lets only the
 packages' release tags use it, so a run started from a branch, even one whose copy of the workflow
-was changed, is refused before `publish` starts. A run started by hand from a branch is therefore
-only a rehearsal of the suite; it is never part of a release.
+was changed, is refused before `publish` starts. A run started by hand, from a branch or a tag, is
+only a rehearsal of the suite: only a tag's push gives `publish` a version to publish.
 
 If the suite fails, nothing is published and the Release stays a draft; the fix ships as the next
 version.
@@ -85,9 +86,9 @@ Replace `@aikuora/<name>` with the new package's name.
    Its status stays "Pending validation" until its first publish, which must happen before the date
    npm shows, about two days later.
 3. **Release it.** Add the package to `release-please-config.json`, its tag pattern to the `tags`
-   of `release.yml` and to the `release` environment's tag policy, and merge the release pull
-   request: its tag starts `release.yml`, as "From a merged change to a published version"
-   describes.
+   of `release.yml`, to the `case` of its `tag` step and to the `release` environment's tag policy,
+   and merge the release pull request: its tag starts `release.yml`, as "From a merged change to a
+   published version" describes.
 4. **Check the published version** with the commands in "Checking a published version".
 5. **Reject the throwaway staged version:** `npm stage list @aikuora/<name>`, then
    `npm stage reject <id>`.
