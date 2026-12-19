@@ -89,9 +89,10 @@ part of the theme API.
   `Detail`, `Action`), `Timeline` (`Root`, `Group`, `Heading`, `List`, `Item`, `Text`), `Trail`
   (`Root`, `Step`) and `ConnectionMap` (`Root`). A chart or a map says what it draws in words a
   screen reader reads. A chart draws each series in one of the theme's four chart colors
-  (`--ui-chart-1` to `--ui-chart-4`), the accent's mark and three hues apart from it, and how much a
-  heatmap's cell holds in four levels of one hue (`--ui-chart-level-1` to `--ui-chart-level-4`); a
-  chart with a plot takes a `density`, `comfortable` unless it is `compact`.
+  (`--ui-chart-1` to `--ui-chart-4`), the accent's mark and its hue turned at even steps, and how
+  much a heatmap's cell holds in four levels of one hue (`--ui-chart-level-1` to
+  `--ui-chart-level-4`); a chart with a plot takes a `density`, `comfortable` unless it is
+  `compact`.
   `Locale`, placed once at a page's root, sets the language in which every chart, meter and
   progress bar says its figures; drawn outside one, they throw.
   `Button` gains the `danger` variant, drawn in the theme's danger fill (`--ui-danger`), `Dialog`
