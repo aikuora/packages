@@ -3,7 +3,7 @@ import { userEvent } from "vite-plus/test/browser";
 
 import { expectAaContrast, focusRingOf, tabTo } from "../../testing/accessibility.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
-import { find } from "../../testing/read.ts";
+import { find, tokenAt } from "../../testing/read.ts";
 import { sameColor } from "../../testing/states.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
 import { Theme } from "../../theme/index.ts";
@@ -11,7 +11,7 @@ import { Button } from "./index.ts";
 
 afterEach(unmountAll);
 
-const VARIANTS = ["primary", "secondary", "ghost"] as const;
+const VARIANTS = ["primary", "secondary", "danger", "ghost"] as const;
 
 describe("Button", () => {
   it("is made of a root and an icon part", () => {
@@ -68,6 +68,22 @@ describe("Button", () => {
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard(" ");
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws a danger button in the theme's danger fill, apart from the primary one", () => {
+    const host = mount(
+      <Theme name="aikuora" mode="dark">
+        <Button.Root variant="danger">Revoke key</Button.Root>
+        <Button.Root variant="primary">Approve</Button.Root>
+      </Theme>,
+    );
+    const [danger, primary] = [...host.querySelectorAll("button")];
+    expect(
+      sameColor(getComputedStyle(danger!).backgroundColor, tokenAt(danger!, "--ui-danger")),
+    ).toBe(true);
+    expect(getComputedStyle(danger!).backgroundColor).not.toBe(
+      getComputedStyle(primary!).backgroundColor,
+    );
   });
 
   it("answers the pointer: hover changes the fill", async () => {

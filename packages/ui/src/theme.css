@@ -45,6 +45,10 @@
   --color-surface-press: var(--ui-surface-press);
   --color-surface-raised: var(--ui-surface-raised);
   --color-fill-disabled: var(--ui-fill-disabled);
+  --color-danger: var(--ui-danger);
+  --color-on-danger: var(--ui-on-danger);
+  --color-danger-hover: var(--ui-danger-hover);
+  --color-danger-press: var(--ui-danger-press);
   --font-ui: var(--ui-font-ui);
   --font-code: var(--ui-font-code);
   --text-meta: var(--ui-text-meta);

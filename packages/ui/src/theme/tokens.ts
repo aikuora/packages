@@ -104,6 +104,10 @@ export const tokenNames = [
   "--ui-surface-press",
   "--ui-surface-raised",
   "--ui-fill-disabled",
+  "--ui-danger",
+  "--ui-on-danger",
+  "--ui-danger-hover",
+  "--ui-danger-press",
   "--ui-gutter",
   "--ui-page-width",
 ] as const;

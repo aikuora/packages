@@ -3,8 +3,9 @@ import type { VariantProps } from "tailwind-variants";
 
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
-import { STATUS_LABELS, STATUS_SHAPES } from "./marks.tsx";
-import type { Status } from "./marks.tsx";
+import { STATUS_LABELS } from "../../primitives/status/index.ts";
+import type { Status } from "../../primitives/status/index.ts";
+import { STATUS_SHAPES } from "./marks.tsx";
 import { mark, pill } from "./pill.variants.ts";
 
 export type RootProps = PartProps<"span"> &

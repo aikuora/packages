@@ -74,3 +74,54 @@ describe("Dialog", () => {
     },
   );
 });
+
+describe("Dialog, at the side", () => {
+  it("is a sheet as tall as the screen at its end, its body scrolling and its footer at its foot", async () => {
+    const host = mount(
+      <Dialog.Root>
+        <Dialog.Trigger render={<Button.Root />}>Inbox</Dialog.Trigger>
+        <Dialog.Popup placement="side">
+          <Dialog.Header>
+            <Dialog.Title>Inbox</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <p style={{ height: "3000px" }}>Book meetings in Google Calendar?</p>
+          </Dialog.Body>
+          <Dialog.Footer>Only what needs a project admin.</Dialog.Footer>
+        </Dialog.Popup>
+      </Dialog.Root>,
+    );
+    await userEvent.click(find(host, "button"));
+    await expect.poll(dialog).not.toBeNull();
+    const box = dialog()!.getBoundingClientRect();
+    expect(box.height).toBeGreaterThan(window.innerHeight - 20);
+    expect(window.innerWidth - box.right).toBeLessThan(10);
+    const body = find(dialog()!, "p").parentElement!;
+    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    const footer = dialog()!.lastElementChild!;
+    expect(footer.getBoundingClientRect().bottom).toBeCloseTo(box.bottom, 0);
+    expect(getComputedStyle(footer).boxShadow).not.toBe("none");
+  });
+
+  it("draws a large title as a display line: larger than the usual one, in the display weight", async () => {
+    const host = mount(
+      <Dialog.Root>
+        <Dialog.Trigger render={<Button.Root />}>Inbox</Dialog.Trigger>
+        <Dialog.Popup placement="side">
+          <Dialog.Header>
+            <Dialog.Title size="lg">Inbox</Dialog.Title>
+            <Dialog.Title>Needs you</Dialog.Title>
+          </Dialog.Header>
+        </Dialog.Popup>
+      </Dialog.Root>,
+    );
+    await userEvent.click(find(host, "button"));
+    await expect.poll(dialog).not.toBeNull();
+    const [large, usual] = [...dialog()!.querySelectorAll("h2")].map((node) =>
+      getComputedStyle(node),
+    );
+    expect(Number.parseFloat(large!.fontSize)).toBeGreaterThan(Number.parseFloat(usual!.fontSize));
+    const display = getComputedStyle(dialog()!).getPropertyValue("--ui-weight-display").trim();
+    expect(large!.fontWeight).toBe(display);
+  });
+});

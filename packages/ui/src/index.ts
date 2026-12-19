@@ -11,6 +11,43 @@ export { Surface } from "./primitives/surface/index.ts";
 export type { SurfaceProps } from "./primitives/surface/index.ts";
 export { Text } from "./primitives/text/index.ts";
 export type { TextProps } from "./primitives/text/index.ts";
+export {
+  AlertGlyph,
+  ArrowRightGlyph,
+  BanGlyph,
+  BoltGlyph,
+  BrowserGlyph,
+  BuildingGlyph,
+  CalendarGlyph,
+  CheckGlyph,
+  ChevronDownGlyph,
+  ChevronRightGlyph,
+  ClockGlyph,
+  CloseGlyph,
+  CodeGlyph,
+  EyeGlyph,
+  EyeOffGlyph,
+  GrowthGlyph,
+  InboxGlyph,
+  KeyGlyph,
+  LayersGlyph,
+  LockGlyph,
+  MailGlyph,
+  MenuGlyph,
+  MoonGlyph,
+  MoreGlyph,
+  PenGlyph,
+  PersonGlyph,
+  PulseGlyph,
+  SafeGlyph,
+  SearchGlyph,
+  ShieldCheckGlyph,
+  SlidersGlyph,
+  SparkGlyph,
+  SpinnerGlyph,
+  SunGlyph,
+} from "./primitives/icon/index.ts";
+export type { GlyphProps } from "./primitives/icon/index.ts";
 export { Button } from "./components/button/index.ts";
 export type { ButtonIconProps, ButtonRootProps } from "./components/button/index.ts";
 export { Facts } from "./components/facts/index.ts";
@@ -32,6 +69,167 @@ export type {
 } from "./components/frame/index.ts";
 export { Pill } from "./components/pill/index.ts";
 export type { PillRootProps, PillStatus } from "./components/pill/index.ts";
+export { Status } from "./components/status/index.ts";
+export type { StatusMarkProps, StatusRootProps, StatusValue } from "./components/status/index.ts";
+export { Tile } from "./components/tile/index.ts";
+export type { TileRootProps } from "./components/tile/index.ts";
+export { Avatar } from "./components/avatar/index.ts";
+export type { AvatarRootProps } from "./components/avatar/index.ts";
+export { Count } from "./components/count/index.ts";
+export type { CountRootProps } from "./components/count/index.ts";
+export { AppBar } from "./components/app-bar/index.ts";
+export type {
+  AppBarBrandProps,
+  AppBarDividerProps,
+  AppBarItemProps,
+  AppBarNameProps,
+  AppBarNavProps,
+  AppBarOwnerProps,
+  AppBarRootProps,
+  AppBarToolsProps,
+} from "./components/app-bar/index.ts";
+export { PageHeader } from "./components/page-header/index.ts";
+export type {
+  PageHeaderActionsProps,
+  PageHeaderEyebrowProps,
+  PageHeaderLeadProps,
+  PageHeaderRootProps,
+  PageHeaderTitleProps,
+} from "./components/page-header/index.ts";
+export { Panel } from "./components/panel/index.ts";
+export type {
+  PanelBodyProps,
+  PanelHeaderProps,
+  PanelLinkProps,
+  PanelMetaProps,
+  PanelRootProps,
+  PanelTitleProps,
+} from "./components/panel/index.ts";
+export { Breadcrumbs } from "./components/breadcrumbs/index.ts";
+export type { BreadcrumbsItemProps, BreadcrumbsRootProps } from "./components/breadcrumbs/index.ts";
+export { FocusLayout } from "./components/focus-layout/index.ts";
+export type {
+  FocusLayoutActionsProps,
+  FocusLayoutBackProps,
+  FocusLayoutBodyProps,
+  FocusLayoutContextProps,
+  FocusLayoutEndProps,
+  FocusLayoutEyebrowProps,
+  FocusLayoutFooterProps,
+  FocusLayoutHeaderProps,
+  FocusLayoutHeadingProps,
+  FocusLayoutLeadProps,
+  FocusLayoutNoteProps,
+  FocusLayoutRootProps,
+  FocusLayoutSectionProps,
+  FocusLayoutSectionTitleProps,
+  FocusLayoutTitleProps,
+} from "./components/focus-layout/index.ts";
+export { ActionItem } from "./components/action-item/index.ts";
+export type {
+  ActionItemActionsProps,
+  ActionItemContentProps,
+  ActionItemContextProps,
+  ActionItemDescriptionProps,
+  ActionItemMediaProps,
+  ActionItemRootProps,
+  ActionItemTitleProps,
+} from "./components/action-item/index.ts";
+export { Flow } from "./components/flow/index.ts";
+export type {
+  FlowCaptionProps,
+  FlowNameProps,
+  FlowRootProps,
+  FlowStopProps,
+} from "./components/flow/index.ts";
+export { TagList } from "./components/tag-list/index.ts";
+export type {
+  TagListHintProps,
+  TagListItemProps,
+  TagListNameProps,
+  TagListRootProps,
+} from "./components/tag-list/index.ts";
+export { Statement } from "./components/statement/index.ts";
+export type {
+  StatementDescriptionProps,
+  StatementIconProps,
+  StatementRootProps,
+  StatementTitleProps,
+} from "./components/statement/index.ts";
+export { Quote } from "./components/quote/index.ts";
+export type { QuoteRootProps, QuoteSourceProps, QuoteTextProps } from "./components/quote/index.ts";
+export { Disclosure } from "./components/disclosure/index.ts";
+export type {
+  DisclosurePanelProps,
+  DisclosureRootProps,
+  DisclosureTriggerProps,
+} from "./components/disclosure/index.ts";
+export { KeyCard } from "./components/key-card/index.ts";
+export type {
+  KeyCardActionsProps,
+  KeyCardDetailsProps,
+  KeyCardHeaderProps,
+  KeyCardMaskedProps,
+  KeyCardNameProps,
+  KeyCardRootProps,
+  KeyCardState,
+  KeyCardStatusProps,
+} from "./components/key-card/index.ts";
+export { AccessList } from "./components/access-list/index.ts";
+export type {
+  AccessListAnswerProps,
+  AccessListDetailProps,
+  AccessListItemProps,
+  AccessListRootProps,
+  AccessListWhoProps,
+} from "./components/access-list/index.ts";
+export { Notice } from "./components/notice/index.ts";
+export type { NoticeIconProps, NoticeRootProps } from "./components/notice/index.ts";
+export { Stat } from "./components/stat/index.ts";
+export type {
+  StatDetailProps,
+  StatLabelProps,
+  StatRootProps,
+  StatUnitProps,
+  StatValueProps,
+} from "./components/stat/index.ts";
+export { BarChart } from "./components/bar-chart/index.ts";
+export type { BarChartRootProps } from "./components/bar-chart/index.ts";
+export { Meter } from "./components/meter/index.ts";
+export type {
+  MeterFigureProps,
+  MeterHeadProps,
+  MeterLabelProps,
+  MeterRootProps,
+  MeterTrackProps,
+  MeterValueProps,
+} from "./components/meter/index.ts";
+export { Steps } from "./components/steps/index.ts";
+export type {
+  StepsActionProps,
+  StepsDetailProps,
+  StepsItemProps,
+  StepsRootProps,
+  StepsTitleProps,
+} from "./components/steps/index.ts";
+export { Timeline } from "./components/timeline/index.ts";
+export type {
+  TimelineGroupProps,
+  TimelineHeadingProps,
+  TimelineItemProps,
+  TimelineListProps,
+  TimelineRootProps,
+  TimelineTextProps,
+} from "./components/timeline/index.ts";
+export { Trail } from "./components/trail/index.ts";
+export type { TrailRootProps, TrailStepProps } from "./components/trail/index.ts";
+export { ConnectionMap } from "./components/connection-map/index.ts";
+export type {
+  ConnectionMapNode,
+  ConnectionMapRootProps,
+  ConnectionMapState,
+  ConnectionMapTarget,
+} from "./components/connection-map/index.ts";
 export { Command } from "./components/command/index.ts";
 export type {
   CommandCollectionProps,
@@ -51,9 +249,11 @@ export type {
 } from "./components/command/index.ts";
 export { Dialog } from "./components/dialog/index.ts";
 export type {
+  DialogBodyProps,
   DialogCloseProps,
   DialogDescriptionProps,
   DialogFooterProps,
+  DialogHeaderProps,
   DialogPopupProps,
   DialogRootProps,
   DialogTitleProps,

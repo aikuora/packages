@@ -1,40 +1,8 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 
 import { cn } from "../../utils/cn.ts";
-
-/**
- * The glyphs the components draw, as System v2 draws them: a 16-unit grid, a 1.5 stroke in the
- * text's color, hidden from assistive technology, since the control around each one carries its name.
- */
-function Glyph({
-  className,
-  stroke = 1.5,
-  children,
-}: {
-  className?: string | undefined;
-  stroke?: number;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={stroke}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      className={cn("ak:size-4 ak:shrink-0", className)}
-    >
-      {children}
-    </svg>
-  );
-}
-
-interface GlyphProps {
-  className?: string | undefined;
-}
+import { Glyph } from "./glyph.tsx";
+import type { GlyphProps } from "./glyph.tsx";
 
 export function SearchGlyph({ className }: GlyphProps): ReactElement {
   return (

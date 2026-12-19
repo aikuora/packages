@@ -1,0 +1,41 @@
+import * as examples from "./examples.tsx";
+
+# BarChart
+
+How much there was in each of a few periods, such as the actions of the last 14 days, as thin bars
+from one baseline, the period going on lit.
+
+## Usage
+
+`values` holds one figure per bar, the oldest first, and `labels` names each bar's period, one per
+value. `unit` says what one figure counts and `label` names the chart. Each bar is as tall as its
+share of the largest value; a period with nothing is a line on the baseline, so it reads as none
+rather than missing. Under the pointer a bar is a step stronger and says its period and its figure.
+
+<Example of={examples.Actions} title="Actions per day" />
+
+### Charts side by side
+
+One chart draws one series, in the ink. Several series are several charts, side by side, never
+stacked in colors. `max` sets the value a full bar stands for, so charts with the same `max`
+compare, and `height` sets the height of a full bar in pixels.
+
+<Example of={examples.Shared} title="Calls per system, on one scale" />
+
+### A period that is over
+
+The last bar is lit as the period going on. `current={false}` draws it as the others, for a chart
+whose periods are all over.
+
+<Example of={examples.Past} title="Last week" />
+
+## API
+
+<Api of="BarChart" />
+
+## Accessibility
+
+The chart is a `figure` named by `label`. The bars are hidden from a screen reader, which reads
+every period and its figure from a table in their place, so nothing is told by the drawing alone.
+The words in the tooltip reach AA contrast in both themes and both modes. In forced colors each bar
+keeps its edge, since its fill goes.

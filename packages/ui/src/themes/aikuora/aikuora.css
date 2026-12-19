@@ -120,6 +120,10 @@
     --ui-surface-press: var(--ui-surface-1);
     --ui-surface-raised: var(--ui-surface-2);
     --ui-fill-disabled: color-mix(in oklab, var(--ui-ink) 5%, transparent);
+    --ui-danger: var(--ui-status-bad);
+    --ui-on-danger: var(--ui-near-black);
+    --ui-danger-hover: color-mix(in oklab, var(--ui-danger), white 10%);
+    --ui-danger-press: color-mix(in oklab, var(--ui-danger), black 6%);
     --ui-gutter: 16px;
     --ui-page-width: 720px;
   }
@@ -174,9 +178,9 @@
     );
     --ui-accent-mark: oklch(0.62 0.195 40);
     --ui-focus: color-mix(in oklab, var(--ui-accent-mark) 55%, var(--ui-ink));
-    --ui-status-ok-ink: oklch(0.545 0.1 120);
-    --ui-status-bad-ink: oklch(0.56 0.13 30);
-    --ui-status-wait-ink: oklch(0.55 0.112 85);
+    --ui-status-ok-ink: oklch(0.51 0.1 120);
+    --ui-status-bad-ink: oklch(0.53 0.13 30);
+    --ui-status-wait-ink: oklch(0.51 0.112 85);
     --ui-shadow-accent:
       inset 0 1px 0 oklch(1 0 0 / 0.35), 0 0 0 1px oklch(0 0 0 / 0.05),
       0 1px 2px oklch(0 0 0 / 0.14);

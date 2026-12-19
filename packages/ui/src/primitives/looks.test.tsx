@@ -7,12 +7,14 @@ import { sameColor } from "../testing/states.ts";
 import { Theme } from "../theme/index.ts";
 import { cn } from "../utils/cn.ts";
 import { fieldSurface } from "./field/index.ts";
-import { AlertGlyph, CheckGlyph, SearchGlyph, SpinnerGlyph } from "./icon/index.ts";
+import * as glyphs from "./icon/index.ts";
 import { caption, fieldLabel, groupLabel } from "./label/index.ts";
 import { message } from "./message/index.ts";
 import { optionRow } from "./option/index.ts";
 import { overlaySurface } from "./overlay/index.ts";
 import { scrim } from "./scrim/index.ts";
+import { statusInk, statusTint } from "./status/index.ts";
+import { tile } from "./tile/index.ts";
 import { segment, segmentedGroup } from "./segmented/index.ts";
 import { separator } from "./separator/index.ts";
 
@@ -34,12 +36,15 @@ const style = (element: Element) => getComputedStyle(element);
 
 describe("the glyphs", () => {
   it("are hidden from a screen reader and drawn in the text's color", () => {
-    for (const glyph of [<SearchGlyph />, <CheckGlyph />, <SpinnerGlyph />, <AlertGlyph />]) {
-      const svg = draw(<span style={{ color: "rgb(1, 2, 3)" }}>{glyph}</span>).querySelector(
-        "svg",
-      )!;
-      expect(svg.getAttribute("aria-hidden")).toBe("true");
-      expect(svg.getAttribute("focusable")).toBe("false");
+    for (const [name, Glyph] of Object.entries(glyphs)) {
+      const svg = draw(
+        <span style={{ color: "rgb(1, 2, 3)" }}>
+          <Glyph />
+        </span>,
+      ).querySelector("svg")!;
+      expect(svg.getAttribute("aria-hidden"), name).toBe("true");
+      expect(svg.getAttribute("focusable"), name).toBe("false");
+      expect(getComputedStyle(svg).color, name).toBe("rgb(1, 2, 3)");
     }
   });
 });
@@ -100,7 +105,7 @@ describe("the field's label and the message under a control", () => {
     const slots = message({ tone: "error" });
     const error = draw(
       <p className={slots.root()}>
-        <AlertGlyph className={slots.mark()} />
+        <glyphs.AlertGlyph className={slots.mark()} />
         <span>Too short.</span>
       </p>,
     );
@@ -170,5 +175,33 @@ describe("the segmented group", () => {
     expect(active).not.toBe(resting);
     expect(checked).toBe(active);
     expect(style(group).boxShadow).not.toBe("none");
+  });
+});
+
+describe("the status inks and tints", () => {
+  it("give each status an ink and a ground of its own, and none a neutral ground", () => {
+    const statuses = ["success", "failure", "waiting"] as const;
+    const inks = statuses.map(
+      (status) => style(draw(<p className={statusInk({ status })}>A</p>)).color,
+    );
+    const grounds = statuses.map(
+      (status) => style(draw(<p className={statusTint({ status })}>A</p>)).backgroundColor,
+    );
+    expect(new Set(inks).size).toBe(3);
+    expect(new Set(grounds).size).toBe(3);
+    const neutral = draw(<p className={statusTint({ status: "neutral" })}>A</p>);
+    expect(style(neutral).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(style(neutral).boxShadow).not.toBe("none");
+  });
+});
+
+describe("the tile", () => {
+  it("is a lit square by default and a circle when round, sized from its scale", () => {
+    const square = draw(<span className={tile()}>M</span>);
+    const round = draw(<span className={tile({ shape: "round", size: "sm" })}>M</span>);
+    expect(style(square).width).toBe("36px");
+    expect(style(square).backgroundImage).not.toBe("none");
+    expect(style(round).width).toBe("28px");
+    expect(Number.parseFloat(style(round).borderTopLeftRadius)).toBeGreaterThanOrEqual(14);
   });
 });

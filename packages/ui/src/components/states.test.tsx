@@ -12,7 +12,7 @@ import { Field } from "./field/index.ts";
 
 afterEach(unmountAll);
 
-const VARIANTS = ["primary", "secondary", "ghost"] as const;
+const VARIANTS = ["primary", "secondary", "danger", "ghost"] as const;
 const TONES = ["base", "raised", "overlay", "sunk"] as const;
 
 // What the pressed state paints: the fill and ink of each variant's `active:` rule, set by hand
@@ -20,6 +20,7 @@ const TONES = ["base", "raised", "overlay", "sunk"] as const;
 const PRESSED = {
   primary: { backgroundColor: "var(--ui-accent-press)" },
   secondary: { backgroundColor: "var(--ui-surface-press)" },
+  danger: { backgroundColor: "var(--ui-danger-press)" },
   ghost: { backgroundColor: "var(--ui-press)", color: "var(--ui-ink)" },
 } as const;
 

@@ -1,0 +1,39 @@
+import * as examples from "./examples.tsx";
+
+# Meter
+
+How much of a limit is used, such as the emails sent today of the ones that may be sent.
+
+## Usage
+
+`Meter.Root` takes `value` and `max`. `Meter.Label` says what it measures and `Meter.Value` says the
+amounts in words, the one used in a `Meter.Figure`; `Meter.Head` sets the two on one line, above
+the `Meter.Track`, whose bar fills as far as the share used. `aria-valuetext` on the root says the
+amounts the way `Meter.Value` does.
+
+<Example of={examples.Calm} title="Emails sent today" />
+
+### Near the limit
+
+From 80% of `max` the bar takes the waiting ink, so nearing the limit shows before it is reached.
+`near` sets that share, from 0 to 1.
+
+<Example of={examples.Near} title="Near today's limit" />
+
+### Several limits
+
+Meters stacked compare one limit each; each says its own amounts.
+
+<Example of={examples.Limits} title="Each system's limit" />
+
+## API
+
+<Api of="Meter" />
+
+## Accessibility
+
+The root is a `meter`, named by its label, with its value, minimum and maximum. A screen reader
+hears the amounts from `aria-valuetext`, so `Meter.Value` is hidden from it and nothing is said
+twice; without `aria-valuetext` it hears a percentage. Nearing the limit is told by the figures as
+well as the bar's color. The words reach AA contrast in both themes and both modes, and in forced
+colors the bar keeps its edge.
