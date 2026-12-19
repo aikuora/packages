@@ -5,20 +5,23 @@
 # if it passes does `publish` send that tarball to npm and publish the tag's draft Release.
 # `publish` alone holds the token npm trusts, and it runs in the `release` environment, which only
 # release tags may use. A failure publishes nothing, and its draft Release stays a draft. Started
-# by hand from a branch, the suite runs as a rehearsal and GitHub refuses `publish`.
+# by hand, from a branch or a tag, the suite runs only as a rehearsal: `publish` then has no tag,
+# and from a branch GitHub refuses it too.
 name: release
 
 on:
   push:
-    # The packages' release tags, the same patterns as the `release` environment's tag policy.
+    # The packages' release tags. The same patterns are in the `tag` step below and in the
+    # `release` environment's tag policy, and all three change together.
     tags: ['ui-v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One run at a time for each tag, never cancelled, so two runs never publish the same version at
-# once, and npm refuses a version already published. A rehearsal gives way to a newer one.
+# Runs of the same tag never overlap and a run in progress is never cancelled, so two runs never
+# publish the same version at once, and npm refuses a version already published. A rehearsal in
+# progress gives way to a newer one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
@@ -34,14 +37,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The tag that started the run names the package: `ui-v0.1.0` is packages/ui at 0.1.0.
+      # The tag whose push started the run names the package: `ui-v0.1.0` is packages/ui at 0.1.0.
+      # A run started by hand names none, so it publishes nothing.
       - id: tag
         env:
-          REF_TYPE: ${{ github.ref_type }}
+          EVENT: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "$REF_TYPE" != tag ]; then
-            echo "::notice::Started from a branch: the suite runs, and the release environment refuses publish"
+          if [ "$EVENT" != push ]; then
+            echo "::notice::Started by hand: the suite runs as a rehearsal, and nothing is published"
             exit 0
           fi
           case "$REF_NAME" in
@@ -112,6 +116,11 @@ jobs:
         with:
           name: package
           path: ${{ runner.temp }}/package
+      # The tag's draft Release must exist before anything is published, so a release-please run
+      # that pushed the tag but never drafted its Release publishes nothing.
+      - run: test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm publish "$RUNNER_TEMP"/package/*.tgz --access public --provenance
       - run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
         env:
