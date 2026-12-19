@@ -17,15 +17,15 @@ provenance that ties it to the run that built it.
 The tags start the workflow because release-please pushes them with the App's token: a tag pushed
 with a workflow's own `GITHUB_TOKEN` would start no workflow. Each tag is its own push, so a merge
 that tags several packages starts one run for each, and each run releases only the package its tag
-names. Runs of the same tag never overlap and a run in progress is never cancelled, and npm refuses
-a version that is already published, so no version is published twice. `publish` also checks that
-the tag's draft Release exists before it publishes anything.
+names. Runs of the same tag's push never overlap and a run in progress is never cancelled, and npm
+refuses a version that is already published, so no version is published twice. `publish` also
+checks that the tag's draft Release exists before it publishes anything.
 
 `publish` is the only job that can ask GitHub for the token npm trusts (`id-token: write`), and it
 builds nothing: it publishes the tarball `suite` packed. The `release` environment lets only the
 packages' release tags use it, so a run started from a branch, even one whose copy of the workflow
 was changed, is refused before `publish` starts. A run started by hand, from a branch or a tag, is
-only a rehearsal of the suite: only a tag's push gives `publish` a version to publish.
+only a rehearsal of the suite: only a tag's push names a package, so `publish` is skipped.
 
 If the suite fails, nothing is published and the Release stays a draft; the fix ships as the next
 version.
