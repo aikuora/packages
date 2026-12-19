@@ -48,8 +48,8 @@ part of the theme API.
   a control (`message`), the separator, the segmented group (`segmented`), the focus ring (`focus`),
   the glyphs (`icon`), a status's ink and tint (`status`), the small square or round that holds a
   glyph or letters (`tile`), the thin track and its bar (`track`), what the charts share (`chart`:
-  the scales, box, marks, figure, category chart, legends and drawing) and the pointer and keyboard
-  handling of the charts (`interaction`). Every glyph is exported too, as `MailGlyph`, `KeyGlyph` and
+  the scales, box, marks, figure, category chart, legends and drawing) and the looks of a pressable
+  piece under the pointer and when chosen (`interaction`). Every glyph is exported too, as `MailGlyph`, `KeyGlyph` and
   the rest, each drawn in the color of the text around it.
 - **Components, made of parts under one name:** `Button` (`Root`, `Icon`), `Facts` (`Root`, `Item`,
   `Label`, `Value`), `Pill` (`Root`) and `Frame` (`Root`, `Header`, `Logo`, `Content`).

@@ -56,7 +56,8 @@
     --ui-nav-height: 56px;
     /* A chart's series, in their order: the accent's mark, then three steps of it toward the ink,
        so a chart reads as one family and its first series leads; every step stands at 3:1 or more
-       on the ground and the surfaces in both modes, as a mark must, and no two are too close. */
+       on the ground and the surfaces in both modes, as a mark must; neighboring steps differ in
+       lightness by less than 3:1, so the shade alone does not tell two series apart. */
     --ui-chart-1: var(--ui-accent-mark);
     --ui-chart-2: color-mix(in oklab, var(--ui-accent-mark) 68%, var(--ui-ink));
     --ui-chart-3: color-mix(in oklab, var(--ui-accent-mark) 40%, var(--ui-ink));
