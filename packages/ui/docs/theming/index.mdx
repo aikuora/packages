@@ -30,8 +30,11 @@ header is that choice for every page.
 `tokens` sets any `--ui-` property for the subtree of that `Theme` alone, and the values derived
 from it follow: a new `--ui-accent` also changes the accent's hover, pressed and focus colors, though the ink drawn on it is yours to set with `--ui-on-accent`. The four colors a chart draws its
 series in, `--ui-chart-1` to `--ui-chart-4`, are the accent's mark and three hues apart from it,
-each of the three taking a lightness away from the mark's, so the series stay told apart, also with
-color blindness, whatever the accent; each stands at 3:1 on the ground in the package's themes. The
+each of the three taking a lightness away from the mark's. With each theme's own accent and the
+accents on these pages, the series stay told apart, also with color blindness, and the three hues
+stand at 3:1 on the ground; an accent of your own near one of the three hues can bring two series
+close. Browsers that can't derive one color from another with `mod()`, such as Chrome before 125 or
+Safari before 18, draw the three hues as the theme's own accent gives them, whatever the accent. The
 four levels a heatmap draws how much a cell holds in, `--ui-chart-level-1` to `--ui-chart-level-4`,
 are steps of the mark toward the ink, one hue, so more reads as more of one thing.
 

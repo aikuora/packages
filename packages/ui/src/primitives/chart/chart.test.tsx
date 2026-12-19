@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { measured, mountChart } from "../../testing/charts.tsx";
 import { contrastRatio, toRgba } from "../../testing/colors.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
-import { find, tokenAt } from "../../testing/read.ts";
+import { find, tokenAt, unconditionalAt } from "../../testing/read.ts";
 import { THEME_MODES } from "../../testing/themes.ts";
 import { tooClose } from "../../testing/vision.ts";
 import { Theme } from "../../theme/index.ts";
@@ -109,6 +109,30 @@ describe("the colors of a chart's series", () => {
         "[data-testid=theme]",
       );
       expect(tooClose(SERIES.map((mark) => toRgba(tokenAt(theme, mark)))), label).toEqual([]);
+    },
+  );
+
+  // A browser that can't derive a color with mod() draws the three past the mark as fixed; with the
+  // theme's own accent they must be the very colors the others derive.
+  it.each(THEME_MODES)(
+    "past the first, are fixed as the theme's accent derives them, in $label",
+    ({ name, mode, label }) => {
+      const theme = find(
+        mount(<Theme name={name} mode={mode} data-testid="theme" />),
+        "[data-testid=theme]",
+      );
+      const apart = SERIES.slice(1).flatMap((mark) => {
+        const fixed = toRgba(unconditionalAt(theme, mark));
+        const derived = toRgba(tokenAt(theme, mark));
+        const off = Math.max(...fixed.map((channel, at) => Math.abs(channel - (derived[at] ?? 0))));
+        return off > 1 ? [{ mark, fixed, derived }] : [];
+      });
+      expect(apart, label).toEqual([]);
+      // This Chromium derives them, so the two compared are not the fixed ones twice.
+      const fixedHere = SERIES.slice(1).filter(
+        (mark) => !tokenAt(theme, mark).startsWith("oklch(from"),
+      );
+      expect(fixedHere, label).toEqual([]);
     },
   );
 });

@@ -90,7 +90,7 @@ describe("the colors of a chart's series, with every accent the header offers", 
   );
 
   // The first is the accent's own mark, whose contrast is the accent's; the other three are the
-  // theme's, and stand at 3:1 on every ground whatever the accent.
+  // theme's, and stand at 3:1 on every ground with each of these accents.
   it.each(CASES)(
     "stand at 3:1 or more on every ground past the first: $label",
     async ({ label, theme, mode, tokens }) => {
