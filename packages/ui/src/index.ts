@@ -30,6 +30,7 @@ export {
   ClockGlyph,
   CloseGlyph,
   CodeGlyph,
+  CopyGlyph,
   EyeGlyph,
   EyeOffGlyph,
   GrowthGlyph,
@@ -46,6 +47,7 @@ export {
   PulseGlyph,
   SafeGlyph,
   SearchGlyph,
+  SendGlyph,
   ShieldCheckGlyph,
   SlidersGlyph,
   SparkGlyph,
@@ -386,3 +388,10 @@ export type {
   ReferenceTableRowProps,
   ReferenceTableTypeProps,
 } from "./components/reference-table/index.ts";
+export * from "./components/chat-message/index.ts";
+export * from "./components/agent-turn/index.ts";
+export * from "./components/working/index.ts";
+export * from "./components/composer/index.ts";
+export * from "./components/approval-card/index.ts";
+export * from "./components/one-time-secret/index.ts";
+export * from "./components/item-list/index.ts";

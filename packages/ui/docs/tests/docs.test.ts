@@ -15,15 +15,19 @@ const PAGES = [
   "access-list",
   "action-item",
   "activity-strip",
+  "agent-turn",
   "app-bar",
+  "approval-card",
   "avatar",
   "bar-chart",
   "breadcrumbs",
   "button",
   "calendar-heatmap",
+  "chat-message",
   "code-block",
   "command",
   "comparison-chart",
+  "composer",
   "connection-map",
   "count",
   "dialog",
@@ -37,6 +41,7 @@ const PAGES = [
   "funnel-chart",
   "glyphs",
   "heatmap-chart",
+  "item-list",
   "kbd",
   "key-card",
   "line-chart",
@@ -47,6 +52,7 @@ const PAGES = [
   "mode-switch",
   "nav-list",
   "notice",
+  "one-time-secret",
   "page-header",
   "panel",
   "pie-chart",
@@ -73,6 +79,7 @@ const PAGES = [
   "toc",
   "toggle-group",
   "trail",
+  "working",
   "showcase",
 ];
 /** The pages whose examples open a popup, the role of what it opens, and which example opens it. */
@@ -414,7 +421,7 @@ describe("the search field, in each of its states", () => {
 /** Scans each field's control of a page at rest, under the pointer and focused. */
 async function scanControls(page: Page, where: string): Promise<string[]> {
   const violations: string[] = [];
-  const controls = page.locator(`${LIVE} input:not([disabled])`);
+  const controls = page.locator(`${LIVE} :is(input, textarea):not([disabled])`);
   for (let index = 0; index < (await controls.count()); index += 1) {
     const control = controls.nth(index);
     await control.scrollIntoViewIfNeeded();
@@ -428,19 +435,22 @@ async function scanControls(page: Page, where: string): Promise<string[]> {
 }
 
 describe("a field, in each of its states", () => {
-  it("finds no violation at rest, under the pointer and focused, in both themes and both modes", async () => {
-    const { page } = await open("field/");
-    const violations: string[] = [];
-    for (const mode of MODES) {
-      await setMode(page, mode);
-      for (const theme of THEMES) {
-        await choose(page, theme);
-        violations.push(...(await scanControls(page, `${theme}, ${mode}`)));
+  it.each(["field", "composer"])(
+    "finds no violation on /ui/%s/ at rest, under the pointer and focused, in both themes and both modes",
+    async (slug) => {
+      const { page } = await open(`${slug}/`);
+      const violations: string[] = [];
+      for (const mode of MODES) {
+        await setMode(page, mode);
+        for (const theme of THEMES) {
+          await choose(page, theme);
+          violations.push(...(await scanControls(page, `${theme}, ${mode}`)));
+        }
       }
-    }
-    expect(violations).toEqual([]);
-    await page.close();
-  });
+      expect(violations).toEqual([]);
+      await page.close();
+    },
+  );
 });
 
 /** What a scan found, one line per element. */

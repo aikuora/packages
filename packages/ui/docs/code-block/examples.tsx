@@ -23,3 +23,14 @@ export function LongLine() {
     </CodeBlock.Root>
   );
 }
+
+export function Wrapped() {
+  return (
+    <CodeBlock.Root className="w-full max-w-80">
+      <CodeBlock.Label>Public key</CodeBlock.Label>
+      <CodeBlock.Pre wrap>
+        <code>MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE</code>
+      </CodeBlock.Pre>
+    </CodeBlock.Root>
+  );
+}

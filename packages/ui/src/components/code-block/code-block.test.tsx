@@ -57,6 +57,23 @@ describe("CodeBlock", () => {
     expect(focusRingOf(pre).drawn).toBe(true);
   });
 
+  it("with wrap, breaks a long line inside the block, which then needs no focus to scroll", () => {
+    const host = mount(
+      <CodeBlock.Root style={{ width: "240px" }}>
+        <CodeBlock.Label>Secret</CodeBlock.Label>
+        <CodeBlock.Pre wrap>
+          <code>{`sk_${"b7e2c9f43a1d4f6e8c0591d2a7e4f3b6".repeat(3)}`}</code>
+        </CodeBlock.Pre>
+      </CodeBlock.Root>,
+    );
+    const pre = find(host, "pre");
+    expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
+    expect(find(host, "pre > code").getBoundingClientRect().height).toBeGreaterThan(
+      Number.parseFloat(getComputedStyle(pre).lineHeight) * 2,
+    );
+    expect(pre.hasAttribute("tabindex")).toBe(false);
+  });
+
   it.each(THEME_MODES)("reads at AA contrast in $label", ({ name, mode }) => {
     const host = mount(
       <Theme name={name} mode={mode}>

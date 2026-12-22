@@ -65,11 +65,12 @@ part of the theme API.
   `Swatch`, a dot of an accent (`Root`), `ModeSwitch`, the choice of dark or light (`Root`), and
   `NavList`, a site's list of pages (`Root`, `Group`, `Title`, `List`, `Item`, `Toggle`), and what
   a page of documentation is made of: `Prose` (`Root`, `Heading`, `Paragraph`, `List`, `Item`,
-  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`), `Example`, a live example with its
-  source (`Root`, `Preview`, `Code`), and `ReferenceTable`, for API and reference data (`Root`,
-  `Head`, `Column`, `Group`, `Row`, `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button`
-  gains `square`, and `Frame` gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn
-  at the end of the document, yet in the theme, the mode and the overrides around its trigger.
+  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`, which scrolls a long line or,
+  with `wrap`, breaks it), `Example`, a live example with its source (`Root`, `Preview`, `Code`),
+  and `ReferenceTable`, for API and reference data (`Root`, `Head`, `Column`, `Group`, `Row`,
+  `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button` gains `square`, and `Frame`
+  gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn at the end of the document,
+  yet in the theme, the mode and the overrides around its trigger.
 - **For an application's pages, such as a console where a person governs what an AI may do:**
   `Status`, a state's mark and its words (`Mark`, `Root`), `Tile` (`Root`), `Avatar` (`Root`),
   `Count` (`Root`), `AppBar` (`Root`, `Brand`, `Divider`, `Owner`, `Name`, `Nav`, `Item`, `Tools`),
@@ -98,6 +99,19 @@ part of the theme API.
   `Button` gains the `danger` variant, drawn in the theme's danger fill (`--ui-danger`), `Dialog`
   gains `placement="side"`, a sheet at the screen's end, with `Header` and `Body`, and a `size="lg"`
   title, and `Facts` gains `layout="table"`.
+- **For a conversation between a person and an agent:** `ChatMessage`, a person's message and
+  whether it was never sent (`Root`, `Text`, `Unsent`), `AgentTurn`, all an agent said and asked in
+  a turn, under one mark (`Root`, `Mark`, `Content`, `Name`, `Text`), `Working`, a sign that
+  something is under way, which a screen reader is told (`Root`), `Composer`, a message field and
+  its send button, held with the reason said in the field (`Root`, `Input`, `Send`), and
+  `ApprovalCard`, a request to approve an effect in its five states, waiting, approving, approved,
+  rejected and expired, which opens on the question and each value exactly as it would leave, as
+  JSON, and folds the request's detail under a closed "Details" (`Root`, `Header`, `Icon`,
+  `Status`, `Title`, `Lead`, `Body`, `Value`, `Details`, `Answers`, `Approve`, `Reject`, `Note`).
+- **For an app's settings:** `OneTimeSecret`, a secret shown once, with a button that copies it
+  and says so or that the browser refused (`Root`, `Value`, `Copy`, `Notice`), and `ItemList`,
+  things one to a row, each a mark, a name or an identifier, a detail line and an action, and what
+  to say with no item (`Root`, `Item`, `Mark`, `Content`, `Name`, `Detail`, `Action`, `Empty`).
 
 Each part takes `render` to draw another element, and a `className` that wins over its own classes.
 Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA

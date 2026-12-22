@@ -3,9 +3,11 @@ export {
   CheckGlyph,
   ChevronDownGlyph,
   CloseGlyph,
+  CopyGlyph,
   MenuGlyph,
   MoonGlyph,
   SearchGlyph,
+  SendGlyph,
   SpinnerGlyph,
   SunGlyph,
 } from "./icon.tsx";

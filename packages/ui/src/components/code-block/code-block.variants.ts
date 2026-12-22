@@ -14,8 +14,10 @@ export const label = tv({
  * The code: monochrome, ink for keywords and grey for the rest, on a well a step below the frame.
  * Each `--code-` property is the one a highlighter writes on its tokens, Shiki's CSS-variables
  * theme among them, so highlighted code follows the theme and the mode. A line longer than the block
- * scrolls inside it, with an edge in the strong rule on the side where more of the line waits. The
- * `code` inside takes the block's code face, whatever a page's base styles give a `code`.
+ * scrolls inside it, with an edge in the strong rule on the side where more of the line waits;
+ * `wrap` breaks it inside the block instead, anywhere, so a value read whole, such as a secret, never
+ * hides a part of itself. The `code` inside takes the block's code face, whatever a page's base
+ * styles give a `code`.
  */
 export const pre = tv({
   base: [
@@ -31,9 +33,16 @@ export const pre = tv({
     "ak:[tab-size:2] ak:overflow-x-auto ak:[scrollbar-width:thin]",
     "ak:[scrollbar-color:var(--ui-rule-strong)_transparent]",
     "ak:[background:linear-gradient(to_right,var(--ui-surface-sunk),transparent)_left/24px_100%_no-repeat_local,linear-gradient(to_left,var(--ui-surface-sunk),transparent)_right/24px_100%_no-repeat_local,linear-gradient(to_right,var(--ui-rule-strong),transparent)_left/10px_100%_no-repeat_scroll,linear-gradient(to_left,var(--ui-rule-strong),transparent)_right/10px_100%_no-repeat_scroll,var(--ui-surface-sunk)]",
-    "ak:[&>code]:block ak:[&>code]:w-max ak:[&>code]:min-w-full ak:[&>code]:rounded-none",
+    "ak:[&>code]:block ak:[&>code]:min-w-full ak:[&>code]:rounded-none",
     "ak:[&>code]:bg-transparent ak:[&>code]:p-0 ak:[&>code]:text-[1em] ak:[&>code]:text-inherit",
     "ak:[&>code]:font-[inherit]",
     focusRing,
   ],
+  variants: {
+    wrap: {
+      false: "ak:[&>code]:w-max",
+      true: "ak:whitespace-pre-wrap ak:wrap-anywhere ak:[&>code]:w-auto",
+    },
+  },
+  defaultVariants: { wrap: false },
 });
