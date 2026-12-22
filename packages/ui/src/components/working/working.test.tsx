@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { expectAaContrast } from "../../testing/accessibility.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
@@ -19,10 +19,24 @@ describe("Working", () => {
     expect(words.textContent).toBe("Working on it…");
   });
 
-  it("tells a screen reader its words through a live region already in the page", async () => {
+  it("tells a screen reader its words through a live region already in the page, empty", async () => {
+    const changes: MutationRecord[] = [];
+    const watch = new MutationObserver((records) => changes.push(...records));
+    watch.observe(document.body, { childList: true, subtree: true });
+    onTestFinished(() => watch.disconnect());
     const host = mount(<Working.Root>Checking your calendar…</Working.Root>);
     const region = find(host, "[role=status]");
     await expect.poll(() => region.textContent).toBe("Checking your calendar…");
+    changes.push(...watch.takeRecords());
+    // Only a change made while the region is in the body reaches this watch, so a region drawn
+    // with its words already in it leaves none here.
+    const filled = changes
+      .filter((change) => change.target === region)
+      .map((change) => ({
+        before: change.removedNodes.length,
+        after: [...change.addedNodes].map((node) => node.textContent),
+      }));
+    expect(filled).toEqual([{ before: 0, after: ["Checking your calendar…"] }]);
     expect(region.getBoundingClientRect().width).toBeLessThanOrEqual(1);
   });
 

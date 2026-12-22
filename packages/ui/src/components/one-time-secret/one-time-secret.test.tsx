@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { CheckGlyph } from "../../primitives/icon/index.ts";
@@ -84,6 +84,20 @@ describe("OneTimeSecret", () => {
     expect(row.classList.contains("wide")).toBe(false);
     expect(getComputedStyle(row).display).toBe("flex");
     expect(getComputedStyle(row).alignItems).toBe("center");
+  });
+
+  it("says it couldn't be copied where the page has no clipboard, as one served without TLS", async () => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    onTestFinished(() => {
+      Reflect.deleteProperty(navigator, "clipboard");
+    });
+    expect(navigator.clipboard).toBeUndefined();
+    const host = mount(secret());
+    await userEvent.click(button(host));
+    await expect
+      .poll(() => said(host).textContent)
+      .toBe("It couldn’t be copied. Select it and copy it by hand.");
+    expect(button(host).textContent).toBe("Copy secret");
   });
 
   it("follows a copied state kept outside", () => {
