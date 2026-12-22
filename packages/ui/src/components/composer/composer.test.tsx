@@ -2,6 +2,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
+import { ArrowRightGlyph, SendGlyph } from "../../primitives/icon/index.ts";
 import { expectAaContrast, focusRingOf, tabTo } from "../../testing/accessibility.ts";
 import { contrastRatio, groundOf, over, toRgba } from "../../testing/colors.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
@@ -33,6 +34,22 @@ describe("Composer", () => {
     expect(send(host).getAttribute("aria-label")).toBe("Send");
     expect(send(host).querySelector("svg")).not.toBeNull();
     expect(field(host).rows).toBe(2);
+  });
+
+  it("draws an arrow on its button, unless given another glyph", () => {
+    const drawn = (host: HTMLElement) => find(host, "svg").innerHTML;
+    const arrow = drawn(mount(<ArrowRightGlyph />));
+    const plane = drawn(mount(<SendGlyph />));
+    expect(drawn(send(mount(composer())))).toBe(arrow);
+    const own = mount(
+      <Composer.Root>
+        <Composer.Input />
+        <Composer.Send>
+          <SendGlyph />
+        </Composer.Send>
+      </Composer.Root>,
+    );
+    expect(drawn(send(own))).toBe(plane);
   });
 
   it("sends what was written, trimmed, then empties itself", async () => {

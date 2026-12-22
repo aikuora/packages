@@ -1,7 +1,7 @@
 import { createContext, use, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 
-import { SendGlyph } from "../../primitives/icon/index.ts";
+import { ArrowRightGlyph } from "../../primitives/icon/index.ts";
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { Button } from "../button/index.ts";
@@ -117,7 +117,7 @@ export type SendProps = Omit<ButtonRootProps, "type" | "disabled"> & {
 };
 
 /**
- * The button that sends the message: a paper plane in the accent, unless you give it another glyph.
+ * The button that sends the message: an arrow in the accent, unless you give it another glyph.
  * It is turned off while the composer is held or its message is empty.
  */
 export function Send({ label = "Send", children, className, ...rest }: SendProps): ReactElement {
@@ -133,7 +133,7 @@ export function Send({ label = "Send", children, className, ...rest }: SendProps
       disabled={held !== undefined || value.trim() === ""}
       className={look.send({ className })}
     >
-      {children ?? <SendGlyph />}
+      {children ?? <ArrowRightGlyph />}
     </Button.Root>
   );
 }
