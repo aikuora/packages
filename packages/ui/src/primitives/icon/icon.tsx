@@ -73,6 +73,25 @@ export function CheckGlyph({ className }: GlyphProps): ReactElement {
   );
 }
 
+/** Two sheets, one over the other, for copying a value to the clipboard. */
+export function CopyGlyph({ className }: GlyphProps): ReactElement {
+  return (
+    <Glyph className={className}>
+      <rect x="5.75" y="5.75" width="8.5" height="8.5" rx="1.5" />
+      <path d="M3.75 10.25h-.5a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.5-1.5h5.5a1.5 1.5 0 0 1 1.5 1.5v.5" />
+    </Glyph>
+  );
+}
+
+/** A paper plane, for sending a message. */
+export function SendGlyph({ className }: GlyphProps): ReactElement {
+  return (
+    <Glyph className={className}>
+      <path d="M14.25 1.75 7.4 8.6M14.25 1.75 9.9 14.25 7.4 8.6 1.75 6.1l12.5-4.35Z" />
+    </Glyph>
+  );
+}
+
 /** A turning ring, for a part that waits; still when the person asks for less motion. */
 export function SpinnerGlyph({ className }: GlyphProps): ReactElement {
   return (
