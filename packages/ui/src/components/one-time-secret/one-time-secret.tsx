@@ -1,7 +1,7 @@
 import { createContext, use, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import { AlertGlyph, CheckGlyph, CopyGlyph } from "../../primitives/icon/index.ts";
+import { AlertGlyph, CheckGlyph } from "../../primitives/icon/index.ts";
 import { usePart } from "../../utils/part.ts";
 import type { PartProps } from "../../utils/part.ts";
 import { Button } from "../button/index.ts";
@@ -113,8 +113,8 @@ export type CopyProps = Omit<ButtonRootProps, "onClick" | "children"> & {
 };
 
 /**
- * The button that puts the secret on the clipboard, two sheets before its words, a tick once it
- * copied; beside it, a line that says it is on the clipboard, or that the browser refused.
+ * The button that puts the secret on the clipboard, its words alone until it copied, then a tick
+ * before them; beside it, a line that says it is on the clipboard, or that the browser refused.
  */
 export function Copy({
   children = "Copy",
@@ -130,7 +130,11 @@ export function Copy({
   return (
     <div className={look.copy({ className })}>
       <Button.Root {...rest} onClick={copy}>
-        <Button.Icon>{copied ? <CheckGlyph /> : <CopyGlyph />}</Button.Icon>
+        {copied ? (
+          <Button.Icon>
+            <CheckGlyph />
+          </Button.Icon>
+        ) : null}
         {copied ? copiedLabel : children}
       </Button.Root>
       <span role="status" className={look.note({ failed: copying === "failed" })}>

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { CheckGlyph } from "../../primitives/icon/index.ts";
 import { expectAaContrast } from "../../testing/accessibility.ts";
 import { mount, unmountAll } from "../../testing/mount.tsx";
 import { find } from "../../testing/read.ts";
@@ -40,17 +41,18 @@ describe("OneTimeSecret", () => {
     await page.viewport(1280, 800);
   });
 
-  it("copies the secret, then says so on its button and to a screen reader", async () => {
+  it("copies the secret, then says so on its button, with a tick, and to a screen reader", async () => {
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const onCopiedChange = vi.fn();
+    const tick = find(mount(<CheckGlyph />), "svg").innerHTML;
     const host = mount(secret({ onCopiedChange }));
     expect(said(host).textContent).toBe("");
-    const before = find(button(host), "svg").innerHTML;
+    expect(button(host).querySelector("svg")).toBeNull();
     await userEvent.click(button(host));
     expect(write).toHaveBeenCalledExactlyOnceWith(SHOWN);
     await expect.poll(() => button(host).textContent).toBe("Copied");
     expect(said(host).textContent).toBe("It’s on your clipboard.");
-    expect(find(button(host), "svg").innerHTML).not.toBe(before);
+    expect(find(button(host), "svg").innerHTML).toBe(tick);
     expect(onCopiedChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
@@ -66,6 +68,7 @@ describe("OneTimeSecret", () => {
       .poll(() => said(host).textContent)
       .toBe("It couldn’t be copied. Select it and copy it by hand.");
     expect(button(host).textContent).toBe("Copy secret");
+    expect(button(host).querySelector("svg")).toBeNull();
     expect(getComputedStyle(said(host)).color).not.toBe(getComputedStyle(find(host, "p")).color);
     expectAaContrast(host, "copying refused");
   });
