@@ -10,10 +10,11 @@ export type RootProps = PartProps<"ul">;
 /**
  * A list of things one to a row, such as the apps that sign people in or the actions an agent may
  * take: each `Item` a mark, a name, a detail line and an action. With no item, draw an `Empty` in
- * its place.
+ * its place. It says its role of a list, which Safari drops from a list drawn without bullets, so
+ * a screen reader still counts its rows.
  */
 export function Root(props: RootProps): ReactElement {
-  return usePart("ul", itemList().root(), props);
+  return usePart("ul", itemList().root(), props, { role: "list" });
 }
 
 export type ItemProps = PartProps<"li">;

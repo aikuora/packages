@@ -65,6 +65,13 @@ describe("ItemList", () => {
     expect([...marks].map((mark) => mark.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
   });
 
+  it("says it is a list even without bullets, which Safari would not count rows of otherwise", () => {
+    const host = mount(list());
+    const root = find(host, "ul");
+    expect(getComputedStyle(root).listStyleType).toBe("none");
+    expect(root.getAttribute("role")).toBe("list");
+  });
+
   it("sets an identifier in the code font and a name in the medium weight", () => {
     const host = mount(list());
     const [id, name] = [...host.querySelectorAll("li > div > span:first-child")];
