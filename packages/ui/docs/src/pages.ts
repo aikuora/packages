@@ -59,9 +59,19 @@ const LISTED: readonly { title: string; pages: readonly Omit<Page, "Content">[] 
         description: "How busy something was day by day, as a strip of a cell per day.",
       },
       {
+        slug: "agent-turn",
+        title: "AgentTurn",
+        description: "An agent's turn in a conversation: all it said and asked, under one mark.",
+      },
+      {
         slug: "app-bar",
         title: "AppBar",
         description: "The bar across the top of an app: who it is, its sections and its tools.",
+      },
+      {
+        slug: "approval-card",
+        title: "ApprovalCard",
+        description: "A request to approve an effect, with each value exactly as it would leave.",
       },
       {
         slug: "avatar",
@@ -89,6 +99,11 @@ const LISTED: readonly { title: string; pages: readonly Omit<Page, "Content">[] 
         description: "How busy each day of a period was, as a square per day in weeks.",
       },
       {
+        slug: "chat-message",
+        title: "ChatMessage",
+        description: "A person's message in a conversation, and when it was never sent.",
+      },
+      {
         slug: "code-block",
         title: "CodeBlock",
         description: "A block of code in a frame, with what it is above it.",
@@ -102,6 +117,11 @@ const LISTED: readonly { title: string; pages: readonly Omit<Page, "Content">[] 
         slug: "comparison-chart",
         title: "ComparisonChart",
         description: "Options side by side by one measure at a time, so the person picks one.",
+      },
+      {
+        slug: "composer",
+        title: "Composer",
+        description: "Where a person writes a message and sends it, held with its reason.",
       },
       {
         slug: "connection-map",
@@ -347,6 +367,11 @@ const LISTED: readonly { title: string; pages: readonly Omit<Page, "Content">[] 
         slug: "trail",
         title: "Trail",
         description: "How one action went, as a short chain of steps.",
+      },
+      {
+        slug: "working",
+        title: "Working",
+        description: "A sign that something is under way, which a screen reader is told.",
       },
     ],
   },

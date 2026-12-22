@@ -388,3 +388,8 @@ export type {
   ReferenceTableRowProps,
   ReferenceTableTypeProps,
 } from "./components/reference-table/index.ts";
+export * from "./components/chat-message/index.ts";
+export * from "./components/agent-turn/index.ts";
+export * from "./components/working/index.ts";
+export * from "./components/composer/index.ts";
+export * from "./components/approval-card/index.ts";

@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { mount, unmountAll } from "../testing/mount.tsx";
 import { find } from "../testing/read.ts";
 import { Theme } from "../theme/index.ts";
+import { ApprovalCard } from "./approval-card/index.ts";
 import { Button } from "./button/index.ts";
+import { ChatMessage } from "./chat-message/index.ts";
 import { Facts } from "./facts/index.ts";
 import { Pill } from "./pill/index.ts";
 
@@ -95,5 +97,34 @@ describe("a component's look comes from the theme", () => {
     );
     expect(pill.backgroundColor).toBe("rgb(44, 55, 66)");
     expect(value.fontFamily).toBe('"Mono Overridden", monospace');
+  });
+
+  it("changes a conversation's bubble, and an approval's card and well, when overridden", () => {
+    const host = mount(
+      <Theme
+        name="aikuora"
+        mode="dark"
+        tokens={{
+          "--ui-surface-2": "rgb(44, 55, 66)",
+          "--ui-surface-1": "rgb(12, 34, 56)",
+          "--ui-surface-sunk": "rgb(65, 43, 21)",
+          "--ui-radius-lg": "19px",
+        }}
+      >
+        <ChatMessage.Root>
+          <ChatMessage.Text>Book the design review</ChatMessage.Text>
+        </ChatMessage.Root>
+        <ApprovalCard.Root>
+          <ApprovalCard.Value name="title">{'"Design review"'}</ApprovalCard.Value>
+        </ApprovalCard.Root>
+      </Theme>,
+    );
+    const bubble = getComputedStyle(find(host, "p"));
+    expect([bubble.backgroundColor, bubble.borderTopLeftRadius]).toEqual([
+      "rgb(44, 55, 66)",
+      "19px",
+    ]);
+    expect(getComputedStyle(find(host, "article")).backgroundColor).toBe("rgb(12, 34, 56)");
+    expect(getComputedStyle(find(host, "article dl")).backgroundColor).toBe("rgb(65, 43, 21)");
   });
 });

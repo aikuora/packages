@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { expectAaContrast, contrastWithLight } from "../testing/accessibility.ts";
+import { contrastRatio, groundOf, over, toRgba } from "../testing/colors.ts";
 import { mount, unmountAll } from "../testing/mount.tsx";
 import { find } from "../testing/read.ts";
 import { THEME_MODES } from "../testing/themes.ts";
 import { Surface } from "../primitives/surface/index.ts";
 import { Theme } from "../theme/index.ts";
 import { Button } from "./button/index.ts";
+import { Composer } from "./composer/index.ts";
 import { Field } from "./field/index.ts";
 
 afterEach(unmountAll);
@@ -26,6 +28,11 @@ const PRESSED = {
 
 const FIELD_STATES = ["hovered", "focused", "invalid", "disabled"] as const;
 const FIELDS = THEME_MODES.flatMap((theme) => FIELD_STATES.map((state) => ({ ...theme, state })));
+
+const COMPOSER_STATES = ["hovered", "focused", "held"] as const;
+const COMPOSERS = THEME_MODES.flatMap((theme) =>
+  COMPOSER_STATES.map((state) => ({ ...theme, state })),
+);
 
 const BUTTONS = THEME_MODES.flatMap((theme) => VARIANTS.map((variant) => ({ ...theme, variant })));
 
@@ -99,6 +106,36 @@ describe("the states a user sees text in", () => {
         const { ratio, required } = contrastWithLight(input);
         expect(ratio, `the value of a field ${state} in ${label}`).toBeGreaterThanOrEqual(required);
       }
+    },
+  );
+
+  it.each(COMPOSERS)(
+    "keeps what is written in a composer, or why it is held, at AA while it is $state: $label",
+    async ({ name, mode, state, label }) => {
+      const host = mount(
+        <Theme name={name} mode={mode}>
+          <Composer.Root
+            held={state === "held" ? "Approve or reject the request above to go on" : undefined}
+            defaultValue="Book the design review on Friday"
+          >
+            <Composer.Input />
+            <Composer.Send />
+          </Composer.Root>
+        </Theme>,
+      );
+      const input = find(host, "textarea");
+      if (state === "hovered") {
+        await userEvent.hover(input);
+        expect(input.matches(":hover")).toBe(true);
+      }
+      if (state === "focused") {
+        input.focus();
+        expect(input.matches(":focus-visible")).toBe(true);
+      }
+      const words = state === "held" ? "::placeholder" : null;
+      const ground = groundOf(input);
+      const ink = over(toRgba(getComputedStyle(input, words).color), ground);
+      expect(contrastRatio(ink, ground), `${state} in ${label}`).toBeGreaterThanOrEqual(4.5);
     },
   );
 });
