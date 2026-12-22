@@ -121,14 +121,13 @@ export function Copy({
   copiedLabel = "Copied",
   copiedNote = "It’s on your clipboard.",
   failedNote = "It couldn’t be copied. Select it and copy it by hand.",
-  className,
   ...rest
 }: CopyProps): ReactElement {
   const { copying, copy } = use(SecretContext);
   const copied = copying === "copied";
   const notes: Record<Copying, ReactNode> = { ready: "", copied: copiedNote, failed: failedNote };
   return (
-    <div className={look.copy({ className })}>
+    <div className={look.copy()}>
       <Button.Root {...rest} onClick={copy}>
         {copied ? (
           <Button.Icon>

@@ -73,6 +73,19 @@ describe("OneTimeSecret", () => {
     expectAaContrast(host, "copying refused");
   });
 
+  it("puts its className on its button, and keeps the row beside its line as it is", () => {
+    const host = mount(
+      <OneTimeSecret.Root value={SHOWN}>
+        <OneTimeSecret.Copy className="wide">Copy secret</OneTimeSecret.Copy>
+      </OneTimeSecret.Root>,
+    );
+    const row = find(host, "div:has(> button)");
+    expect(button(host).classList.contains("wide")).toBe(true);
+    expect(row.classList.contains("wide")).toBe(false);
+    expect(getComputedStyle(row).display).toBe("flex");
+    expect(getComputedStyle(row).alignItems).toBe("center");
+  });
+
   it("follows a copied state kept outside", () => {
     const host = mount(secret({ copied: true }));
     expect(button(host).textContent).toBe("Copied");
