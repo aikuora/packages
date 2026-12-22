@@ -24,6 +24,7 @@ export function Example({ of: Live, title }: ExampleProps): ReactElement {
         <Live />
       </Frame.Preview>
       <Frame.Code>
+        {/* oxlint-disable-next-line react/no-danger -- Shiki's markup of the example's own code, written when the site is built; no caller's text reaches it */}
         <CodeBlock.Pre dangerouslySetInnerHTML={{ __html: Live.source }} />
       </Frame.Code>
     </Frame.Root>

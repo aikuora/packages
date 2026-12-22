@@ -6,7 +6,7 @@ what its row says.
 | Check | What fails it |
 |---|---|
 | `format-check` | TypeScript code Oxfmt would change |
-| `lint` | any Oxlint warning: a file over 400 lines without its tests, a function over 60 lines, nesting over 4, more than 5 parameters, a complexity over 10, or `any` |
+| `lint` | any Oxlint warning: a file over 400 lines without its tests, a function over 60 lines, nesting over 4, more than 5 parameters, a complexity over 10, `any`, or markup set from a string (`dangerouslySetInnerHTML`) |
 | `typecheck`, `ui:typecheck`, `sites:typecheck`, `ui-docs:typecheck` | a TypeScript type error, in the repository's own tools or in a package |
 | `test` | a failing test of the repository's own checks |
 | `boundaries` | an import that breaks a rule of `.dependency-cruiser.mjs`: a cycle, a package importing `@aikuora/xor`, a component reaching into another component's files instead of its `index.ts`, `@aikuora/sites`' shell importing anything but React, `@aikuora/ui` and its own files (TanStack, another framework or the `docs` entry), or shipped code importing a dev dependency |
