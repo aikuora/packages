@@ -7,6 +7,7 @@ import { ApprovalCard } from "./approval-card/index.ts";
 import { Button } from "./button/index.ts";
 import { ChatMessage } from "./chat-message/index.ts";
 import { Facts } from "./facts/index.ts";
+import { ItemList } from "./item-list/index.ts";
 import { Pill } from "./pill/index.ts";
 
 afterEach(unmountAll);
@@ -126,5 +127,28 @@ describe("a component's look comes from the theme", () => {
     ]);
     expect(getComputedStyle(find(host, "article")).backgroundColor).toBe("rgb(12, 34, 56)");
     expect(getComputedStyle(find(host, "article dl")).backgroundColor).toBe("rgb(65, 43, 21)");
+  });
+
+  it("changes a list's identifier and its rule when their tokens are overridden", () => {
+    const host = mount(
+      <Theme
+        name="aikuora"
+        mode="dark"
+        tokens={{ "--ui-font-code": '"Mono Overridden", monospace', "--ui-rule": "rgb(7, 8, 9)" }}
+      >
+        <ItemList.Root>
+          <ItemList.Item>
+            <ItemList.Name mono>web-app</ItemList.Name>
+          </ItemList.Item>
+          <ItemList.Item>
+            <ItemList.Name mono>mobile-app</ItemList.Name>
+          </ItemList.Item>
+        </ItemList.Root>
+      </Theme>,
+    );
+    expect(getComputedStyle(find(host, "li > span")).fontFamily).toBe(
+      '"Mono Overridden", monospace',
+    );
+    expect(getComputedStyle(find(host, "li")).borderBottomColor).toBe("rgb(7, 8, 9)");
   });
 });

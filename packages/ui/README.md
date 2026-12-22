@@ -109,7 +109,9 @@ part of the theme API.
   JSON, and folds the request's detail under a closed "Details" (`Root`, `Header`, `Icon`,
   `Status`, `Title`, `Lead`, `Body`, `Value`, `Details`, `Answers`, `Approve`, `Reject`, `Note`).
 - **For an app's settings:** `OneTimeSecret`, a secret shown once, with a button that copies it
-  and says so or that the browser refused (`Root`, `Value`, `Copy`, `Notice`).
+  and says so or that the browser refused (`Root`, `Value`, `Copy`, `Notice`), and `ItemList`,
+  things one to a row, each a mark, a name or an identifier, a detail line and an action, and what
+  to say with no item (`Root`, `Item`, `Mark`, `Content`, `Name`, `Detail`, `Action`, `Empty`).
 
 Each part takes `render` to draw another element, and a `className` that wins over its own classes.
 Every interactive part is usable by keyboard and draws a visible focus; every text reaches WCAG AA

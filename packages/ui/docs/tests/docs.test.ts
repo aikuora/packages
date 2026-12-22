@@ -41,6 +41,7 @@ const PAGES = [
   "funnel-chart",
   "glyphs",
   "heatmap-chart",
+  "item-list",
   "kbd",
   "key-card",
   "line-chart",

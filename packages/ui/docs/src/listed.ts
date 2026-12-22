@@ -172,6 +172,11 @@ export const LISTED: readonly { title: string; pages: readonly Listed[] }[] = [
         description: "How busy each pair of two things was, as a grid of cells.",
       },
       {
+        slug: "item-list",
+        title: "ItemList",
+        description: "Things one to a row: a mark, a name, a detail line and an action.",
+      },
+      {
         slug: "kbd",
         title: "Kbd",
         description: "A key to press, or keys pressed together, drawn as caps.",
