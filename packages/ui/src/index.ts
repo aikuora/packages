@@ -393,3 +393,4 @@ export * from "./components/agent-turn/index.ts";
 export * from "./components/working/index.ts";
 export * from "./components/composer/index.ts";
 export * from "./components/approval-card/index.ts";
+export * from "./components/one-time-secret/index.ts";

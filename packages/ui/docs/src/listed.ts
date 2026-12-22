@@ -222,6 +222,11 @@ export const LISTED: readonly { title: string; pages: readonly Listed[] }[] = [
         description: "A line of words about a state, on a faint tint of its status.",
       },
       {
+        slug: "one-time-secret",
+        title: "OneTimeSecret",
+        description: "A secret shown only this once, with a button that copies it.",
+      },
+      {
         slug: "page-header",
         title: "PageHeader",
         description: "A page's title as a sentence about its state, with what it is for.",

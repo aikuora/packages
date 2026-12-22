@@ -51,6 +51,7 @@ const PAGES = [
   "mode-switch",
   "nav-list",
   "notice",
+  "one-time-secret",
   "page-header",
   "panel",
   "pie-chart",
