@@ -1,5 +1,6 @@
 // Vite+ runs Oxfmt, Oxlint and Vitest on the repository's TypeScript with the limits of the system's
-// TypeScript standards; warnings fail the lint task.
+// TypeScript standards; warnings fail the lint task. The packages draw text their callers wrote, so
+// no component may set markup from a string.
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -7,6 +8,7 @@ export default defineConfig({
     printWidth: 100,
   },
   lint: {
+    plugins: ["eslint", "typescript", "unicorn", "oxc", "react"],
     rules: {
       "max-lines": ["error", { max: 400 }],
       "max-lines-per-function": ["error", { max: 60 }],
@@ -14,6 +16,12 @@ export default defineConfig({
       "max-params": ["error", { max: 5 }],
       complexity: ["error", { max: 10 }],
       "typescript/no-explicit-any": "error",
+      "react/no-danger": "error",
+      // The React plugin turns these two on with it, and the standards do not ask for them; what
+      // they flag is done on purpose: a part reads the browser once drawn, so the server's draw and
+      // the browser's first one agree, and a map keeps its nodes in a ref its parent owns.
+      "react/set-state-in-effect": "off",
+      "react/immutability": "off",
     },
     overrides: [
       {
