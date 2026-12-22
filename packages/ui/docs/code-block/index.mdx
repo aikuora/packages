@@ -26,6 +26,12 @@ waits; the block takes the focus, so a keyboard scrolls it too.
 
 <Example of={examples.LongLine} title="Scrolling a long line" />
 
+A value read whole, such as a secret or a key, takes `wrap`: its line breaks inside the block,
+anywhere, rather than scroll, so no part of it hides; with nothing to scroll, the block leaves the
+focus alone.
+
+<Example of={examples.Wrapped} title="Wrapping a value read whole" />
+
 ## API
 
 <Api of="CodeBlock" />
@@ -33,5 +39,6 @@ waits; the block takes the focus, so a keyboard scrolls it too.
 ## Accessibility
 
 The code is a `pre`, so a screen reader reads it as written, and it takes the focus with a visible
-ring, so a keyboard can scroll a long line. A highlighter's tokens are drawn in the theme's ink and
+ring, so a keyboard can scroll a long line; a block that wraps has nothing to scroll, and takes no
+focus. A highlighter's tokens are drawn in the theme's ink and
 greys, which reach AA contrast on the block's ground in both themes and both modes.

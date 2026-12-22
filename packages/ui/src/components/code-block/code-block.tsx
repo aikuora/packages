@@ -18,12 +18,20 @@ export function Label(props: LabelProps): ReactElement {
   return usePart("p", label(), props);
 }
 
-export type PreProps = PartProps<"pre">;
+export type PreProps = PartProps<"pre"> & {
+  /**
+   * Breaks a line longer than the block inside it, anywhere, rather than scrolling it, for a value
+   * read whole, such as a secret or a key.
+   * @default false
+   */
+  wrap?: boolean;
+};
 
 /**
  * The code, in a `pre` holding a `code`: plain text, or the tokens a highlighter drew. It takes the
- * focus, so a keyboard can scroll a line longer than the block.
+ * focus, so a keyboard can scroll a line longer than the block; with `wrap`, nothing scrolls, so it
+ * leaves the focus alone.
  */
-export function Pre(props: PreProps): ReactElement {
-  return usePart("pre", pre(), { tabIndex: 0, ...props });
+export function Pre({ wrap = false, ...props }: PreProps): ReactElement {
+  return usePart("pre", pre({ wrap }), { tabIndex: wrap ? undefined : 0, ...props });
 }

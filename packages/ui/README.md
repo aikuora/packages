@@ -65,11 +65,12 @@ part of the theme API.
   `Swatch`, a dot of an accent (`Root`), `ModeSwitch`, the choice of dark or light (`Root`), and
   `NavList`, a site's list of pages (`Root`, `Group`, `Title`, `List`, `Item`, `Toggle`), and what
   a page of documentation is made of: `Prose` (`Root`, `Heading`, `Paragraph`, `List`, `Item`,
-  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`), `Example`, a live example with its
-  source (`Root`, `Preview`, `Code`), and `ReferenceTable`, for API and reference data (`Root`,
-  `Head`, `Column`, `Group`, `Row`, `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button`
-  gains `square`, and `Frame` gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn
-  at the end of the document, yet in the theme, the mode and the overrides around its trigger.
+  `Strong`, `Link`, `Code`), `CodeBlock` (`Root`, `Label`, `Pre`, which scrolls a long line or,
+  with `wrap`, breaks it), `Example`, a live example with its source (`Root`, `Preview`, `Code`),
+  and `ReferenceTable`, for API and reference data (`Root`, `Head`, `Column`, `Group`, `Row`,
+  `Name`, `Note`, `Cell`, `Detail`, `Code`, `Type`, `None`). `Button` gains `square`, and `Frame`
+  gains `Brand`, `Name` and `Link` for a site's header. A popup is drawn at the end of the document,
+  yet in the theme, the mode and the overrides around its trigger.
 - **For an application's pages, such as a console where a person governs what an AI may do:**
   `Status`, a state's mark and its words (`Mark`, `Root`), `Tile` (`Root`), `Avatar` (`Root`),
   `Count` (`Root`), `AppBar` (`Root`, `Brand`, `Divider`, `Owner`, `Name`, `Nav`, `Item`, `Tools`),
