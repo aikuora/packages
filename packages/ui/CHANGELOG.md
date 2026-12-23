@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/aikuora/packages/compare/ui-v0.2.0...ui-v0.3.0) (2026-12-22)
+
+
+### Features
+
+* add an agent chat, its approval card and a one-time secret ([#8](https://github.com/aikuora/packages/issues/8)) ([3a79020](https://github.com/aikuora/packages/commit/3a790201e4352d5830162ee38893457a691334ca))
+
 ## [0.2.0](https://github.com/aikuora/packages/compare/ui-v0.1.0...ui-v0.2.0) (2026-12-19)
 
 
