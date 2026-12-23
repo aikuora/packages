@@ -1,8 +1,12 @@
 # Packages
 
-Aikuora's public TypeScript packages, under the [Apache-2.0 license](LICENSE), for the people and
-agents who build them: the packages, and the devtools, checks, git hooks and workflows that judge
-every change. The names and logos stay Aikuora's: [TRADEMARKS.md](TRADEMARKS.md).
+`@aikuora/ui` and `@aikuora/sites` now live in [Kit](https://github.com/aikuora/kit), in its
+`packages/ui` and `packages/sites` folders, which builds, tests and releases them. This repository
+is kept read-only for its history, and it releases nothing.
+
+What it still holds is under the [Apache-2.0 license](LICENSE), for the people and agents who read
+it: the two packages as they were when they moved, and the devtools, checks, git hooks and workflows
+that judge every change. The names and logos stay Aikuora's: [TRADEMARKS.md](TRADEMARKS.md).
 
 ## How to run it
 
@@ -47,7 +51,7 @@ install` installs only proto's built-in tools; `moon run repo:setup` trusts the 
 | Unit | Folder | What it does |
 |---|---|---|
 | [ui](packages/ui/README.md) | `packages/ui` | `@aikuora/ui`: React components that take their whole look from a theme; its documentation is the private project `@aikuora/ui-docs`, in `packages/ui/docs` |
-| [sites](packages/sites/README.md) | `packages/sites` | `@aikuora/sites`: what every Aikuora site shares, its shell and its documentation layout; built to be released, and not on npm yet |
+| [sites](packages/sites/README.md) | `packages/sites` | `@aikuora/sites`: what every Aikuora site shares, its shell and its documentation layout |
 
 `tools/checks` holds the repository's own checks.
 
@@ -56,6 +60,6 @@ install` installs only proto's built-in tools; `moon run repo:setup` trusts the 
 | Document | What it answers |
 |---|---|
 | [docs/checks.md](docs/checks.md) | What does each check reject, when does the CI run it, and how do the hooks run them? |
-| [docs/releases.md](docs/releases.md) | How is a package released? |
+| [docs/releases.md](docs/releases.md) | Where is a package released? |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How do I propose a change? |
 | [TRADEMARKS.md](TRADEMARKS.md) | What may I do with Aikuora's names and logos? |

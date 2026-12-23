@@ -4,8 +4,7 @@
 proto = "0.64.2"
 moon = "2.6.9"
 node = "26.15.0"
-# Pinned because proto installs npm apart from Node: the release needs 11.5.1 or later for npm's
-# trusted publishing, and 11.15.0 or later for staged publishing.
+# Pinned because proto installs npm apart from Node.
 npm = "11.21.3"
 pnpm = "12.29.0"
 # Runs lizard, at the version tools/checks/complexity.ts pins.

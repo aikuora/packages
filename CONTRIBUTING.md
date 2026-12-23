@@ -1,16 +1,16 @@
 # Contributing
 
 The code is open source under the Apache-2.0 license, and anyone can read and audit it from the
-first day. Until the first public release, Issues are disabled and pull requests are limited to
-collaborators, through GitHub's interaction limits, renewed every 6 months.
+first day. Issues are disabled and pull requests are limited to collaborators, through GitHub's
+interaction limits, renewed every 6 months.
 
 ## How a change is proposed
 
 1. Branch from an updated `main`. A change enters `main` only through a pull request whose CI
    passed and that is up to date with `main`, squashed into one commit: its subject is the pull
    request's title (point 5), followed by GitHub with the pull request's number, and its body lists
-   the branch's commits. Which checks run on a pull request, on `main`, every night and on a
-   release is in [docs/checks.md](docs/checks.md#when-it-runs).
+   the branch's commits. Which checks run on a pull request, on `main` and every night is in
+   [docs/checks.md](docs/checks.md#when-it-runs).
 2. Install the tools and the git hooks with the setup command of [README.md](README.md), and keep
    every check passing: `moon run repo:check`.
 3. Write each commit as a Conventional Commit of type build, chore, ci, docs, feat, fix, perf,
