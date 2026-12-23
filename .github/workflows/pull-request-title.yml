@@ -1,5 +1,5 @@
-# A pull request enters main squashed, so its title becomes the commit subject that release-please
-# reads. This checks that subject, title and ` (#N)` as GitHub writes it, with the commit-msg hook's
+# A pull request enters main squashed, so its title becomes the commit subject on main.
+# This checks that subject, title and ` (#N)` as GitHub writes it, with the commit-msg hook's
 # own rules in committed.toml. It runs directly, not through moon, since its input is the event's
 # title and not a file of the repository; it runs again when the title is edited.
 name: pull request title
